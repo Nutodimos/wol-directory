@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { JoinFlow } from "@/components/join/JoinFlow";
+import { BUSINESS_CATEGORIES } from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Get Listed",
@@ -22,7 +25,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function JoinPage() {
+interface JoinPageProps {
+  searchParams: Promise<{ category?: string }>;
+}
+
+export default async function JoinPage({ searchParams }: JoinPageProps) {
+  const { category } = await searchParams;
+  const normalizedCategory =
+    typeof category === "string" ? category.trim().toLowerCase() : "";
+  const matchedCategory = normalizedCategory
+    ? BUSINESS_CATEGORIES.find(
+        (item) => item.toLowerCase() === normalizedCategory,
+      )
+    : undefined;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
       <Link
@@ -33,7 +49,7 @@ export default function JoinPage() {
         <span>Back to Explore</span>
       </Link>
 
-      <JoinFlow />
+      <JoinFlow initialCategory={matchedCategory} />
     </div>
   );
 }

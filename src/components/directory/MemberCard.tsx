@@ -3,6 +3,7 @@ import { BadgeCheck, MapPin, MessageCircle, ThumbsUp } from "lucide-react";
 import type { ProfileRow } from "@/types/database";
 import { buildWhatsAppUrl } from "@/lib/phone";
 import { optimizeImageUrl } from "@/lib/cloudinary";
+import { CategoryIcon } from "@/components/CategoryIcon";
 
 interface MemberCardProps {
   profile: ProfileRow;
@@ -31,26 +32,26 @@ export function MemberCard({ profile }: MemberCardProps) {
   const whatsappUrl = buildWhatsAppUrl(profile.phone_whatsapp, whatsappMessage);
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl bg-white ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] transition-[box-shadow,border-color,ring-color] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:ring-brand-primary/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_8px_24px_-8px_rgba(19,6,86,0.12)]">
+    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-transparent bg-white ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:ring-brand-primary/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_8px_24px_-8px_rgba(19,6,86,0.12)]">
       <Link
         href={`/member/${profile.slug}`}
         className="flex flex-1 flex-col justify-between"
       >
         <div className="flex-1">
           {coverPhoto ? (
-            <div className="relative overflow-hidden ring-1 ring-inset ring-black/5">
+            <div className="relative overflow-hidden outline-1 -outline-offset-1 outline-black/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={coverPhoto}
                 alt={`${profile.full_name} work preview`}
                 loading="lazy"
                 decoding="async"
-                className="aspect-[16/9] h-36 w-full object-cover transition-transform duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02]"
+                className="aspect-[16/9] h-36 w-full object-cover transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02]"
               />
             </div>
           ) : null}
 
-          <div className="space-y-3.5 p-5">
+          <div className="space-y-3 p-5">
             {/* Header: Avatar + Name & Headline */}
             <div className="flex items-start gap-3">
               {avatarPhoto ? (
@@ -60,10 +61,10 @@ export function MemberCard({ profile }: MemberCardProps) {
                   alt={profile.full_name}
                   loading="lazy"
                   decoding="async"
-                  className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-inset ring-black/5"
+                  className="size-12 shrink-0 rounded-full object-cover outline-1 -outline-offset-1 outline-black/10"
                 />
               ) : (
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-sm font-semibold text-brand-primary ring-1 ring-inset ring-black/5">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-sm font-semibold text-brand-primary outline-1 -outline-offset-1 outline-black/10">
                   {getInitials(profile.full_name)}
                 </div>
               )}
@@ -78,17 +79,21 @@ export function MemberCard({ profile }: MemberCardProps) {
                       title="Verified Member"
                       className="inline-flex shrink-0 items-center text-brand-primary"
                     >
-                      <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                      <BadgeCheck className="size-4" aria-hidden="true" />
                       <span className="sr-only">Verified Member</span>
                     </span>
                   ) : null}
                 </div>
-                <p className="line-clamp-1 text-sm text-slate-600">
+                <p className="line-clamp-1 text-pretty text-sm text-slate-600">
                   {profile.headline}
                 </p>
                 <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-600">
-                  <span className="font-medium text-slate-700">
-                    {profile.category}
+                  <span className="inline-flex items-center gap-1 font-medium text-slate-700">
+                    <CategoryIcon
+                      category={profile.category}
+                      className="size-3.5 shrink-0 text-brand-primary"
+                    />
+                    <span>{profile.category}</span>
                   </span>
                   {profile.years_experience > 0 ? (
                     <span className="text-slate-500 tabular-nums">
@@ -128,10 +133,10 @@ export function MemberCard({ profile }: MemberCardProps) {
             {displayedAreas.length > 0 ? (
               <div className="flex items-start gap-1.5 text-xs text-slate-600">
                 <MapPin
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400"
+                  className="mt-0.5 size-3.5 shrink-0 text-slate-400"
                   aria-hidden="true"
                 />
-                <span className="line-clamp-1">
+                <span className="line-clamp-1 text-pretty">
                   {displayedAreas.join(", ")}
                   {extraAreas > 0 ? ` +${extraAreas} more` : ""}
                 </span>
@@ -142,9 +147,9 @@ export function MemberCard({ profile }: MemberCardProps) {
 
         {/* Vouch Signal */}
         {profile.recommendation_count > 0 ? (
-          <div className="flex flex-wrap items-center gap-1.5 px-5 pb-3.5">
+          <div className="flex flex-wrap items-center gap-1.5 px-5 pb-4">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 tabular-nums">
-              <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <ThumbsUp className="size-3.5" aria-hidden="true" />
               <span>Vouched by {profile.recommendation_count}</span>
             </span>
           </div>
@@ -155,7 +160,7 @@ export function MemberCard({ profile }: MemberCardProps) {
       <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-3">
         <Link
           href={`/member/${profile.slug}`}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50 active:scale-[0.97]"
         >
           View profile
         </Link>
@@ -163,9 +168,9 @@ export function MemberCard({ profile }: MemberCardProps) {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          <MessageCircle className="size-4" aria-hidden="true" />
           <span>WhatsApp</span>
         </a>
       </div>

@@ -7,7 +7,11 @@ import {
 } from "@/components/join/UnifiedOnboardingForm";
 import { SubmissionSuccess } from "@/components/join/SubmissionSuccess";
 
-export function JoinFlow() {
+interface JoinFlowProps {
+  initialCategory?: string;
+}
+
+export function JoinFlow({ initialCategory }: JoinFlowProps) {
   const [submitted, setSubmitted] = useState<UnifiedOnboardingResult | null>(
     null,
   );
@@ -35,7 +39,10 @@ export function JoinFlow() {
         </p>
       </div>
 
-      <UnifiedOnboardingForm onSuccess={(result) => setSubmitted(result)} />
+      <UnifiedOnboardingForm
+        initialCategory={initialCategory}
+        onSuccess={(result) => setSubmitted(result)}
+      />
     </div>
   );
 }

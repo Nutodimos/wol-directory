@@ -43,6 +43,7 @@ export interface UnifiedOnboardingResult {
 }
 
 interface UnifiedOnboardingFormProps {
+  initialCategory?: string;
   onSuccess: (result: UnifiedOnboardingResult) => void;
 }
 
@@ -88,10 +89,16 @@ function getInitials(name: string): string {
 }
 
 export function UnifiedOnboardingForm({
+  initialCategory,
   onSuccess,
 }: UnifiedOnboardingFormProps) {
   const [step, setStep] = useState(1);
-  const [intent, setIntent] = useState<OnboardingIntent>("business");
+  const [intent, setIntent] = useState<OnboardingIntent>(
+    initialCategory &&
+      (CORPORATE_CATEGORIES as readonly string[]).includes(initialCategory)
+      ? "jobs"
+      : "business",
+  );
 
   // Step 1 — About You
   const [cvFile, setCvFile] = useState<File | null>(null);
@@ -103,7 +110,7 @@ export function UnifiedOnboardingForm({
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
   const [phoneWhatsapp, setPhoneWhatsapp] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(initialCategory ?? "");
   const [headline, setHeadline] = useState("");
   const [claimsChurchMember, setClaimsChurchMember] = useState(false);
 
@@ -140,18 +147,34 @@ export function UnifiedOnboardingForm({
 
   // Restore saved text draft so mobile app-switching never wipes form progress
   useEffect(() => {
+    if (draftHydratedRef.current) {
+      if (initialCategory) {
+        setCategory(initialCategory);
+        setIntent(
+          (CORPORATE_CATEGORIES as readonly string[]).includes(initialCategory)
+            ? "jobs"
+            : "business",
+        );
+      }
+      return;
+    }
     try {
       const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
       if (raw) {
         const draft = JSON.parse(raw) as OnboardingDraft;
-        if (draft.intent === "business" || draft.intent === "jobs") {
+        if (
+          !initialCategory &&
+          (draft.intent === "business" || draft.intent === "jobs")
+        ) {
           setIntent(draft.intent);
         }
         if (typeof draft.fullName === "string") setFullName(draft.fullName);
         if (typeof draft.phoneWhatsapp === "string") {
           setPhoneWhatsapp(draft.phoneWhatsapp);
         }
-        if (typeof draft.category === "string") setCategory(draft.category);
+        if (!initialCategory && typeof draft.category === "string") {
+          setCategory(draft.category);
+        }
         if (typeof draft.headline === "string") setHeadline(draft.headline);
         if (typeof draft.claimsChurchMember === "boolean") {
           setClaimsChurchMember(draft.claimsChurchMember);
@@ -179,7 +202,7 @@ export function UnifiedOnboardingForm({
     } finally {
       draftHydratedRef.current = true;
     }
-  }, []);
+  }, [initialCategory]);
 
   useEffect(() => {
     if (!draftHydratedRef.current) return;
