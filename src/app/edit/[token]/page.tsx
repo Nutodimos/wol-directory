@@ -47,13 +47,13 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             This private link may be incomplete or no longer active. Please
-            contact Youth Church executives if you need a fresh edit link for
-            your listing.
+            contact the KingdomLink team if you need a fresh edit link for your
+            listing.
           </p>
           <div className="mt-6">
             <Link
               href="/"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#2D265B] px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:bg-[#211C45] active:scale-[0.97]"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:bg-brand-primary-hover active:scale-[0.97]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to directory</span>

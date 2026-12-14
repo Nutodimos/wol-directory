@@ -260,11 +260,12 @@ export function DirectoryExplorer({ profiles }: DirectoryExplorerProps) {
       <section className="space-y-4 sm:space-y-5">
         <div className="max-w-2xl space-y-1.5">
           <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Find trusted businesses &amp; talent in Well of Life
+            Find trusted businesses &amp; talent in the Kingdom community
           </h1>
           <p className="text-pretty text-sm leading-relaxed text-slate-600 sm:text-base">
-            Book a caterer, plumber, designer, or full-time hire across Lekki,
-            Ajah, and Lagos. Message them directly on WhatsApp.
+            Connecting the kingdom community. Empowering purpose. Book a caterer,
+            plumber, designer, or full-time hire and message them directly on
+            WhatsApp.
           </p>
         </div>
 
@@ -334,7 +335,7 @@ export function DirectoryExplorer({ profiles }: DirectoryExplorerProps) {
                     verifiedOnly ? "text-white" : "text-brand-primary"
                   }`}
                 />
-                <span>Verified WOL Only</span>
+                <span>Verified Only</span>
               </button>
             ) : null}
             <button

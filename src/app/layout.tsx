@@ -28,21 +28,16 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Find trusted businesses, trades, and talent in RCCG Well of Life Youth Church, Lekki-Epe, Lagos. Connect directly on WhatsApp.",
+    "Connecting the kingdom community. Empowering purpose. Find trusted businesses, trades, and talent and connect directly on WhatsApp.",
   icons: {
-    icon: [
-      { url: "/brand/wol-youth-mark.svg", type: "image/svg+xml" },
-      { url: "/brand/wol-official-mark.png", sizes: "512x512", type: "image/png" },
-    ],
-    shortcut: "/brand/wol-youth-mark.svg",
-    apple: [
-      { url: "/brand/wol-official-mark.png", sizes: "512x512", type: "image/png" },
-    ],
+    icon: [{ url: "/brand/kingdomlink-mark.svg", type: "image/svg+xml" }],
+    shortcut: "/brand/kingdomlink-mark.svg",
+    apple: [{ url: "/brand/kingdomlink-mark.svg", type: "image/svg+xml" }],
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "WOL Directory",
+    title: "KingdomLink",
   },
   openGraph: {
     type: "website",
@@ -50,13 +45,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_NAME,
     description:
-      "Find trusted businesses, trades, and talent in RCCG Well of Life Youth Church, Lekki-Epe, Lagos. Connect directly on WhatsApp.",
+      "Connecting the kingdom community. Empowering purpose. Find trusted businesses, trades, and talent and connect directly on WhatsApp.",
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
     description:
-      "Find trusted businesses, trades, and talent in RCCG Well of Life Youth Church, Lekki-Epe, Lagos. Connect directly on WhatsApp.",
+      "Connecting the kingdom community. Empowering purpose. Find trusted businesses, trades, and talent and connect directly on WhatsApp.",
   },
 };
 

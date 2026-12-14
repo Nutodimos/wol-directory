@@ -116,8 +116,8 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
   const firstName = profile.full_name.trim().split(/\s+/)[0] || "there";
   const whatsappMessage =
     profile.track === "corporate"
-      ? `Hi ${firstName}, I saw your profile on the Well of Life Directory and would like to connect about a role or project.`
-      : `Hi ${firstName}, I found your business on the Well of Life Business Directory and would like to ask about your services.`;
+      ? `Hi ${firstName}, I saw your profile on KingdomLink and would like to connect about a role or project.`
+      : `Hi ${firstName}, I found your business on KingdomLink and would like to ask about your services.`;
   const whatsappUrl = buildWhatsAppUrl(profile.phone_whatsapp, whatsappMessage);
   const telUrl = buildTelUrl(profile.phone_whatsapp);
   const safePortfolioUrl = getSafePortfolioUrl(profile.portfolio_url);
@@ -232,7 +232,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                         className="h-3.5 w-3.5 shrink-0"
                         aria-hidden="true"
                       />
-                      <span>Verified WOL Member</span>
+                      <span>Verified Member</span>
                     </span>
                   ) : null}
 
@@ -574,7 +574,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
       <p className="mt-8 text-pretty text-center text-xs text-slate-500">
         Is this your listing? Use your saved private edit link to update or
-        pause it, or contact Youth Church executives if you lost your link.
+        pause it, or contact the KingdomLink team if you lost your link.
       </p>
 
       {/* Sticky Bottom Contact Bar (Mobile) */}

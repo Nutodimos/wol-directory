@@ -66,7 +66,7 @@ export function AdminLoginForm({ nextPath }: AdminLoginFormProps) {
         <Lock className="h-5 w-5" aria-hidden="true" />
       </div>
       <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-900">
-        Youth Executive Sign In
+        KingdomLink Admin Sign In
       </h1>
       <p className="mt-1 text-sm text-slate-600">
         Sign in to review profiles, verify recommendations, and manage service
@@ -87,7 +87,7 @@ export function AdminLoginForm({ nextPath }: AdminLoginFormProps) {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="executive@example.com"
+            placeholder="admin@example.com"
             className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
           />
         </div>

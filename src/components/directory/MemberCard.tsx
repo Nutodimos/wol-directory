@@ -26,8 +26,8 @@ export function MemberCard({ profile }: MemberCardProps) {
   const firstName = profile.full_name.trim().split(/\s+/)[0] || "there";
   const whatsappMessage =
     profile.track === "corporate"
-      ? `Hi ${firstName}, I saw your profile on the Well of Life Directory and would like to connect about a role or project.`
-      : `Hi ${firstName}, I found your business on the Well of Life Business Directory and would like to ask about your services.`;
+      ? `Hi ${firstName}, I saw your profile on KingdomLink and would like to connect about a role or project.`
+      : `Hi ${firstName}, I found your business on KingdomLink and would like to ask about your services.`;
   const whatsappUrl = buildWhatsAppUrl(profile.phone_whatsapp, whatsappMessage);
 
   return (
@@ -75,11 +75,11 @@ export function MemberCard({ profile }: MemberCardProps) {
                   </h3>
                   {profile.is_verified ? (
                     <span
-                      title="Verified WOL Member"
+                      title="Verified Member"
                       className="inline-flex shrink-0 items-center text-brand-primary"
                     >
                       <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-                      <span className="sr-only">Verified WOL Member</span>
+                      <span className="sr-only">Verified Member</span>
                     </span>
                   ) : null}
                 </div>

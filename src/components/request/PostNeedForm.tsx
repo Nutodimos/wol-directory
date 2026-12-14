@@ -130,8 +130,8 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
           {submittedState.isPublic
-            ? `Thank you, ${submittedState.requesterName}. Your request is live on Open Requests so listed church businesses can pitch you on WhatsApp.`
-            : `Thank you, ${submittedState.requesterName}. Your private request has been sent to our Youth Church team and they will follow up with you on WhatsApp.`}
+            ? `Thank you, ${submittedState.requesterName}. Your request is live on Open Requests so listed KingdomLink businesses can pitch you on WhatsApp.`
+            : `Thank you, ${submittedState.requesterName}. Your private request has been sent to the KingdomLink team and they will follow up with you on WhatsApp.`}
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           {submittedState.isPublic && onViewBoard ? (
@@ -350,11 +350,11 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
         <span className="space-y-1 text-sm">
           <span className="flex items-center gap-1.5 font-semibold text-slate-900">
             <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-            <span>Keep this request private (match me through Youth Church leaders)</span>
+            <span>Keep this request private (match me through the KingdomLink team)</span>
           </span>
           <span className="block text-xs leading-relaxed text-slate-600">
             {keepPrivate
-              ? "Your request will only be visible to Youth Church leaders, who will connect you on WhatsApp."
+              ? "Your request will only be visible to the KingdomLink team, who will connect you on WhatsApp."
               : "By default, your request appears on Open Requests for 14 days so listed businesses can pitch you on WhatsApp. Your phone number is never printed on the board."}
           </span>
         </span>

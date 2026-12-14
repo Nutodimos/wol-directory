@@ -9,7 +9,7 @@
   --ink-muted: #52525b;
   --border-hairline: #e4e4e7;
 
-  /* Primary Brand — RCCG Crest Indigo */
+  /* Primary Brand — KingdomLink Royal Indigo */
   --brand-primary: #130656;
   --brand-primary-hover: #0c033d;
   --brand-primary-soft: #ecebf8;
@@ -18,7 +18,7 @@
   --brand-navy: var(--brand-primary);
   --brand-navy-hover: var(--brand-primary-hover);
 
-  /* Youth Energy Accent — Crimson */
+  /* Secondary Accent — Crimson */
   --brand-accent: #c80815;
   --brand-accent-raw: #ed040f;
   --brand-accent-soft: #fdecee;

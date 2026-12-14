@@ -237,7 +237,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                     Vouch submitted
                   </h3>
                   <p className="text-pretty text-sm leading-relaxed text-slate-600">
-                    Thanks for vouching. Youth executives will confirm and
+                    Thanks for vouching. Our review team will confirm and
                     publish it on {memberName}&apos;s profile shortly.
                   </p>
                 </div>
@@ -321,8 +321,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                       aria-hidden="true"
                     />
                     <span>
-                      Used only to confirm you are a member. Never shown
-                      publicly.
+                      Used only to confirm your vouch. Never shown publicly.
                     </span>
                   </p>
                   {fieldErrors.recommender_phone ? (

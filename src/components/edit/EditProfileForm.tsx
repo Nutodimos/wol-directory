@@ -46,7 +46,7 @@ function getStatusDisplay(status: ProfileStatus): {
       return {
         label: "Live in directory",
         badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-800",
-        note: "Your listing is visible to church members and visitors.",
+        note: "Your listing is visible to KingdomLink members and visitors.",
       };
     case "paused":
       return {
@@ -58,14 +58,14 @@ function getStatusDisplay(status: ProfileStatus): {
       return {
         label: "Not approved",
         badgeClass: "border-red-200 bg-red-50 text-red-700",
-        note: "You can update your details below and contact Youth Church executives.",
+        note: "You can update your details below and contact the KingdomLink team.",
       };
     case "pending":
     default:
       return {
         label: "Pending review",
         badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
-        note: "Youth Church executives are reviewing your listing.",
+        note: "The KingdomLink team is reviewing your listing.",
       };
   }
 }

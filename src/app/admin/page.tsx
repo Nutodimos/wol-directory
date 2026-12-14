@@ -7,7 +7,7 @@ import { AdminDashboard } from "@/components/admin/AdminDashboard";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Youth Executive Dashboard",
+  title: "Admin Dashboard",
   robots: {
     index: false,
     follow: false,
@@ -58,7 +58,7 @@ export default async function AdminPage() {
 
   return (
     <AdminDashboard
-      userEmail={user.email ?? "Executive"}
+      userEmail={user.email ?? "Admin"}
       profiles={profilesRes.data ?? []}
       recommendations={recsRes.data ?? []}
       serviceRequests={requestsRes.data ?? []}

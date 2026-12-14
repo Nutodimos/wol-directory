@@ -1,9 +1,7 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getApprovedProfileBySlug } from "@/lib/data/directory";
 import { optimizeImageUrl } from "@/lib/cloudinary";
-import { SITE_NAME } from "@/lib/constants";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { isAllowedImageUrl } from "@/lib/validation/assetUrl";
 
 export const runtime = "nodejs";
@@ -21,19 +19,62 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-async function loadMarkDataUri(): Promise<string | null> {
-  try {
-    const filePath = path.join(
-      process.cwd(),
-      "public",
-      "brand",
-      "wol-official-mark.png",
-    );
-    const buffer = await readFile(filePath);
-    return `data:image/png;base64,${buffer.toString("base64")}`;
-  } catch {
-    return null;
-  }
+function KingdomLinkMark({ sizePx }: { sizePx: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      width={sizePx}
+      height={sizePx}
+      fill="none"
+    >
+      <rect width="64" height="64" rx="16" fill="#130656" />
+      <circle cx="32" cy="12.5" r="2.6" fill="#F59E0B" />
+      <path
+        d="M16.5 22L24 28.5L32 19.5L40 28.5L47.5 22L45 32.5H19L16.5 22Z"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="15.5"
+        y="37"
+        width="19.5"
+        height="13"
+        rx="6.5"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+      />
+      <path
+        d="M29 43.5A6.5 6.5 0 0 1 35.5 37"
+        stroke="#130656"
+        strokeWidth="7.2"
+        strokeLinecap="round"
+      />
+      <rect
+        x="29"
+        y="37"
+        width="19.5"
+        height="13"
+        rx="6.5"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+      />
+      <path
+        d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
+        stroke="#130656"
+        strokeWidth="7.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
 interface MemberOgProps {
@@ -42,10 +83,7 @@ interface MemberOgProps {
 
 export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
   const { slug } = await params;
-  const [profile, markSrc] = await Promise.all([
-    getApprovedProfileBySlug(slug),
-    loadMarkDataUri(),
-  ]);
+  const profile = await getApprovedProfileBySlug(slug);
 
   if (!profile) {
     return new ImageResponse(
@@ -63,11 +101,12 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
             gap: "16px",
           }}
         >
+          <KingdomLinkMark sizePx={72} />
           <div style={{ fontSize: "48px", fontWeight: 800, color: "#130656" }}>
             {SITE_NAME}
           </div>
           <div style={{ fontSize: "24px", color: "#52525B" }}>
-            RCCG Well of Life Youth Church, Lekki-Epe, Lagos
+            {SITE_TAGLINE}
           </div>
         </div>
       ),
@@ -112,9 +151,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
           }}
         >
           <div style={{ flex: 1, backgroundColor: "#130656" }} />
-          <div style={{ width: "160px", backgroundColor: "#C80815" }} />
-          <div style={{ width: "90px", backgroundColor: "#F59E0B" }} />
-          <div style={{ width: "90px", backgroundColor: "#2BB60E" }} />
+          <div style={{ width: "220px", backgroundColor: "#F59E0B" }} />
         </div>
 
         {/* Top Bar: Directory Brand */}
@@ -127,19 +164,10 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            {markSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={markSrc}
-                alt=""
-                width={48}
-                height={48}
-                style={{ objectFit: "contain" }}
-              />
-            ) : null}
+            <KingdomLinkMark sizePx={48} />
             <span
               style={{
-                fontSize: "20px",
+                fontSize: "22px",
                 fontWeight: 700,
                 color: "#130656",
               }}
@@ -161,7 +189,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
                 fontWeight: 700,
               }}
             >
-              ✓ Verified WOL Member
+              ✓ Verified Member
             </div>
           ) : null}
         </div>
@@ -314,7 +342,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               fontWeight: 500,
             }}
           >
-            {areas ? `Serving ${areas}` : "RCCG Well of Life Youth Church, Lagos"}
+            {areas ? `Serving ${areas}` : SITE_TAGLINE}
           </div>
 
           <div

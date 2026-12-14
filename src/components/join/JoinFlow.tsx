@@ -28,7 +28,7 @@ export function JoinFlow() {
     <div className="space-y-6">
       <div className="space-y-1.5">
         <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Get hired by Well of Life members
+          Get hired across the KingdomLink community
         </h1>
         <p className="text-pretty text-sm leading-relaxed text-slate-600 sm:text-base">
           List your business, trade, or career profile in 2 minutes. Members reach you straight on WhatsApp.

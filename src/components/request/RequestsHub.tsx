@@ -108,8 +108,8 @@ export function RequestsHub({
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
                 Looking for a plumber, caterer, designer, or any other help?
-                Post what you need and listed church businesses can pitch you on
-                WhatsApp.
+                Post what you need and listed KingdomLink businesses can pitch
+                you on WhatsApp.
               </p>
               <button
                 type="button"

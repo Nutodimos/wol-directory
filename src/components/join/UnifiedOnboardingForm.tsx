@@ -48,7 +48,7 @@ interface UnifiedOnboardingFormProps {
 
 type OnboardingIntent = "business" | "jobs";
 
-const DRAFT_STORAGE_KEY = "wol-onboarding-draft-v1";
+const DRAFT_STORAGE_KEY = "kingdomlink-onboarding-draft-v1";
 
 interface OnboardingDraft {
   intent?: OnboardingIntent;
@@ -1106,7 +1106,7 @@ export function UnifiedOnboardingForm({
               ) : null}
             </div>
 
-            {/* Church Membership Confirmation */}
+            {/* Verified Member Request */}
             <label
               htmlFor="join-claims-church-member"
               className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.99]"
@@ -1120,12 +1120,11 @@ export function UnifiedOnboardingForm({
               />
               <div className="space-y-1">
                 <span className="block text-sm font-semibold text-slate-900">
-                  I am an active member of RCCG Well of Life
+                  Request a Verified Member badge
                 </span>
                 <span className="block text-xs leading-relaxed text-slate-600">
-                  Church members get a Verified WOL badge and appear first in
-                  the directory once confirmed by our team. Non-members are also
-                  welcome as community listings.
+                  Verified members get a Verified badge and appear first in the
+                  directory once confirmed by our review team.
                 </span>
               </div>
             </label>
@@ -1195,7 +1194,7 @@ export function UnifiedOnboardingForm({
                 placeholder={
                   isJobSeeker
                     ? "Share your background, key strengths, and the kind of role you are looking for..."
-                    : "Tell church members what you offer, pricing style, or turnaround..."
+                    : "Tell community members what you offer, pricing style, or turnaround..."
                 }
                 className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
               />
@@ -1475,7 +1474,7 @@ export function UnifiedOnboardingForm({
                           }
                           placeholder={
                             isJobSeeker
-                              ? "e.g. Church Attendance Tracker App"
+                              ? "e.g. Community Event Booking App"
                               : "e.g. Birthday cake for 60 guests in Lekki"
                           }
                           className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
@@ -1702,7 +1701,7 @@ export function UnifiedOnboardingForm({
               <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
                   <BadgeCheck className="h-3.5 w-3.5 text-brand-primary" />
-                  <span>Verified youth member</span>
+                  <span>Verified Member</span>
                 </span>
                 <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand-primary">
                   <span>View profile</span>

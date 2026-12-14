@@ -83,7 +83,7 @@ export function SubmissionSuccess({
           Listing submitted for review
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-          Thank you, {fullName}. The Well of Life team will review your details
+          Thank you, {fullName}. The KingdomLink team will review your details
           and publish your listing to the directory shortly.
         </p>
 
@@ -108,7 +108,7 @@ export function SubmissionSuccess({
               <a
                 href={buildWhatsAppUrl(
                   phoneWhatsapp ?? "",
-                  `My private Well of Life edit link (keep this private):\n${editUrl}`,
+                  `My private KingdomLink edit link (keep this private):\n${editUrl}`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

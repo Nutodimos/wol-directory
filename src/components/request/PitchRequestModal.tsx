@@ -211,8 +211,8 @@ export function PitchRequestModal({
         {approvedBusinesses.length === 0 ? (
           <div className="mt-5 space-y-4">
             <p className="text-sm leading-relaxed text-slate-600">
-              Only approved businesses listed in the Well of Life directory can
-              pitch for open requests.
+              Only approved businesses listed on KingdomLink can pitch for open
+              requests.
             </p>
             <Link
               href="/join"
@@ -282,7 +282,7 @@ export function PitchRequestModal({
                   value: biz.id,
                   label: biz.full_name,
                   subtitle: biz.headline,
-                  badge: biz.is_verified ? "Verified WOL" : undefined,
+                  badge: biz.is_verified ? "Verified" : undefined,
                 }))}
                 placeholder="Choose your listed business"
                 searchPlaceholder="Search your business name..."

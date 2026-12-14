@@ -1,7 +1,6 @@
-export const SITE_NAME = "Well of Life Business Directory";
-export const SHORT_SITE_NAME = "Well of Life";
-export const CHURCH_LOCATION =
-  "Km 34 Lekki-Epe Expressway, Near School Gate Bus Stop, Lagos";
+export const SITE_NAME = "KingdomLink";
+export const SHORT_SITE_NAME = "KingdomLink";
+export const SITE_TAGLINE = "Connecting the kingdom community. Empowering purpose.";
 
 export const CATEGORY_OTHER_VALUE = "__other__";
 

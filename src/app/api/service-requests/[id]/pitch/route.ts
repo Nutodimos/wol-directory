@@ -104,17 +104,17 @@ export async function POST(
     const posterFirst = row.requester_name.trim().split(/\s+/)[0] || "there";
 
     const introLine = row.profile_is_verified
-      ? `I'm ${row.profile_full_name} (${row.profile_headline}), an active member of RCCG Well of Life.`
+      ? `I'm ${row.profile_full_name} (${row.profile_headline}), a Verified KingdomLink member.`
       : `I'm ${row.profile_full_name} (${row.profile_headline}).`;
 
     const lines = [
-      `Hi ${posterFirst}, I saw your request in ${row.location} on the Well of Life Business Directory.`,
+      `Hi ${posterFirst}, I saw your request in ${row.location} on KingdomLink.`,
       introLine,
     ];
     if (parsed.data.pitch_note) {
       lines.push(parsed.data.pitch_note);
     }
-    lines.push(`Here is my Well of Life profile: ${profileUrl}`);
+    lines.push(`Here is my KingdomLink profile: ${profileUrl}`);
 
     const whatsappUrl = buildWhatsAppUrl(
       row.requester_whatsapp,

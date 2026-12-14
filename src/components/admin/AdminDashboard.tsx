@@ -122,7 +122,7 @@ export function AdminDashboard({
     const editUrl = token ? `${base}/edit/${token}` : null;
 
     const lines = [
-      `Hi ${firstName}, your Well of Life Business Directory listing is now live.`,
+      `Hi ${firstName}, your KingdomLink listing is now live.`,
       "",
       `View your listing:\n${liveUrl}`,
     ];
@@ -249,8 +249,8 @@ export function AdminDashboard({
     setFeedback({
       type: "success",
       message: nextVerified
-        ? `${profile.full_name} marked as Verified WOL.`
-        : `Removed Verified WOL badge from ${profile.full_name}.`,
+        ? `${profile.full_name} marked as Verified Member.`
+        : `Removed Verified Member badge from ${profile.full_name}.`,
     });
     router.refresh();
   }
@@ -308,7 +308,7 @@ export function AdminDashboard({
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:px-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Directory Admin
+            KingdomLink Admin
           </h1>
           <p className="mt-0.5 text-sm text-slate-600">
             Signed in as <span className="font-medium">{userEmail}</span>
@@ -513,7 +513,7 @@ export function AdminDashboard({
               {filteredProfiles.map((profile) => {
                 const isExpanded = expandedProfileId === profile.id;
                 const isBusy = busyId === profile.id;
-                const verifyWaText = `Hi ${profile.full_name}, this is Well of Life Business Directory confirming your listing.`;
+                const verifyWaText = `Hi ${profile.full_name}, this is KingdomLink confirming your listing.`;
                 return (
                   <div
                     key={profile.id}
@@ -533,7 +533,7 @@ export function AdminDashboard({
                           {profile.is_verified ? (
                             <span className="inline-flex items-center gap-1 rounded-full border border-brand-primary/20 bg-brand-primary/10 px-2.5 py-0.5 text-xs font-semibold text-brand-primary">
                               <BadgeCheck className="h-3.5 w-3.5" />
-                              <span>Verified WOL</span>
+                              <span>Verified</span>
                             </span>
                           ) : profile.status === "approved" ? (
                             <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
@@ -543,7 +543,7 @@ export function AdminDashboard({
                           {profile.status === "pending" &&
                           profile.claims_church_member ? (
                             <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
-                              Claims WOL Member
+                              Requested Verification
                             </span>
                           ) : null}
                           <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
@@ -671,8 +671,8 @@ export function AdminDashboard({
                               <BadgeCheck className="h-4 w-4 shrink-0" />
                               <span>
                                 {profile.is_verified
-                                  ? "Remove Verified"
-                                  : "Verify WOL"}
+                                  ? "Remove Verification"
+                                  : "Verify Member"}
                               </span>
                             </button>
 
@@ -960,7 +960,7 @@ export function AdminDashboard({
             <div className="space-y-4">
               {filteredRequests.map((req) => {
                 const isBusy = busyId === req.id;
-                const waText = `Hi ${req.requester_name}, this is Well of Life Business Directory regarding your service request in ${req.location}.`;
+                const waText = `Hi ${req.requester_name}, this is KingdomLink regarding your service request in ${req.location}.`;
                 return (
                   <div
                     key={req.id}

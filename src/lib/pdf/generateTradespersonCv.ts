@@ -1,6 +1,6 @@
 import type { PastJob } from "@/types/database";
 import { formatDisplayPhone } from "@/lib/phone";
-import { CHURCH_LOCATION } from "@/lib/constants";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 
 export interface TradespersonCvData {
   fullName: string;
@@ -87,9 +87,7 @@ export async function downloadTradespersonCv(
     doc.setFontSize(8);
     doc.setTextColor(100, 116, 139);
     doc.text(
-      sanitizePdfText(
-        `Well of Life Business & Talent Directory · ${CHURCH_LOCATION}`,
-      ),
+      sanitizePdfText(`${SITE_NAME} · ${SITE_TAGLINE}`),
       marginX,
       285.5,
     );

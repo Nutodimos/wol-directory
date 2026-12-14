@@ -6,19 +6,19 @@ import { JoinFlow } from "@/components/join/JoinFlow";
 export const metadata: Metadata = {
   title: "Get Listed",
   description:
-    "List your business, trade, or career profile in 2 minutes and get hired by RCCG Well of Life members on WhatsApp.",
+    "List your business, trade, or career profile in 2 minutes and get hired by KingdomLink community members on WhatsApp.",
   openGraph: {
-    title: "Get Listed | Well of Life Business Directory",
+    title: "Get Listed | KingdomLink",
     description:
-      "List your business, trade, or career profile in 2 minutes and get hired by RCCG Well of Life members on WhatsApp.",
+      "List your business, trade, or career profile in 2 minutes and get hired by KingdomLink community members on WhatsApp.",
     type: "website",
     url: "/join",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Get Listed | Well of Life Business Directory",
+    title: "Get Listed | KingdomLink",
     description:
-      "List your business, trade, or career profile in 2 minutes and get hired by RCCG Well of Life members on WhatsApp.",
+      "List your business, trade, or career profile in 2 minutes and get hired by KingdomLink community members on WhatsApp.",
   },
 };
 

@@ -20,7 +20,7 @@ export function ShareProfileButton({
       try {
         await navigator.share({
           title: `${fullName} — ${headline}`,
-          text: `Check out ${fullName} (${headline}) on the RCCG Well of Life Youth Church directory.`,
+          text: `Check out ${fullName} (${headline}) on KingdomLink.`,
           url,
         });
         return;

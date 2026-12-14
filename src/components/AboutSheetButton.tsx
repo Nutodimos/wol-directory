@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Info, Lock, MapPin, ShieldCheck, X } from "lucide-react";
+import { Info, Lock, ShieldCheck, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { OrvilynCredit } from "@/components/OrvilynCredit";
-import { CHURCH_LOCATION } from "@/lib/constants";
+import { SITE_TAGLINE } from "@/lib/constants";
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
   return Array.from(
@@ -125,10 +125,7 @@ export function AboutSheetButton() {
             </div>
 
             <div className="mt-5 space-y-4">
-              <div className="flex items-start gap-2.5 text-sm text-slate-600">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                <span>{CHURCH_LOCATION}</span>
-              </div>
+              <p className="text-sm text-slate-600">{SITE_TAGLINE}</p>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
@@ -136,8 +133,8 @@ export function AboutSheetButton() {
                   <span>Community note</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Business listings are shared by RCCG Well of Life Youth Church
-                  members and reviewed by youth executives before they appear
+                  Business and talent listings are shared by KingdomLink
+                  community members and reviewed by our team before they appear
                   here. All bookings, pricing, and conversations happen directly
                   between members via WhatsApp or phone.
                 </p>
@@ -152,7 +149,7 @@ export function AboutSheetButton() {
                     className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors duration-150 ease-[var(--ease-out)] hover:text-slate-800"
                   >
                     <Lock className="h-3.5 w-3.5" />
-                    <span>Executive Admin</span>
+                    <span>Admin</span>
                   </Link>
                 </div>
 

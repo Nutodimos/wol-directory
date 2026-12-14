@@ -12,19 +12,19 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Service Requests",
   description:
-    "Post what you need or pitch for open requests from RCCG Well of Life members directly on WhatsApp.",
+    "Post what you need or pitch for open requests from KingdomLink members directly on WhatsApp.",
   openGraph: {
-    title: "Service Requests | Well of Life Business Directory",
+    title: "Service Requests | KingdomLink",
     description:
-      "Post what you need or pitch for open requests from RCCG Well of Life members directly on WhatsApp.",
+      "Post what you need or pitch for open requests from KingdomLink members directly on WhatsApp.",
     type: "website",
     url: "/request",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Service Requests | Well of Life Business Directory",
+    title: "Service Requests | KingdomLink",
     description:
-      "Post what you need or pitch for open requests from RCCG Well of Life members directly on WhatsApp.",
+      "Post what you need or pitch for open requests from KingdomLink members directly on WhatsApp.",
   },
 };
 
@@ -65,8 +65,8 @@ export default async function RequestPage({ searchParams }: RequestPageProps) {
           Service Requests
         </h1>
         <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-          Post what you need or pitch for an open request with your listed Well
-          of Life business.
+          Post what you need or pitch for an open request with your listed
+          KingdomLink business.
         </p>
       </div>
 

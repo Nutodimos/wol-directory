@@ -1,34 +1,73 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { ImageResponse } from "next/og";
-import { SITE_NAME } from "@/lib/constants";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 
 export const runtime = "nodejs";
-export const alt = `${SITE_NAME} — Trusted businesses & talent from RCCG Well of Life Youth Church`;
+export const alt = `${SITE_NAME} — ${SITE_TAGLINE}`;
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
 
-async function loadMarkDataUri(): Promise<string | null> {
-  try {
-    const filePath = path.join(
-      process.cwd(),
-      "public",
-      "brand",
-      "wol-official-mark.png",
-    );
-    const buffer = await readFile(filePath);
-    return `data:image/png;base64,${buffer.toString("base64")}`;
-  } catch {
-    return null;
-  }
+function KingdomLinkMark({ sizePx }: { sizePx: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      width={sizePx}
+      height={sizePx}
+      fill="none"
+    >
+      <rect width="64" height="64" rx="16" fill="#130656" />
+      <circle cx="32" cy="12.5" r="2.6" fill="#F59E0B" />
+      <path
+        d="M16.5 22L24 28.5L32 19.5L40 28.5L47.5 22L45 32.5H19L16.5 22Z"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="15.5"
+        y="37"
+        width="19.5"
+        height="13"
+        rx="6.5"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+      />
+      <path
+        d="M29 43.5A6.5 6.5 0 0 1 35.5 37"
+        stroke="#130656"
+        strokeWidth="7.2"
+        strokeLinecap="round"
+      />
+      <rect
+        x="29"
+        y="37"
+        width="19.5"
+        height="13"
+        rx="6.5"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+      />
+      <path
+        d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
+        stroke="#130656"
+        strokeWidth="7.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
 export default async function OpenGraphImage() {
-  const markSrc = await loadMarkDataUri();
-
   return new ImageResponse(
     (
       <div
@@ -56,12 +95,10 @@ export default async function OpenGraphImage() {
           }}
         >
           <div style={{ flex: 1, backgroundColor: "#130656" }} />
-          <div style={{ width: "160px", backgroundColor: "#C80815" }} />
-          <div style={{ width: "90px", backgroundColor: "#F59E0B" }} />
-          <div style={{ width: "90px", backgroundColor: "#2BB60E" }} />
+          <div style={{ width: "220px", backgroundColor: "#F59E0B" }} />
         </div>
 
-        {/* Header: Brand Mark + Church Name */}
+        {/* Header: Brand Mark + Name */}
         <div
           style={{
             display: "flex",
@@ -71,26 +108,17 @@ export default async function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-            {markSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={markSrc}
-                alt=""
-                width={68}
-                height={68}
-                style={{ objectFit: "contain" }}
-              />
-            ) : null}
+            <KingdomLinkMark sizePx={68} />
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span
                 style={{
-                  fontSize: "20px",
+                  fontSize: "24px",
                   fontWeight: 700,
                   color: "#130656",
                   letterSpacing: "-0.01em",
                 }}
               >
-                RCCG Well of Life Youth Church
+                {SITE_NAME}
               </span>
               <span
                 style={{
@@ -99,7 +127,7 @@ export default async function OpenGraphImage() {
                   marginTop: "2px",
                 }}
               >
-                Lekki-Epe, Lagos
+                {SITE_TAGLINE}
               </span>
             </div>
           </div>
@@ -138,7 +166,7 @@ export default async function OpenGraphImage() {
               letterSpacing: "-0.03em",
             }}
           >
-            Find trusted businesses & talent in Well of Life
+            Find trusted businesses & talent in the Kingdom community
           </div>
           <div
             style={{
@@ -147,8 +175,8 @@ export default async function OpenGraphImage() {
               lineHeight: 1.4,
             }}
           >
-            Book a caterer, plumber, designer, or full-time hire across Lekki,
-            Ajah, and Lagos. Message members directly on WhatsApp.
+            Book a caterer, plumber, designer, or full-time hire across Lagos
+            and nationwide. Message members directly on WhatsApp.
           </div>
         </div>
 
