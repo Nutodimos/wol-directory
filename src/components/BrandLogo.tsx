@@ -25,8 +25,8 @@ export function BrandLogo({
             : "h-10 w-10 shrink-0"
         }
       >
-        <rect width="64" height="64" rx="16" fill="#130656" />
-        <circle cx="32" cy="12.5" r="2.6" fill="#F59E0B" />
+        <rect width="64" height="64" rx="16" fill="#064E29" />
+        <circle cx="32" cy="12.5" r="2.6" fill="#D82020" />
         <path
           d="M16.5 22L24 28.5L32 19.5L40 28.5L47.5 22L45 32.5H19L16.5 22Z"
           stroke="#FFFFFF"
@@ -45,7 +45,7 @@ export function BrandLogo({
         />
         <path
           d="M29 43.5A6.5 6.5 0 0 1 35.5 37"
-          stroke="#130656"
+          stroke="#064E29"
           strokeWidth="7.2"
           strokeLinecap="round"
         />
@@ -60,7 +60,7 @@ export function BrandLogo({
         />
         <path
           d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
-          stroke="#130656"
+          stroke="#064E29"
           strokeWidth="7.2"
           strokeLinecap="round"
         />
@@ -82,10 +82,10 @@ export function BrandLogo({
           aria-label={SITE_NAME}
         >
           <span>Kingdom</span>
-          <span className="text-slate-900">Link</span>
+          <span className="text-ink-primary">Link</span>
         </span>
         {showTagline ? (
-          <span className="text-xs font-normal text-slate-500">
+          <span className="text-xs font-normal text-ink-muted">
             {SITE_TAGLINE}
           </span>
         ) : null}

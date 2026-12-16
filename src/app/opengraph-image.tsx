@@ -18,8 +18,8 @@ function KingdomLinkMark({ sizePx }: { sizePx: number }) {
       height={sizePx}
       fill="none"
     >
-      <rect width="64" height="64" rx="16" fill="#130656" />
-      <circle cx="32" cy="12.5" r="2.6" fill="#F59E0B" />
+      <rect width="64" height="64" rx="16" fill="#064E29" />
+      <circle cx="32" cy="12.5" r="2.6" fill="#D82020" />
       <path
         d="M16.5 22L24 28.5L32 19.5L40 28.5L47.5 22L45 32.5H19L16.5 22Z"
         stroke="#FFFFFF"
@@ -38,7 +38,7 @@ function KingdomLinkMark({ sizePx }: { sizePx: number }) {
       />
       <path
         d="M29 43.5A6.5 6.5 0 0 1 35.5 37"
-        stroke="#130656"
+        stroke="#064E29"
         strokeWidth="7.2"
         strokeLinecap="round"
       />
@@ -53,7 +53,7 @@ function KingdomLinkMark({ sizePx }: { sizePx: number }) {
       />
       <path
         d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
-        stroke="#130656"
+        stroke="#064E29"
         strokeWidth="7.2"
         strokeLinecap="round"
       />
@@ -77,34 +77,18 @@ export default async function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#FAFAF9",
+          backgroundColor: "#F6F9F7",
           padding: "56px 64px",
           fontFamily: "sans-serif",
           position: "relative",
         }}
       >
-        {/* Top Brand Accent Strip */}
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "12px",
-            display: "flex",
-          }}
-        >
-          <div style={{ flex: 1, backgroundColor: "#130656" }} />
-          <div style={{ width: "220px", backgroundColor: "#F59E0B" }} />
-        </div>
-
         {/* Header: Brand Mark + Name */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            marginTop: "8px",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
@@ -114,7 +98,7 @@ export default async function OpenGraphImage() {
                 style={{
                   fontSize: "24px",
                   fontWeight: 700,
-                  color: "#130656",
+                  color: "#064E29",
                   letterSpacing: "-0.01em",
                 }}
               >
@@ -123,7 +107,7 @@ export default async function OpenGraphImage() {
               <span
                 style={{
                   fontSize: "16px",
-                  color: "#52525B",
+                  color: "#4B5951",
                   marginTop: "2px",
                 }}
               >
@@ -136,8 +120,8 @@ export default async function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              backgroundColor: "#ECEBF8",
-              color: "#130656",
+              backgroundColor: "#E7F5EC",
+              color: "#064E29",
               borderRadius: "999px",
               padding: "10px 22px",
               fontSize: "18px",
@@ -161,7 +145,7 @@ export default async function OpenGraphImage() {
             style={{
               fontSize: "62px",
               fontWeight: 800,
-              color: "#141418",
+              color: "#111814",
               lineHeight: 1.08,
               letterSpacing: "-0.03em",
             }}
@@ -171,7 +155,7 @@ export default async function OpenGraphImage() {
           <div
             style={{
               fontSize: "26px",
-              color: "#52525B",
+              color: "#4B5951",
               lineHeight: 1.4,
             }}
           >
@@ -186,7 +170,7 @@ export default async function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "2px solid #E4E4E7",
+            borderTop: "2px solid #DCE5DF",
             paddingTop: "24px",
           }}
         >
@@ -197,12 +181,12 @@ export default async function OpenGraphImage() {
                   key={label}
                   style={{
                     backgroundColor: "#FFFFFF",
-                    border: "1px solid #E4E4E7",
+                    border: "1px solid #DCE5DF",
                     borderRadius: "999px",
                     padding: "8px 18px",
                     fontSize: "17px",
                     fontWeight: 600,
-                    color: "#3F3F46",
+                    color: "#4B5951",
                   }}
                 >
                   {label}

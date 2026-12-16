@@ -106,7 +106,7 @@ export async function downloadTradespersonCv(
     ensureSpace(14);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
-    doc.setTextColor(19, 6, 86);
+    doc.setTextColor(6, 78, 41);
     doc.text(sanitizePdfText(title).toUpperCase(), marginX, y);
     y += 1.8;
     doc.setDrawColor(226, 232, 240);
@@ -169,7 +169,7 @@ export async function downloadTradespersonCv(
   if (data.headline.trim()) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11.5);
-    doc.setTextColor(19, 6, 86);
+    doc.setTextColor(6, 78, 41);
     drawWrappedText(data.headline.trim(), marginX, contentWidth, 5.4);
   }
 
@@ -198,7 +198,7 @@ export async function downloadTradespersonCv(
 
   // Primary header rule
   y += 1.5;
-  doc.setDrawColor(19, 6, 86);
+  doc.setDrawColor(6, 78, 41);
   doc.setLineWidth(0.6);
   doc.line(marginX, y, pageWidth - marginX, y);
   y += 8;

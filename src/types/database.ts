@@ -2,6 +2,7 @@ export type ProfileTrack = "corporate" | "trade";
 export type ProfileStatus = "pending" | "approved" | "rejected" | "paused";
 export type RecommendationStatus = "pending" | "approved" | "rejected";
 export type ServiceRequestStatus = "open" | "matched" | "closed";
+export type AdminRole = "super_admin" | "admin";
 
 export type PastJob = {
   title: string;
@@ -33,6 +34,8 @@ export type ProfileRow = {
   claims_church_member: boolean;
   status: ProfileStatus;
   recommendation_count: number;
+  reviewed_by_email?: string | null;
+  reviewed_at?: string | null;
 };
 
 export type RecommendationRow = {
@@ -43,6 +46,8 @@ export type RecommendationRow = {
   recommender_phone: string;
   note: string | null;
   status: RecommendationStatus;
+  reviewed_by_email?: string | null;
+  reviewed_at?: string | null;
 };
 
 export type PublicRecommendationRow = {
@@ -63,6 +68,8 @@ export type ServiceRequestRow = {
   budget_or_urgency: string | null;
   is_public: boolean;
   status: ServiceRequestStatus;
+  reviewed_by_email?: string | null;
+  reviewed_at?: string | null;
 };
 
 export type PublicServiceRequestRow = {
@@ -77,6 +84,13 @@ export type PublicServiceRequestRow = {
 export type ProfileEditTokenRow = {
   profile_id: string;
   token: string;
+  created_at: string;
+};
+
+export type AdminUserRow = {
+  user_id: string;
+  email: string;
+  role?: AdminRole;
   created_at: string;
 };
 
@@ -121,6 +135,8 @@ export type Database = {
           claims_church_member?: boolean;
           status?: ProfileStatus;
           recommendation_count?: number;
+          reviewed_by_email?: string | null;
+          reviewed_at?: string | null;
         };
         Update: {
           id?: string;
@@ -147,6 +163,8 @@ export type Database = {
           claims_church_member?: boolean;
           status?: ProfileStatus;
           recommendation_count?: number;
+          reviewed_by_email?: string | null;
+          reviewed_at?: string | null;
         };
         Relationships: [];
       };
@@ -160,6 +178,8 @@ export type Database = {
           recommender_phone: string;
           note?: string | null;
           status?: RecommendationStatus;
+          reviewed_by_email?: string | null;
+          reviewed_at?: string | null;
         };
         Update: {
           id?: string;
@@ -169,6 +189,8 @@ export type Database = {
           recommender_phone?: string;
           note?: string | null;
           status?: RecommendationStatus;
+          reviewed_by_email?: string | null;
+          reviewed_at?: string | null;
         };
         Relationships: [
           {
@@ -192,6 +214,8 @@ export type Database = {
           budget_or_urgency?: string | null;
           is_public?: boolean;
           status?: ServiceRequestStatus;
+          reviewed_by_email?: string | null;
+          reviewed_at?: string | null;
         };
         Update: {
           id?: string;
@@ -203,6 +227,8 @@ export type Database = {
           budget_or_urgency?: string | null;
           is_public?: boolean;
           status?: ServiceRequestStatus;
+          reviewed_by_email?: string | null;
+          reviewed_at?: string | null;
         };
         Relationships: [];
       };
@@ -220,6 +246,22 @@ export type Database = {
         };
         Relationships: [];
       };
+      admin_users: {
+        Row: AdminUserRow;
+        Insert: {
+          user_id: string;
+          email: string;
+          role?: AdminRole;
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          email?: string;
+          role?: AdminRole;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       public_recommendations: {
@@ -233,6 +275,10 @@ export type Database = {
     };
     Functions: {
       is_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      is_super_admin: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
@@ -273,6 +319,12 @@ export type Database = {
           p_token: string;
         };
         Returns: boolean;
+      };
+      rotate_profile_edit_token: {
+        Args: {
+          p_profile_id: string;
+        };
+        Returns: string;
       };
       get_profile_by_edit_token: {
         Args: {

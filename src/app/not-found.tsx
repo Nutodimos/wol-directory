@@ -4,7 +4,7 @@ import { ArrowLeft, SearchX } from "lucide-react";
 export default function NotFoundPage() {
   return (
     <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-8">
+      <div className="liquid-glass-card rounded-2xl p-6 text-center sm:p-8">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
           <SearchX className="h-6 w-6" aria-hidden="true" />
         </div>
@@ -18,7 +18,7 @@ export default function NotFoundPage() {
         <div className="mt-6">
           <Link
             href="/"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+            className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to directory</span>

@@ -121,7 +121,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
 
   if (submittedState) {
     return (
-      <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+      <div className="liquid-glass-card rounded-2xl p-6 sm:p-8">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
@@ -141,14 +141,14 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
                 resetAll();
                 onViewBoard();
               }}
-              className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
             >
               View on Open Requests
             </button>
           ) : (
             <Link
               href="/"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
             >
               Back to Explore
             </Link>
@@ -169,7 +169,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-6 rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8"
+      className="liquid-glass-card space-y-6 rounded-2xl p-6 sm:p-8"
     >
       {/* Honeypot */}
       <input
@@ -372,7 +372,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         {submitting ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

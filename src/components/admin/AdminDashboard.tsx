@@ -8,17 +8,24 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Download,
   ExternalLink,
   FileText,
+  KeyRound,
   Link2,
+  Loader2,
   LogOut,
   MessageCircle,
   Pause,
   Pencil,
   Phone,
+  RotateCw,
+  Search,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import type {
+  AdminUserRow,
   ProfileRow,
   ProfileStatus,
   RecommendationRow,
@@ -33,23 +40,30 @@ import {
 } from "@/lib/phone";
 import { isAllowedCvUrl } from "@/lib/validation/assetUrl";
 import {
+  rotateProfileEditToken,
   signOutAdmin,
   toggleProfileVerified,
   updateProfileStatus,
   updateRecommendationStatus,
   updateServiceRequestStatus,
 } from "@/app/admin/actions";
+import { ChangePasswordModal } from "@/components/admin/ChangePasswordModal";
 import { QuickEditProfileModal } from "@/components/admin/QuickEditProfileModal";
+import { TeamManagementTab } from "@/components/admin/TeamManagementTab";
 
 interface AdminDashboardProps {
+  currentUserId: string;
   userEmail: string;
+  isSuperAdmin: boolean;
   profiles: ProfileRow[];
   recommendations: RecommendationRow[];
   serviceRequests: ServiceRequestRow[];
   editTokens?: Record<string, string>;
+  admins: AdminUserRow[];
+  teamManagementEnabled: boolean;
 }
 
-type AdminTab = "profiles" | "recommendations" | "requests";
+type AdminTab = "profiles" | "recommendations" | "requests" | "team";
 
 function statusBadgeStyle(status: string): string {
   switch (status) {
@@ -69,12 +83,50 @@ function statusBadgeStyle(status: string): string {
   }
 }
 
+function formatAuditTrail(
+  reviewedByEmail?: string | null,
+  reviewedAt?: string | null,
+): string | null {
+  const email = reviewedByEmail?.trim() || null;
+  let dateText: string | null = null;
+  if (reviewedAt) {
+    const parsed = new Date(reviewedAt);
+    if (!Number.isNaN(parsed.getTime())) {
+      dateText = parsed.toLocaleString("en-NG", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+  }
+  if (!email && !dateText) return null;
+  if (email && dateText) return `Last updated by ${email} · ${dateText}`;
+  if (email) return `Last updated by ${email}`;
+  return `Last updated ${dateText}`;
+}
+
+function escapeCsvCell(
+  value: string | number | boolean | null | undefined,
+): string {
+  const str = value == null ? "" : String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 export function AdminDashboard({
+  currentUserId,
   userEmail,
+  isSuperAdmin,
   profiles,
   recommendations,
   serviceRequests,
   editTokens,
+  admins,
+  teamManagementEnabled,
 }: AdminDashboardProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<AdminTab>("profiles");
@@ -88,20 +140,37 @@ export function AdminDashboard({
     "open",
   );
 
+  const [profileSearch, setProfileSearch] = useState("");
+  const [recSearch, setRecSearch] = useState("");
+  const [reqSearch, setReqSearch] = useState("");
+
   const [expandedProfileId, setExpandedProfileId] = useState<string | null>(
     null,
   );
   const [editingProfile, setEditingProfile] = useState<ProfileRow | null>(null);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+
+  const [tokenMap, setTokenMap] = useState<Record<string, string>>(
+    () => editTokens ?? {},
+  );
   const [copiedProfileId, setCopiedProfileId] = useState<string | null>(null);
+  const [rotatingProfileId, setRotatingProfileId] = useState<string | null>(
+    null,
+  );
   const copyTimerRef = useRef<number | null>(null);
   const [origin, setOrigin] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
     whatsappUrl?: string;
     whatsappLabel?: string;
   } | null>(null);
+
+  useEffect(() => {
+    setTokenMap(editTokens ?? {});
+  }, [editTokens]);
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -112,13 +181,16 @@ export function AdminDashboard({
     };
   }, []);
 
-  function buildApprovedNotifyWhatsAppUrl(profile: ProfileRow): string {
+  function buildApprovedNotifyWhatsAppUrl(
+    profile: ProfileRow,
+    overrideToken?: string,
+  ): string {
     const base =
       origin || (typeof window !== "undefined" ? window.location.origin : "");
     const firstName =
       profile.full_name.trim().split(/\s+/)[0] || profile.full_name;
     const liveUrl = `${base}/member/${profile.slug}`;
-    const token = editTokens?.[profile.id];
+    const token = overrideToken ?? tokenMap[profile.id];
     const editUrl = token ? `${base}/edit/${token}` : null;
 
     const lines = [
@@ -137,23 +209,62 @@ export function AdminDashboard({
     return buildWhatsAppUrl(profile.phone_whatsapp, lines.join("\n"));
   }
 
+  function scheduleCopyReset(profileId: string) {
+    setCopiedProfileId(profileId);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedProfileId((prev) => (prev === profileId ? null : prev));
+    }, 2500);
+  }
+
   async function handleCopyEditLink(profileId: string, token: string) {
+    setConfirmAction(null);
     const url = `${window.location.origin}/edit/${token}`;
     try {
       await navigator.clipboard.writeText(url);
-      setCopiedProfileId(profileId);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopiedProfileId((prev) => (prev === profileId ? null : prev));
-      }, 2500);
+      scheduleCopyReset(profileId);
     } catch {
       setFeedback({
         type: "error",
         message: "Could not copy edit link to clipboard.",
       });
     }
+  }
+
+  async function handleRotateEditLink(profile: ProfileRow) {
+    setFeedback(null);
+    setConfirmAction(null);
+    setRotatingProfileId(profile.id);
+    const res = await rotateProfileEditToken({ profileId: profile.id });
+    setRotatingProfileId(null);
+
+    if (!res.ok) {
+      setFeedback({ type: "error", message: res.error });
+      return;
+    }
+
+    setTokenMap((prev) => ({ ...prev, [profile.id]: res.token }));
+
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/edit/${res.token}`,
+      );
+      copied = true;
+      scheduleCopyReset(profile.id);
+    } catch {
+      copied = false;
+    }
+
+    setFeedback({
+      type: "success",
+      message: copied
+        ? `New edit link created and copied for ${profile.full_name}.`
+        : `New edit link created for ${profile.full_name}.`,
+    });
+    router.refresh();
   }
 
   const profileMap = useMemo(() => {
@@ -171,25 +282,124 @@ export function AdminDashboard({
   }, [profiles, recommendations, serviceRequests]);
 
   const filteredProfiles = useMemo(() => {
-    if (profileFilter === "all") return profiles;
-    return profiles.filter((p) => p.status === profileFilter);
-  }, [profiles, profileFilter]);
+    const byStatus =
+      profileFilter === "all"
+        ? profiles
+        : profiles.filter((p) => p.status === profileFilter);
+    const q = profileSearch.trim().toLowerCase();
+    if (!q) return byStatus;
+
+    return byStatus.filter((p) => {
+      if (p.full_name.toLowerCase().includes(q)) return true;
+      if (p.phone_whatsapp.toLowerCase().includes(q)) return true;
+      if (formatDisplayPhone(p.phone_whatsapp).toLowerCase().includes(q))
+        return true;
+      if (p.headline.toLowerCase().includes(q)) return true;
+      if (p.category.toLowerCase().includes(q)) return true;
+      return p.service_areas.some((area) => area.toLowerCase().includes(q));
+    });
+  }, [profiles, profileFilter, profileSearch]);
 
   const filteredRecommendations = useMemo(() => {
-    if (recFilter === "all") return recommendations;
-    return recommendations.filter((r) => r.status === recFilter);
-  }, [recommendations, recFilter]);
+    const byStatus =
+      recFilter === "all"
+        ? recommendations
+        : recommendations.filter((r) => r.status === recFilter);
+    const q = recSearch.trim().toLowerCase();
+    if (!q) return byStatus;
+
+    return byStatus.filter((r) => {
+      if (r.recommender_name.toLowerCase().includes(q)) return true;
+      if (r.recommender_phone.toLowerCase().includes(q)) return true;
+      if (formatDisplayPhone(r.recommender_phone).toLowerCase().includes(q))
+        return true;
+      if (r.note && r.note.toLowerCase().includes(q)) return true;
+      const targetName = profileMap.get(r.profile_id)?.full_name ?? "";
+      return targetName.toLowerCase().includes(q);
+    });
+  }, [recommendations, recFilter, recSearch, profileMap]);
 
   const filteredRequests = useMemo(() => {
-    if (reqFilter === "all") return serviceRequests;
-    return serviceRequests.filter((r) => r.status === reqFilter);
-  }, [serviceRequests, reqFilter]);
+    const byStatus =
+      reqFilter === "all"
+        ? serviceRequests
+        : serviceRequests.filter((r) => r.status === reqFilter);
+    const q = reqSearch.trim().toLowerCase();
+    if (!q) return byStatus;
+
+    return byStatus.filter((r) => {
+      if (r.requester_name.toLowerCase().includes(q)) return true;
+      if (r.requester_whatsapp.toLowerCase().includes(q)) return true;
+      if (formatDisplayPhone(r.requester_whatsapp).toLowerCase().includes(q))
+        return true;
+      if (r.need_description.toLowerCase().includes(q)) return true;
+      return r.location.toLowerCase().includes(q);
+    });
+  }, [serviceRequests, reqFilter, reqSearch]);
+
+  function handleExportCsv() {
+    setConfirmAction(null);
+    const headers = [
+      "Full Name",
+      "Status",
+      "Verified",
+      "Track",
+      "Category",
+      "Headline",
+      "Years Experience",
+      "WhatsApp",
+      "Email",
+      "Service Areas",
+      "Skills",
+      "Vouches",
+      "Submitted",
+      "Reviewed By",
+      "Reviewed At",
+    ];
+
+    const rows = filteredProfiles.map((p) => [
+      p.full_name,
+      p.status,
+      p.is_verified ? "Yes" : "No",
+      p.track,
+      p.category,
+      p.headline,
+      p.years_experience,
+      p.phone_whatsapp,
+      p.email ?? "",
+      p.service_areas.join("; "),
+      (p.skills ?? []).join("; "),
+      p.recommendation_count,
+      p.created_at,
+      p.reviewed_by_email ?? "",
+      p.reviewed_at ?? "",
+    ]);
+
+    const csvLines = [
+      headers.map(escapeCsvCell).join(","),
+      ...rows.map((row) => row.map(escapeCsvCell).join(",")),
+    ];
+
+    const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const today = new Date().toISOString().slice(0, 10);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `kingdomlink-businesses-${today}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+  }
 
   async function handleProfileStatus(
     profile: ProfileRow,
     status: ProfileStatus,
     isVerified?: boolean,
   ) {
+    setConfirmAction(null);
     setFeedback(null);
     setBusyId(profile.id);
     const res = await updateProfileStatus({
@@ -212,7 +422,7 @@ export function AdminDashboard({
           ? `${profile.full_name} approved as a Community listing.`
           : `${profile.full_name} marked as ${status}.`;
 
-    const hasEditToken = Boolean(editTokens?.[profile.id]);
+    const hasEditToken = Boolean(tokenMap[profile.id]);
     setFeedback({
       type: "success",
       message,
@@ -231,6 +441,7 @@ export function AdminDashboard({
   }
 
   async function handleToggleVerified(profile: ProfileRow) {
+    setConfirmAction(null);
     const nextVerified = !profile.is_verified;
     setFeedback(null);
     setBusyId(profile.id);
@@ -259,6 +470,7 @@ export function AdminDashboard({
     rec: RecommendationRow,
     status: RecommendationStatus,
   ) {
+    setConfirmAction(null);
     setFeedback(null);
     setBusyId(rec.id);
     const targetProfile = profileMap.get(rec.profile_id);
@@ -285,6 +497,7 @@ export function AdminDashboard({
     req: ServiceRequestRow,
     status: ServiceRequestStatus,
   ) {
+    setConfirmAction(null);
     setFeedback(null);
     setBusyId(req.id);
     const res = await updateServiceRequestStatus({ id: req.id, status });
@@ -305,25 +518,47 @@ export function AdminDashboard({
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       {/* Header Bar */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:px-6">
+      <div className="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:px-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             KingdomLink Admin
           </h1>
-          <p className="mt-0.5 text-sm text-slate-600">
-            Signed in as <span className="font-medium">{userEmail}</span>
-          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <p className="text-sm text-slate-600">
+              Signed in as <span className="font-medium">{userEmail}</span>
+            </p>
+            {isSuperAdmin ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Super Admin</span>
+              </span>
+            ) : null}
+          </div>
         </div>
 
-        <form action={signOutAdmin}>
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            type="submit"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+            type="button"
+            onClick={() => {
+              setConfirmAction(null);
+              setShowChangePassword(true);
+            }}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
           >
-            <LogOut className="h-4 w-4 text-slate-500" />
-            <span>Sign Out</span>
+            <KeyRound className="h-4 w-4 text-slate-500" />
+            <span>Change password</span>
           </button>
-        </form>
+
+          <form action={signOutAdmin}>
+            <button
+              type="submit"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+            >
+              <LogOut className="h-4 w-4 text-slate-500" />
+              <span>Sign Out</span>
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* Summary Metric Cards */}
@@ -331,10 +566,11 @@ export function AdminDashboard({
         <button
           type="button"
           onClick={() => {
+            setConfirmAction(null);
             setActiveTab("profiles");
             setProfileFilter("pending");
           }}
-          className="min-h-[44px] rounded-2xl border border-slate-200 bg-white p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:border-brand-primary active:scale-[0.97]"
+          className="liquid-glass-card min-h-[44px] rounded-2xl p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:ring-2 hover:ring-brand-primary/30 active:scale-[0.97]"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -350,10 +586,11 @@ export function AdminDashboard({
         <button
           type="button"
           onClick={() => {
+            setConfirmAction(null);
             setActiveTab("recommendations");
             setRecFilter("pending");
           }}
-          className="min-h-[44px] rounded-2xl border border-slate-200 bg-white p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:border-brand-primary active:scale-[0.97]"
+          className="liquid-glass-card min-h-[44px] rounded-2xl p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:ring-2 hover:ring-brand-primary/30 active:scale-[0.97]"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -369,10 +606,11 @@ export function AdminDashboard({
         <button
           type="button"
           onClick={() => {
+            setConfirmAction(null);
             setActiveTab("requests");
             setReqFilter("open");
           }}
-          className="min-h-[44px] rounded-2xl border border-slate-200 bg-white p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:border-brand-primary active:scale-[0.97]"
+          className="liquid-glass-card min-h-[44px] rounded-2xl p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:ring-2 hover:ring-brand-primary/30 active:scale-[0.97]"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -404,7 +642,7 @@ export function AdminDashboard({
                 href={feedback.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3.5 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3.5 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
               >
                 <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
                 <span>{feedback.whatsappLabel ?? "Send on WhatsApp"}</span>
@@ -414,7 +652,7 @@ export function AdminDashboard({
               type="button"
               onClick={() => setFeedback(null)}
               aria-label="Dismiss message"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-current opacity-70 transition-transform duration-150 ease-[var(--ease-out)] hover:opacity-100 active:scale-[0.95]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-current opacity-70 transition-[transform,opacity] duration-150 ease-[var(--ease-out)] hover:opacity-100 active:scale-[0.95]"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -445,6 +683,11 @@ export function AdminDashboard({
               label: "Service Requests",
               badge: counts.openRequests,
             },
+            {
+              id: "team",
+              label: "Team",
+              badge: admins.length,
+            },
           ] as const
         ).map((tab) => {
           const active = activeTab === tab.id;
@@ -454,7 +697,10 @@ export function AdminDashboard({
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setConfirmAction(null);
+                setActiveTab(tab.id);
+              }}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
                 active
                   ? "bg-brand-primary text-white"
@@ -479,33 +725,75 @@ export function AdminDashboard({
       {/* TAB 1: BUSINESSES */}
       {activeTab === "profiles" ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: "pending", label: "Pending" },
-                { id: "approved", label: "Approved" },
-                { id: "paused", label: "Paused" },
-                { id: "rejected", label: "Rejected" },
-                { id: "all", label: "All" },
-              ] as const
-            ).map((f) => (
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "pending", label: "Pending" },
+                  { id: "approved", label: "Approved" },
+                  { id: "paused", label: "Paused" },
+                  { id: "rejected", label: "Rejected" },
+                  { id: "all", label: "All" },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => {
+                    setConfirmAction(null);
+                    setProfileFilter(f.id);
+                  }}
+                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                    profileFilter === f.id
+                      ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="relative flex-1 sm:w-72">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="search"
+                  value={profileSearch}
+                  onChange={(e) => setProfileSearch(e.target.value)}
+                  placeholder="Search name, phone, area, skill..."
+                  aria-label="Search businesses"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-11 pl-10 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+                />
+                {profileSearch ? (
+                  <button
+                    type="button"
+                    onClick={() => setProfileSearch("")}
+                    aria-label="Clear search"
+                    className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:text-slate-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
+              </div>
+
               <button
-                key={f.id}
                 type="button"
-                onClick={() => setProfileFilter(f.id)}
-                className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
-                  profileFilter === f.id
-                    ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
+                onClick={handleExportCsv}
+                disabled={filteredProfiles.length === 0}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
               >
-                {f.label}
+                <Download className="h-4 w-4 text-slate-500" />
+                <span>Export CSV</span>
               </button>
-            ))}
+            </div>
           </div>
 
           {filteredProfiles.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-600">
               No businesses in this view.
             </div>
           ) : (
@@ -513,11 +801,24 @@ export function AdminDashboard({
               {filteredProfiles.map((profile) => {
                 const isExpanded = expandedProfileId === profile.id;
                 const isBusy = busyId === profile.id;
+                const isRotating = rotatingProfileId === profile.id;
+                const editToken = tokenMap[profile.id];
+                const isConfirmingReject =
+                  confirmAction === `profile-reject:${profile.id}`;
+                const isConfirmingUnverify =
+                  confirmAction === `profile-unverify:${profile.id}`;
+                const isConfirmingRotate =
+                  confirmAction === `profile-rotate:${profile.id}`;
+                const auditText = formatAuditTrail(
+                  profile.reviewed_by_email,
+                  profile.reviewed_at,
+                );
                 const verifyWaText = `Hi ${profile.full_name}, this is KingdomLink confirming your listing.`;
+
                 return (
                   <div
                     key={profile.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5"
+                    className="liquid-glass-card rounded-2xl p-5"
                   >
                     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                       <div className="space-y-2">
@@ -542,7 +843,7 @@ export function AdminDashboard({
                           ) : null}
                           {profile.status === "pending" &&
                           profile.claims_church_member ? (
-                            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
+                            <span className="rounded-full border border-brand-indigo/20 bg-brand-indigo-soft px-2.5 py-0.5 text-xs font-medium text-brand-indigo">
                               Requested Verification
                             </span>
                           ) : null}
@@ -559,6 +860,11 @@ export function AdminDashboard({
                         <p className="text-xs text-slate-600">
                           Areas: {profile.service_areas.join(", ")}
                         </p>
+                        {auditText ? (
+                          <p className="text-xs text-slate-500 tabular-nums">
+                            {auditText}
+                          </p>
+                        ) : null}
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs">
                           <span className="font-medium text-slate-700 tabular-nums">
                             {formatDisplayPhone(profile.phone_whatsapp)}
@@ -584,31 +890,82 @@ export function AdminDashboard({
                               <span>Uploaded CV</span>
                             </a>
                           ) : null}
-                          {editTokens?.[profile.id] ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void handleCopyEditLink(
-                                  profile.id,
-                                  editTokens[profile.id],
-                                )
-                              }
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg font-semibold text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:text-slate-900 active:scale-[0.97]"
-                            >
-                              {copiedProfileId === profile.id ? (
-                                <>
-                                  <Check className="h-3.5 w-3.5 text-emerald-700" />
-                                  <span className="text-emerald-700">
-                                    Edit link copied
-                                  </span>
-                                </>
+                          {editToken ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleCopyEditLink(profile.id, editToken)
+                                }
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg font-semibold text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:text-slate-900 active:scale-[0.97]"
+                              >
+                                {copiedProfileId === profile.id ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5 text-emerald-700" />
+                                    <span className="text-emerald-700">
+                                      Edit link copied
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Link2 className="h-3.5 w-3.5" />
+                                    <span>Copy Edit Link</span>
+                                  </>
+                                )}
+                              </button>
+
+                              <Link
+                                href={`/edit/${editToken}`}
+                                target="_blank"
+                                onClick={() => setConfirmAction(null)}
+                                className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-slate-700 hover:text-slate-900 hover:underline"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                <span>Open Full Editor</span>
+                              </Link>
+
+                              {isConfirmingRotate ? (
+                                <span className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void handleRotateEditLink(profile)
+                                    }
+                                    disabled={isRotating}
+                                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-amber-600 px-3 font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-amber-700 active:scale-[0.97] disabled:opacity-50"
+                                  >
+                                    {isRotating ? (
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    ) : (
+                                      <RotateCw className="h-3.5 w-3.5" />
+                                    )}
+                                    <span>Confirm reset?</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmAction(null)}
+                                    disabled={isRotating}
+                                    className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-2.5 font-semibold text-slate-700 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                                  >
+                                    Cancel
+                                  </button>
+                                </span>
                               ) : (
-                                <>
-                                  <Link2 className="h-3.5 w-3.5" />
-                                  <span>Copy Edit Link</span>
-                                </>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setConfirmAction(
+                                      `profile-rotate:${profile.id}`,
+                                    )
+                                  }
+                                  disabled={isRotating}
+                                  className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:text-slate-900 active:scale-[0.97] disabled:opacity-50"
+                                >
+                                  <RotateCw className="h-3.5 w-3.5" />
+                                  <span>Reset Link</span>
+                                </button>
                               )}
-                            </button>
+                            </>
                           ) : null}
                         </div>
                       </div>
@@ -649,6 +1006,7 @@ export function AdminDashboard({
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={() => setConfirmAction(null)}
                                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-700/30 bg-emerald-50 px-3 text-sm font-semibold text-[#15803D] transition-transform duration-150 ease-[var(--ease-out)] hover:bg-emerald-100 active:scale-[0.97]"
                               >
                                 <MessageCircle className="h-4 w-4 shrink-0" />
@@ -660,19 +1018,31 @@ export function AdminDashboard({
                           <div className="grid grid-cols-2 gap-2">
                             <button
                               type="button"
-                              onClick={() => handleToggleVerified(profile)}
+                              onClick={() => {
+                                if (profile.is_verified && !isConfirmingUnverify) {
+                                  setConfirmAction(
+                                    `profile-unverify:${profile.id}`,
+                                  );
+                                  return;
+                                }
+                                void handleToggleVerified(profile);
+                              }}
                               disabled={isBusy}
-                              className={`inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
-                                profile.is_verified
-                                  ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                                  : "bg-brand-primary text-white hover:bg-brand-primary-hover"
+                              className={`inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                                isConfirmingUnverify
+                                  ? "bg-red-600 text-white hover:bg-red-700"
+                                  : profile.is_verified
+                                    ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                                    : "bg-brand-primary text-white hover:bg-brand-primary-hover"
                               }`}
                             >
                               <BadgeCheck className="h-4 w-4 shrink-0" />
                               <span>
-                                {profile.is_verified
-                                  ? "Remove Verification"
-                                  : "Verify Member"}
+                                {isConfirmingUnverify
+                                  ? "Confirm?"
+                                  : profile.is_verified
+                                    ? "Remove Verification"
+                                    : "Verify Member"}
                               </span>
                             </button>
 
@@ -680,6 +1050,7 @@ export function AdminDashboard({
                               href={buildApprovedNotifyWhatsAppUrl(profile)}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={() => setConfirmAction(null)}
                               className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
                             >
                               <MessageCircle
@@ -687,7 +1058,7 @@ export function AdminDashboard({
                                 className="h-4 w-4 shrink-0"
                               />
                               <span>
-                                {editTokens?.[profile.id]
+                                {editToken
                                   ? "Send Live + Edit Link"
                                   : "Send Live Link"}
                               </span>
@@ -698,7 +1069,10 @@ export function AdminDashboard({
                         <div className="grid grid-cols-3 gap-2">
                           <button
                             type="button"
-                            onClick={() => setEditingProfile(profile)}
+                            onClick={() => {
+                              setConfirmAction(null);
+                              setEditingProfile(profile);
+                            }}
                             disabled={isBusy}
                             className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
                           >
@@ -720,16 +1094,36 @@ export function AdminDashboard({
 
                           <button
                             type="button"
-                            onClick={() =>
-                              handleProfileStatus(profile, "rejected")
-                            }
+                            onClick={() => {
+                              if (!isConfirmingReject) {
+                                setConfirmAction(
+                                  `profile-reject:${profile.id}`,
+                                );
+                                return;
+                              }
+                              void handleProfileStatus(profile, "rejected");
+                            }}
                             disabled={isBusy || profile.status === "rejected"}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 text-sm font-semibold text-red-700 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-red-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                              isConfirmingReject
+                                ? "bg-red-600 text-white hover:bg-red-700"
+                                : "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                            }`}
                           >
                             <X className="h-4 w-4" />
-                            <span>Reject</span>
+                            <span>{isConfirmingReject ? "Confirm?" : "Reject"}</span>
                           </button>
                         </div>
+
+                        {isConfirmingReject || isConfirmingUnverify ? (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmAction(null)}
+                            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                          >
+                            Cancel
+                          </button>
+                        ) : null}
                       </div>
                     </div>
 
@@ -766,7 +1160,10 @@ export function AdminDashboard({
                                 Past Work
                               </p>
                               {profile.past_jobs.map((job, idx) => (
-                                <div key={idx} className="rounded-lg bg-slate-50 p-2.5">
+                                <div
+                                  key={idx}
+                                  className="rounded-lg bg-slate-50 p-2.5"
+                                >
                                   <p className="font-semibold text-slate-900">
                                     {job.title}
                                   </p>
@@ -804,32 +1201,62 @@ export function AdminDashboard({
       {/* TAB 2: VOUCHES */}
       {activeTab === "recommendations" ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: "pending", label: "Pending" },
-                { id: "approved", label: "Approved" },
-                { id: "rejected", label: "Rejected" },
-                { id: "all", label: "All" },
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setRecFilter(f.id)}
-                className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
-                  recFilter === f.id
-                    ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "pending", label: "Pending" },
+                  { id: "approved", label: "Approved" },
+                  { id: "rejected", label: "Rejected" },
+                  { id: "all", label: "All" },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => {
+                    setConfirmAction(null);
+                    setRecFilter(f.id);
+                  }}
+                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                    recFilter === f.id
+                      ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative sm:w-72">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={recSearch}
+                onChange={(e) => setRecSearch(e.target.value)}
+                placeholder="Search voucher, member, note..."
+                aria-label="Search vouches"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-11 pl-10 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+              />
+              {recSearch ? (
+                <button
+                  type="button"
+                  onClick={() => setRecSearch("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:text-slate-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {filteredRecommendations.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-600">
               No vouches in this view.
             </div>
           ) : (
@@ -837,10 +1264,17 @@ export function AdminDashboard({
               {filteredRecommendations.map((rec) => {
                 const target = profileMap.get(rec.profile_id);
                 const isBusy = busyId === rec.id;
+                const isConfirmingReject =
+                  confirmAction === `rec-reject:${rec.id}`;
+                const auditText = formatAuditTrail(
+                  rec.reviewed_by_email,
+                  rec.reviewed_at,
+                );
+
                 return (
                   <div
                     key={rec.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 lg:flex-row lg:items-center"
+                    className="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 lg:flex-row lg:items-center"
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -872,6 +1306,12 @@ export function AdminDashboard({
                           {formatDisplayPhone(rec.recommender_phone)}
                         </strong>
                       </p>
+
+                      {auditText ? (
+                        <p className="text-xs text-slate-500 tabular-nums">
+                          {auditText}
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="flex w-full flex-col gap-2 lg:w-64 lg:shrink-0">
@@ -890,6 +1330,7 @@ export function AdminDashboard({
                           href={buildWhatsAppUrl(rec.recommender_phone)}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => setConfirmAction(null)}
                           className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-700/30 bg-emerald-50 px-3.5 text-sm font-semibold text-[#15803D] transition-transform duration-150 ease-[var(--ease-out)] hover:bg-emerald-100 active:scale-[0.97]"
                         >
                           <MessageCircle className="h-4 w-4" />
@@ -900,6 +1341,7 @@ export function AdminDashboard({
                       <div className="grid grid-cols-2 gap-2">
                         <a
                           href={buildTelUrl(rec.recommender_phone)}
+                          onClick={() => setConfirmAction(null)}
                           className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
                         >
                           <Phone className="h-4 w-4" />
@@ -908,14 +1350,34 @@ export function AdminDashboard({
 
                         <button
                           type="button"
-                          onClick={() => handleRecStatus(rec, "rejected")}
+                          onClick={() => {
+                            if (!isConfirmingReject) {
+                              setConfirmAction(`rec-reject:${rec.id}`);
+                              return;
+                            }
+                            void handleRecStatus(rec, "rejected");
+                          }}
                           disabled={isBusy || rec.status === "rejected"}
-                          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 text-sm font-semibold text-red-700 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-red-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                          className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                            isConfirmingReject
+                              ? "bg-red-600 text-white hover:bg-red-700"
+                              : "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          }`}
                         >
                           <X className="h-4 w-4" />
-                          <span>Reject</span>
+                          <span>{isConfirmingReject ? "Confirm?" : "Reject"}</span>
                         </button>
                       </div>
+
+                      {isConfirmingReject ? (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmAction(null)}
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                        >
+                          Cancel
+                        </button>
+                      ) : null}
                     </div>
                   </div>
                 );
@@ -928,32 +1390,62 @@ export function AdminDashboard({
       {/* TAB 3: SERVICE REQUESTS */}
       {activeTab === "requests" ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: "open", label: "Open" },
-                { id: "matched", label: "Matched" },
-                { id: "closed", label: "Closed" },
-                { id: "all", label: "All" },
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setReqFilter(f.id)}
-                className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
-                  reqFilter === f.id
-                    ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "open", label: "Open" },
+                  { id: "matched", label: "Matched" },
+                  { id: "closed", label: "Closed" },
+                  { id: "all", label: "All" },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => {
+                    setConfirmAction(null);
+                    setReqFilter(f.id);
+                  }}
+                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                    reqFilter === f.id
+                      ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative sm:w-72">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={reqSearch}
+                onChange={(e) => setReqSearch(e.target.value)}
+                placeholder="Search requester, need, location..."
+                aria-label="Search service requests"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-11 pl-10 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+              />
+              {reqSearch ? (
+                <button
+                  type="button"
+                  onClick={() => setReqSearch("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:text-slate-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {filteredRequests.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-600">
               No service requests in this view.
             </div>
           ) : (
@@ -961,10 +1453,15 @@ export function AdminDashboard({
               {filteredRequests.map((req) => {
                 const isBusy = busyId === req.id;
                 const waText = `Hi ${req.requester_name}, this is KingdomLink regarding your service request in ${req.location}.`;
+                const auditText = formatAuditTrail(
+                  req.reviewed_by_email,
+                  req.reviewed_at,
+                );
+
                 return (
                   <div
                     key={req.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 lg:flex-row lg:items-start"
+                    className="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 lg:flex-row lg:items-start"
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1015,6 +1512,12 @@ export function AdminDashboard({
                           </strong>
                         </span>
                       </div>
+
+                      {auditText ? (
+                        <p className="text-xs text-slate-500 tabular-nums">
+                          {auditText}
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="flex w-full flex-col gap-2 lg:w-64 lg:shrink-0">
@@ -1022,7 +1525,8 @@ export function AdminDashboard({
                         href={buildWhatsAppUrl(req.requester_whatsapp, waText)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-4 text-sm font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-[#166534] active:scale-[0.97]"
+                        onClick={() => setConfirmAction(null)}
+                        className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
                       >
                         <MessageCircle className="h-4 w-4" />
                         <span>Message on WhatsApp</span>
@@ -1073,6 +1577,18 @@ export function AdminDashboard({
         </div>
       ) : null}
 
+      {/* TAB 4: TEAM */}
+      {activeTab === "team" ? (
+        <TeamManagementTab
+          currentUserId={currentUserId}
+          isSuperAdmin={isSuperAdmin}
+          admins={admins}
+          teamManagementEnabled={teamManagementEnabled}
+          onFeedback={(nextFeedback) => setFeedback(nextFeedback)}
+          onTeamChanged={() => router.refresh()}
+        />
+      ) : null}
+
       {/* Quick Edit Modal */}
       {editingProfile ? (
         <QuickEditProfileModal
@@ -1086,6 +1602,20 @@ export function AdminDashboard({
               message: `Saved changes to ${name}.`,
             });
             router.refresh();
+          }}
+        />
+      ) : null}
+
+      {/* Change Password Modal */}
+      {showChangePassword ? (
+        <ChangePasswordModal
+          onClose={() => setShowChangePassword(false)}
+          onSaved={() => {
+            setShowChangePassword(false);
+            setFeedback({
+              type: "success",
+              message: "Password updated.",
+            });
           }}
         />
       ) : null}

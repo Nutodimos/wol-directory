@@ -102,12 +102,14 @@ export function QuickEditProfileModal({
       aria-modal="true"
       aria-labelledby="quick-edit-title"
       onClick={() => !saving && onClose()}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+      className="backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-ink-primary/35 backdrop-blur-[3px] sm:items-center sm:p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+        className="sheet-enter sm:modal-enter liquid-glass-sheet max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border-b-0 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-2xl sm:border sm:pb-6"
       >
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-primary/15 sm:hidden" />
+
         <div className="flex items-start justify-between gap-3">
           <h2
             id="quick-edit-title"
@@ -327,7 +329,7 @@ export function QuickEditProfileModal({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:bg-brand-primary-hover active:scale-[0.97] disabled:opacity-60"
+              className="liquid-cta-sheen inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:bg-brand-primary-hover active:scale-[0.97] disabled:opacity-60"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               <span>{saving ? "Saving..." : "Save Changes"}</span>

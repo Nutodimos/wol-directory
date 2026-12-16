@@ -18,7 +18,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#130656",
+  themeColor: "#F6F9F7",
 };
 
 export const metadata: Metadata = {
@@ -62,9 +62,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={plusJakartaSans.variable}>
-      <body className="flex min-h-dvh flex-col bg-bg-page text-slate-900">
+      <body className="relative flex min-h-dvh flex-col bg-bg-page text-ink-primary selection:bg-brand-primary/15 selection:text-brand-primary">
+        <div className="liquid-backdrop" aria-hidden="true" />
         <Navbar />
-        <main className="flex-1 pb-24 md:pb-0">{children}</main>
+        <main className="flex-1 pb-28 md:pb-0">{children}</main>
         <Footer />
         <MobileTabBar />
       </body>

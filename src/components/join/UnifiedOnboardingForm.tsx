@@ -813,7 +813,7 @@ export function UnifiedOnboardingForm({
   const displayedPreviewAvailability = availability.slice(0, 2);
 
   return (
-    <div className="rounded-2xl bg-white p-5 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+    <div className="liquid-glass-card rounded-2xl p-5 sm:p-8">
       {/* 3-Step Progress Header */}
       <div className="space-y-3 border-b border-slate-100 pb-5">
         <div className="flex items-center justify-between gap-3 text-xs font-semibold text-slate-600 sm:text-sm">
@@ -869,7 +869,7 @@ export function UnifiedOnboardingForm({
               <div
                 role="group"
                 aria-label="Listing type"
-                className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1"
+                className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/85 bg-white/60 p-1 shadow-[inset_0_1px_2px_rgba(6,78,41,0.06)]"
               >
                 <button
                   type="button"
@@ -877,7 +877,7 @@ export function UnifiedOnboardingForm({
                   aria-pressed={intent === "business"}
                   className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
                     intent === "business"
-                      ? "bg-white text-slate-900 shadow-xs"
+                      ? "bg-white text-brand-primary shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -892,7 +892,7 @@ export function UnifiedOnboardingForm({
                   aria-pressed={intent === "jobs"}
                   className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
                     intent === "jobs"
-                      ? "bg-white text-slate-900 shadow-xs"
+                      ? "bg-white text-brand-primary shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -1618,7 +1618,7 @@ export function UnifiedOnboardingForm({
             </div>
 
             {/* Realistic Directory Card Preview */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="liquid-glass-card rounded-2xl p-5">
               <div className="space-y-4">
                 <div className="flex items-start gap-3.5">
                   {avatarPreview ? (
@@ -1840,7 +1840,7 @@ export function UnifiedOnboardingForm({
               key="step-next"
               type="button"
               onClick={handleNext}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
             >
               <span>Continue</span>
               <ArrowRight className="h-4 w-4" />
@@ -1850,7 +1850,7 @@ export function UnifiedOnboardingForm({
               key="step-submit"
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

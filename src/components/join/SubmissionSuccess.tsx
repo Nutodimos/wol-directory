@@ -75,7 +75,7 @@ export function SubmissionSuccess({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <div className="liquid-glass-card rounded-2xl p-6 sm:p-8">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
@@ -112,7 +112,7 @@ export function SubmissionSuccess({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+                className="liquid-cta-sheen inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
               >
                 <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Save to My WhatsApp</span>
@@ -161,7 +161,7 @@ export function SubmissionSuccess({
               type="button"
               onClick={handleDownloadCv}
               disabled={downloading}
-              className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-base font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="liquid-cta-sheen mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-base font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>

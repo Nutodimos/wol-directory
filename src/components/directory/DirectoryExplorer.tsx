@@ -352,24 +352,22 @@ export function DirectoryExplorer({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      {/* A. Elevated Royal Indigo Hero Band */}
-      <section className="overflow-hidden rounded-3xl bg-brand-primary text-white shadow-[0_16px_40px_-16px_rgba(19,6,86,0.35)]">
-        <div className="h-[3px] w-full bg-brand-gold" aria-hidden="true" />
-
-        <div className="p-6 sm:p-8 lg:p-10">
+      {/* A. Daylight Frosted Liquid Glass Hero Band */}
+      <section className="liquid-glass-hero rounded-3xl">
+        <div className="relative z-[2] p-5 sm:p-8 lg:p-10">
           <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-center">
             {/* Left Column */}
             <div>
-              <h1 className="text-balance text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-4xl">
+              <h1 className="text-balance text-[26px] font-bold leading-[1.14] tracking-tight text-brand-primary sm:text-4xl">
                 Find trusted businesses &amp; talent in the Kingdom community
               </h1>
-              <p className="mt-2.5 max-w-xl text-pretty text-sm leading-relaxed text-white/80 sm:text-base">
+              <p className="mt-2.5 max-w-xl text-pretty text-sm leading-relaxed text-ink-muted sm:text-base">
                 Connecting the kingdom community. Empowering purpose. Hire vetted
                 trades, creatives, and professionals directly on WhatsApp.
               </p>
 
               {pulseItems.length > 0 ? (
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-white/75 tabular-nums">
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-ink-muted tabular-nums">
                   {pulseItems.map((item, idx) => (
                     <span
                       key={item}
@@ -377,7 +375,7 @@ export function DirectoryExplorer({
                     >
                       {idx > 0 ? (
                         <span
-                          className="size-1 rounded-full bg-brand-gold"
+                          className="size-1.5 rounded-full bg-brand-signal"
                           aria-hidden="true"
                         />
                       ) : null}
@@ -389,14 +387,14 @@ export function DirectoryExplorer({
             </div>
 
             {/* Right Column Trust Rail */}
-            <div className="hidden space-y-3 rounded-2xl border border-white/10 bg-white/[0.07] p-4 lg:block">
+            <div className="hidden space-y-3 rounded-2xl border border-white/85 bg-white/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_4px_16px_-10px_rgba(6,78,41,0.14)] lg:block">
               <div className="flex items-start gap-2.5">
                 <BadgeCheck
-                  className="mt-0.5 size-4 shrink-0 text-brand-gold"
+                  className="mt-0.5 size-4 shrink-0 text-brand-signal"
                   aria-hidden="true"
                 />
-                <p className="text-pretty text-xs leading-relaxed text-white/80">
-                  <span className="font-semibold text-white">
+                <p className="text-pretty text-xs leading-relaxed text-ink-muted">
+                  <span className="font-semibold text-ink-primary">
                     Community verified
                   </span>{" "}
                   — Reviewed before going live
@@ -404,11 +402,11 @@ export function DirectoryExplorer({
               </div>
               <div className="flex items-start gap-2.5">
                 <ThumbsUp
-                  className="mt-0.5 size-4 shrink-0 text-brand-gold"
+                  className="mt-0.5 size-4 shrink-0 text-brand-signal"
                   aria-hidden="true"
                 />
-                <p className="text-pretty text-xs leading-relaxed text-white/80">
-                  <span className="font-semibold text-white">
+                <p className="text-pretty text-xs leading-relaxed text-ink-muted">
+                  <span className="font-semibold text-ink-primary">
                     Personally vouched
                   </span>{" "}
                   — Real recommendations from members
@@ -416,11 +414,11 @@ export function DirectoryExplorer({
               </div>
               <div className="flex items-start gap-2.5">
                 <MessageCircle
-                  className="mt-0.5 size-4 shrink-0 text-brand-gold"
+                  className="mt-0.5 size-4 shrink-0 text-brand-signal"
                   aria-hidden="true"
                 />
-                <p className="text-pretty text-xs leading-relaxed text-white/80">
-                  <span className="font-semibold text-white">
+                <p className="text-pretty text-xs leading-relaxed text-ink-muted">
+                  <span className="font-semibold text-ink-primary">
                     Direct on WhatsApp
                   </span>{" "}
                   — No middlemen or fees
@@ -430,11 +428,11 @@ export function DirectoryExplorer({
           </div>
 
           {/* Anchored Search + Area Filter Dock */}
-          <div className="mt-6 rounded-[18px] border border-transparent bg-white p-1.5 text-slate-900 shadow-[0_12px_28px_-8px_rgba(10,4,48,0.45)]">
+          <div className="mt-5 sm:mt-6 rounded-[20px] border border-white/95 bg-white/90 p-1.5 text-ink-primary shadow-[0_0_0_1px_rgba(6,78,41,0.07),inset_0_1px_0_#ffffff,0_14px_30px_-14px_rgba(6,78,41,0.18)]">
             <div className="grid gap-1.5 md:grid-cols-[1fr_220px]">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted/70"
                   aria-hidden="true"
                 />
                 <input
@@ -443,21 +441,21 @@ export function DirectoryExplorer({
                   onChange={(e) => handleQueryChange(e.target.value)}
                   placeholder="Search skill, trade, role, or name (e.g. baker, engineer, React)..."
                   aria-label="Search directory"
-                  className="min-h-[48px] w-full rounded-xl border border-transparent bg-white pr-11 pl-11 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:min-h-[44px] sm:text-sm"
+                  className="min-h-[48px] w-full rounded-xl border border-transparent bg-transparent pr-11 pl-11 text-base text-ink-primary placeholder:text-ink-muted/70 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:min-h-[44px] sm:text-sm"
                 />
                 {query ? (
                   <button
                     type="button"
                     onClick={() => handleQueryChange("")}
                     aria-label="Clear search"
-                    className="absolute top-1/2 right-1.5 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-700 active:scale-[0.97]"
+                    className="absolute top-1/2 right-1.5 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-primary active:scale-[0.97]"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
 
-              <div className="border-t border-slate-100 pt-1.5 md:border-t-0 md:border-l md:border-slate-200/80 md:pt-0 md:pl-1.5">
+              <div className="border-t border-border-hairline/70 pt-1.5 md:border-t-0 md:border-l md:border-border-hairline/80 md:pt-0 md:pl-1.5">
                 <SearchableSelect
                   value={selectedArea}
                   onChange={handleAreaChange}
@@ -471,7 +469,7 @@ export function DirectoryExplorer({
                   searchPlaceholder="Search Lagos areas..."
                   title="Filter by Area"
                   ariaLabel="Filter by area"
-                  triggerClassName="border-transparent bg-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50/80"
+                  triggerClassName="border-transparent bg-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/70"
                 />
               </div>
             </div>
@@ -483,7 +481,7 @@ export function DirectoryExplorer({
       {profiles.length > 0 ? (
         <>
           {categoryCounts.length > 0 || hasVerifiedProfiles ? (
-            <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <div className="-mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               {hasVerifiedProfiles ? (
                 <button
                   type="button"
@@ -491,14 +489,14 @@ export function DirectoryExplorer({
                   onClick={handleVerifiedToggle}
                   className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
                     verifiedOnly
-                      ? "border-brand-primary bg-brand-primary text-white"
-                      : "border-slate-200 bg-white text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50"
+                      ? "border-brand-primary bg-brand-primary text-white liquid-cta-sheen"
+                      : "liquid-glass-pill text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/90"
                   }`}
                 >
                   <BadgeCheck
                     aria-hidden="true"
                     className={`size-4 shrink-0 ${
-                      verifiedOnly ? "text-white" : "text-brand-primary"
+                      verifiedOnly ? "text-white" : "text-brand-signal"
                     }`}
                   />
                   <span>Verified Only</span>
@@ -511,8 +509,8 @@ export function DirectoryExplorer({
                 onClick={() => handleCategoryChange("all")}
                 className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-3.5 text-sm font-medium tabular-nums transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
                   selectedCategory === "all"
-                    ? "border-brand-primary bg-brand-primary text-white"
-                    : "border-slate-200 bg-white text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50"
+                    ? "border-brand-primary bg-brand-primary text-white liquid-cta-sheen"
+                    : "liquid-glass-pill text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/90"
                 }`}
               >
                 All · {profiles.length}
@@ -529,14 +527,14 @@ export function DirectoryExplorer({
                     onClick={() => handleCategoryChange(category)}
                     className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium tabular-nums transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
                       active
-                        ? "border-brand-primary bg-brand-primary text-white"
-                        : "border-slate-200 bg-white text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50"
+                        ? "border-brand-primary bg-brand-primary text-white liquid-cta-sheen"
+                        : "liquid-glass-pill text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/90"
                     }`}
                   >
                     <CategoryIcon
                       category={category}
                       className={`size-3.5 shrink-0 ${
-                        active ? "text-white" : "text-brand-primary"
+                        active ? "text-white" : "text-brand-signal"
                       }`}
                     />
                     <span>
@@ -550,7 +548,7 @@ export function DirectoryExplorer({
 
           {/* Results Count + Sort Row */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-medium text-slate-600 tabular-nums">
+            <p className="text-sm font-medium text-ink-muted tabular-nums">
               {hasActiveFilters
                 ? `Showing ${filteredProfiles.length} of ${profiles.length}`
                 : `${profiles.length} ${profiles.length === 1 ? "listing" : "listings"}${
@@ -578,7 +576,7 @@ export function DirectoryExplorer({
                   leadingIcon={
                     <ArrowUpDown className="size-4" aria-hidden="true" />
                   }
-                  triggerClassName="min-h-[44px] shadow-[0_1px_2px_rgba(20,20,24,0.04)]"
+                  triggerClassName="min-h-[44px] shadow-[0_1px_2px_rgba(6,78,41,0.06)]"
                   options={[
                     { value: "default", label: "Sort: Featured" },
                     { value: "vouched", label: "Most vouched" },
@@ -591,11 +589,11 @@ export function DirectoryExplorer({
 
           {/* Grid or No-Match State */}
           {filteredProfiles.length === 0 ? (
-            <div className="mt-4 rounded-2xl border border-transparent bg-white p-8 text-center ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)]">
-              <h2 className="text-balance text-lg font-semibold text-slate-900">
+            <div className="mt-4 liquid-glass-card rounded-2xl p-8 text-center">
+              <h2 className="text-balance text-lg font-semibold text-ink-primary">
                 No matching listings found
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-pretty text-sm leading-relaxed text-slate-600">
+              <p className="mx-auto mt-2 max-w-md text-pretty text-sm leading-relaxed text-ink-muted">
                 Try clearing your filters or post what you need in the open
                 service requests section below.
               </p>
@@ -603,7 +601,7 @@ export function DirectoryExplorer({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50 active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-hairline bg-white/80 px-5 text-sm font-semibold text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white active:scale-[0.97]"
                 >
                   Reset filters
                 </button>
@@ -620,12 +618,12 @@ export function DirectoryExplorer({
       ) : (
         /* Cold-start Empty State */
         <div className="mt-6 space-y-6">
-          <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="flex flex-col gap-4 liquid-glass-card rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div className="max-w-lg space-y-1">
-              <h2 className="text-balance text-lg font-semibold text-slate-900">
+              <h2 className="text-balance text-lg font-semibold text-ink-primary">
                 Be one of the first businesses listed
               </h2>
-              <p className="text-pretty text-sm leading-relaxed text-slate-600">
+              <p className="text-pretty text-sm leading-relaxed text-ink-muted">
                 Submit your business or skill to get featured when the directory
                 opens.
               </p>
@@ -633,7 +631,7 @@ export function DirectoryExplorer({
             <div className="flex shrink-0 flex-wrap items-center gap-4">
               <Link
                 href="/join"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white liquid-cta-sheen transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
               >
                 Get Listed
               </Link>
@@ -647,7 +645,7 @@ export function DirectoryExplorer({
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-balance text-sm font-semibold text-slate-900">
+            <h3 className="text-balance text-sm font-semibold text-ink-primary">
               Explore categories ready for founding listings
             </h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -655,16 +653,16 @@ export function DirectoryExplorer({
                 <Link
                   key={cat}
                   href={`/join?category=${encodeURIComponent(cat)}`}
-                  className="group flex items-start gap-3 rounded-2xl border border-transparent bg-white p-4 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:ring-brand-primary/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_8px_24px_-8px_rgba(19,6,86,0.12)]"
+                  className="group flex items-start gap-3 liquid-glass-card rounded-2xl p-4 transition-[transform,box-shadow] duration-150 ease-[var(--ease-out)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_0_0_1px_rgba(6,78,41,0.14),inset_0_1px_0_rgba(255,255,255,0.98),0_12px_28px_-12px_rgba(6,78,41,0.14)]"
                 >
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary-soft text-brand-primary">
                     <CategoryIcon category={cat} className="size-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold leading-snug text-slate-900">
+                    <p className="text-sm font-semibold leading-snug text-ink-primary">
                       {cat}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       Claim first spot
                     </p>
                   </div>
@@ -676,13 +674,13 @@ export function DirectoryExplorer({
       )}
 
       {/* D. Live Open Service Requests Section */}
-      <section className="mt-12 border-t border-slate-200/80 pt-8">
+      <section className="mt-12 border-t border-border-hairline/80 pt-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-balance text-xl font-bold text-slate-900">
+            <h2 className="text-balance text-xl font-bold text-ink-primary">
               Open service requests
             </h2>
-            <p className="mt-1 text-pretty text-sm text-slate-600">
+            <p className="mt-1 text-pretty text-sm text-ink-muted">
               Need something specific? Post a request or pitch an open job
               directly on WhatsApp.
             </p>
@@ -690,14 +688,14 @@ export function DirectoryExplorer({
           <div className="flex shrink-0 items-center gap-2.5">
             <Link
               href="/request?new=1"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white liquid-cta-sheen transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
             >
               Post a Request
             </Link>
             {openRequests.length > 0 ? (
               <Link
                 href="/request"
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 tabular-nums transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50 active:scale-[0.97]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-white/80 px-4 text-sm font-semibold text-ink-primary tabular-nums transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white active:scale-[0.97]"
               >
                 <span>View all ({openRequests.length})</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -711,11 +709,11 @@ export function DirectoryExplorer({
             {displayedRequests.map((req) => (
               <article
                 key={req.id}
-                className="flex flex-col justify-between rounded-2xl border border-transparent bg-white p-5 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)]"
+                className="flex flex-col justify-between liquid-glass-card rounded-2xl p-5"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                    <span className="font-semibold text-slate-700">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                    <span className="font-semibold text-ink-primary">
                       Posted by {getFirstName(req.requester_name)}
                     </span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
@@ -724,31 +722,31 @@ export function DirectoryExplorer({
                     </span>
                   </div>
 
-                  <p className="mt-2.5 line-clamp-3 text-pretty text-sm leading-relaxed font-medium text-slate-900">
+                  <p className="mt-2.5 line-clamp-3 text-pretty text-sm leading-relaxed font-medium text-ink-primary">
                     {req.need_description}
                   </p>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-ink-primary">
                       <MapPin
-                        className="size-3.5 text-slate-500"
+                        className="size-3.5 text-ink-muted"
                         aria-hidden="true"
                       />
                       <span>{req.location}</span>
                     </span>
                     {req.budget_or_urgency ? (
-                      <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700">
+                      <span className="rounded-lg border border-brand-accent/15 bg-brand-accent-soft px-2.5 py-1 font-medium text-brand-accent-text">
                         {req.budget_or_urgency}
                       </span>
                     ) : null}
                   </div>
                 </div>
 
-                <div className="mt-4 border-t border-slate-100 pt-3.5">
+                <div className="mt-4 border-t border-border-hairline/80 pt-3.5">
                   <button
                     type="button"
                     onClick={() => setPitchTarget(req)}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-primary bg-white px-4 text-sm font-semibold text-brand-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50 active:scale-[0.97]"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-primary bg-white/80 px-4 text-sm font-semibold text-brand-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white active:scale-[0.97]"
                   >
                     <MessageCircle className="size-4" aria-hidden="true" />
                     <span>Pitch for this job</span>

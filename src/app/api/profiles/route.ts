@@ -1,9 +1,10 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { normalizeNigerianWhatsApp } from "@/lib/phone";
 import { generateProfileSlug } from "@/lib/slug";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { notifyAdmins } from "@/lib/notifications";
 import { profileSubmissionSchema } from "@/lib/validation/profile";
 
 export async function POST(request: NextRequest) {
@@ -104,6 +105,21 @@ export async function POST(request: NextRequest) {
         { status: 500 },
       );
     }
+
+    after(async () => {
+      await notifyAdmins({
+        kind: "profile",
+        title: `New business listing: ${data.full_name}`,
+        summary: `${data.headline} (${data.category})`,
+        details: [
+          { label: "Name", value: data.full_name },
+          { label: "Category", value: data.category },
+          { label: "Track", value: data.track },
+          { label: "WhatsApp", value: normalizedPhone },
+          { label: "Requested Verification", value: data.claims_church_member ? "Yes" : "No" },
+        ],
+      });
+    });
 
     return NextResponse.json(
       { ok: true, slug: row.slug, editToken: row.edit_token },

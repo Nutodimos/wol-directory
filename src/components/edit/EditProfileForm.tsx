@@ -420,7 +420,7 @@ export function EditProfileForm({ token, profile }: EditProfileFormProps) {
   return (
     <div className="space-y-6">
       {/* Status Bar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <div className="liquid-glass-card rounded-2xl p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -446,7 +446,7 @@ export function EditProfileForm({ token, profile }: EditProfileFormProps) {
               className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-transform duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${
                 status === "approved"
                   ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                  : "bg-brand-primary text-white hover:bg-brand-primary-hover"
+                  : "liquid-cta-sheen bg-brand-primary text-white hover:bg-brand-primary-hover"
               }`}
             >
               {isTogglingPause ? (
@@ -504,7 +504,7 @@ export function EditProfileForm({ token, profile }: EditProfileFormProps) {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8"
+        className="liquid-glass-card space-y-6 rounded-2xl p-5 sm:p-8"
       >
         {/* Profile Photo */}
         <div className="space-y-2">
@@ -981,7 +981,7 @@ export function EditProfileForm({ token, profile }: EditProfileFormProps) {
           <button
             type="submit"
             disabled={isBusy}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-transform duration-150 ease-out hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
+            className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-transform duration-150 ease-out hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
             <span>{isSaving ? "Saving changes..." : "Save Changes"}</span>

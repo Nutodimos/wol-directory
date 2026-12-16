@@ -28,8 +28,8 @@ function KingdomLinkMark({ sizePx }: { sizePx: number }) {
       height={sizePx}
       fill="none"
     >
-      <rect width="64" height="64" rx="16" fill="#130656" />
-      <circle cx="32" cy="12.5" r="2.6" fill="#F59E0B" />
+      <rect width="64" height="64" rx="16" fill="#064E29" />
+      <circle cx="32" cy="12.5" r="2.6" fill="#D82020" />
       <path
         d="M16.5 22L24 28.5L32 19.5L40 28.5L47.5 22L45 32.5H19L16.5 22Z"
         stroke="#FFFFFF"
@@ -48,7 +48,7 @@ function KingdomLinkMark({ sizePx }: { sizePx: number }) {
       />
       <path
         d="M29 43.5A6.5 6.5 0 0 1 35.5 37"
-        stroke="#130656"
+        stroke="#064E29"
         strokeWidth="7.2"
         strokeLinecap="round"
       />
@@ -63,7 +63,7 @@ function KingdomLinkMark({ sizePx }: { sizePx: number }) {
       />
       <path
         d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
-        stroke="#130656"
+        stroke="#064E29"
         strokeWidth="7.2"
         strokeLinecap="round"
       />
@@ -96,13 +96,13 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
-            backgroundColor: "#FAFAF9",
+            backgroundColor: "#F6F9F7",
             fontFamily: "sans-serif",
             gap: "16px",
           }}
         >
           <KingdomLinkMark sizePx={72} />
-          <div style={{ fontSize: "48px", fontWeight: 800, color: "#130656" }}>
+          <div style={{ fontSize: "48px", fontWeight: 800, color: "#064E29" }}>
             {SITE_NAME}
           </div>
           <div style={{ fontSize: "24px", color: "#52525B" }}>
@@ -133,34 +133,18 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#FAFAF9",
+          backgroundColor: "#F6F9F7",
           padding: "52px 64px",
           fontFamily: "sans-serif",
           position: "relative",
         }}
       >
-        {/* Top Brand Accent Strip */}
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "12px",
-            display: "flex",
-          }}
-        >
-          <div style={{ flex: 1, backgroundColor: "#130656" }} />
-          <div style={{ width: "220px", backgroundColor: "#F59E0B" }} />
-        </div>
-
         {/* Top Bar: Directory Brand */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            marginTop: "6px",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
@@ -169,7 +153,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               style={{
                 fontSize: "22px",
                 fontWeight: 700,
-                color: "#130656",
+                color: "#064E29",
               }}
             >
               {SITE_NAME}
@@ -181,8 +165,8 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               style={{
                 display: "flex",
                 alignItems: "center",
-                backgroundColor: "#ECEBF8",
-                color: "#130656",
+                backgroundColor: "#E7F5EC",
+                color: "#064E29",
                 borderRadius: "999px",
                 padding: "9px 20px",
                 fontSize: "18px",
@@ -201,7 +185,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
             alignItems: "center",
             gap: "40px",
             backgroundColor: "#FFFFFF",
-            border: "1px solid #E4E4E7",
+            border: "1px solid #DCE5DF",
             borderRadius: "28px",
             padding: "40px 44px",
           }}
@@ -218,7 +202,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
                 height: "168px",
                 borderRadius: "999px",
                 objectFit: "cover",
-                border: "3px solid #E4E4E7",
+                border: "3px solid #DCE5DF",
               }}
             />
           ) : (
@@ -227,8 +211,8 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
                 width: "168px",
                 height: "168px",
                 borderRadius: "999px",
-                backgroundColor: "#ECEBF8",
-                color: "#130656",
+                backgroundColor: "#E7F5EC",
+                color: "#064E29",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

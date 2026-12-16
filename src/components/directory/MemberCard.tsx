@@ -32,7 +32,7 @@ export function MemberCard({ profile }: MemberCardProps) {
   const whatsappUrl = buildWhatsAppUrl(profile.phone_whatsapp, whatsappMessage);
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-transparent bg-white ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:ring-brand-primary/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_8px_24px_-8px_rgba(19,6,86,0.12)]">
+    <article className="group liquid-glass-card flex flex-col justify-between overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_0_0_1px_rgba(6,78,41,0.14),inset_0_1px_0_rgba(255,255,255,0.98),0_16px_32px_-14px_rgba(6,78,41,0.18)]">
       <Link
         href={`/member/${profile.slug}`}
         className="flex flex-1 flex-col justify-between"
@@ -64,31 +64,37 @@ export function MemberCard({ profile }: MemberCardProps) {
                   className="size-12 shrink-0 rounded-full object-cover outline-1 -outline-offset-1 outline-black/10"
                 />
               ) : (
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-sm font-semibold text-brand-primary outline-1 -outline-offset-1 outline-black/10">
+                <div
+                  className={`flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold outline-1 -outline-offset-1 outline-black/10 ${
+                    profile.track === "corporate"
+                      ? "bg-brand-indigo-soft text-brand-indigo"
+                      : "bg-brand-primary-soft text-brand-primary"
+                  }`}
+                >
                   {getInitials(profile.full_name)}
                 </div>
               )}
 
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <h3 className="truncate text-base font-semibold text-slate-900">
+                  <h3 className="truncate text-base font-semibold text-ink-primary">
                     {profile.full_name}
                   </h3>
                   {profile.is_verified ? (
                     <span
                       title="Verified Member"
-                      className="inline-flex shrink-0 items-center text-brand-primary"
+                      className="inline-flex shrink-0 items-center text-brand-signal"
                     >
                       <BadgeCheck className="size-4" aria-hidden="true" />
                       <span className="sr-only">Verified Member</span>
                     </span>
                   ) : null}
                 </div>
-                <p className="line-clamp-1 text-pretty text-sm text-slate-600">
+                <p className="line-clamp-1 text-pretty text-sm text-ink-muted">
                   {profile.headline}
                 </p>
-                <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-600">
-                  <span className="inline-flex items-center gap-1 font-medium text-slate-700">
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-muted">
+                  <span className="inline-flex items-center gap-1 font-medium text-ink-primary">
                     <CategoryIcon
                       category={profile.category}
                       className="size-3.5 shrink-0 text-brand-primary"
@@ -96,7 +102,7 @@ export function MemberCard({ profile }: MemberCardProps) {
                     <span>{profile.category}</span>
                   </span>
                   {profile.years_experience > 0 ? (
-                    <span className="text-slate-500 tabular-nums">
+                    <span className="text-ink-muted tabular-nums">
                       · {profile.years_experience}{" "}
                       {profile.years_experience === 1 ? "yr" : "yrs"}
                     </span>
@@ -116,13 +122,13 @@ export function MemberCard({ profile }: MemberCardProps) {
                 {displayedSkills.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700"
+                    className="inline-flex items-center rounded-md border border-border-hairline/90 bg-white/75 px-2 py-0.5 text-xs font-medium text-ink-primary"
                   >
                     {skill}
                   </span>
                 ))}
                 {extraSkills > 0 ? (
-                  <span className="text-xs font-medium text-slate-500 tabular-nums">
+                  <span className="text-xs font-medium text-ink-muted tabular-nums">
                     +{extraSkills}
                   </span>
                 ) : null}
@@ -131,9 +137,9 @@ export function MemberCard({ profile }: MemberCardProps) {
 
             {/* Service Areas */}
             {displayedAreas.length > 0 ? (
-              <div className="flex items-start gap-1.5 text-xs text-slate-600">
+              <div className="flex items-start gap-1.5 text-xs text-ink-muted">
                 <MapPin
-                  className="mt-0.5 size-3.5 shrink-0 text-slate-400"
+                  className="mt-0.5 size-3.5 shrink-0 text-ink-muted/75"
                   aria-hidden="true"
                 />
                 <span className="line-clamp-1 text-pretty">
@@ -148,7 +154,7 @@ export function MemberCard({ profile }: MemberCardProps) {
         {/* Vouch Signal */}
         {profile.recommendation_count > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5 px-5 pb-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 tabular-nums">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary-soft px-2.5 py-1 text-xs font-semibold text-brand-primary tabular-nums">
               <ThumbsUp className="size-3.5" aria-hidden="true" />
               <span>Vouched by {profile.recommendation_count}</span>
             </span>
@@ -157,10 +163,10 @@ export function MemberCard({ profile }: MemberCardProps) {
       </Link>
 
       {/* Footer Action Row */}
-      <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-3">
+      <div className="flex items-center gap-2 border-t border-border-hairline/80 px-4 py-3">
         <Link
           href={`/member/${profile.slug}`}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-50 active:scale-[0.97]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-hairline bg-white/80 px-4 text-sm font-semibold text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white active:scale-[0.97]"
         >
           View profile
         </Link>
@@ -168,7 +174,7 @@ export function MemberCard({ profile }: MemberCardProps) {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-white liquid-cta-sheen transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
         >
           <MessageCircle className="size-4" aria-hidden="true" />
           <span>WhatsApp</span>

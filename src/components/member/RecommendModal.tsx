@@ -194,14 +194,16 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
           aria-modal="true"
           aria-labelledby="recommend-modal-title"
           onClick={handleClose}
-          className="backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          className="backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-ink-primary/35 backdrop-blur-[3px] sm:items-center sm:p-4"
         >
           <div
             ref={modalPanelRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="modal-enter w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl outline-none"
+            className="sheet-enter sm:modal-enter liquid-glass-sheet max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] border-b-0 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none sm:rounded-2xl sm:border sm:pb-6"
           >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-primary/15 sm:hidden" />
+
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
@@ -244,7 +246,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+                  className="liquid-cta-sheen inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
                 >
                   Done
                 </button>
@@ -383,7 +385,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="liquid-cta-sheen inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? (
                       <Loader2

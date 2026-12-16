@@ -21,38 +21,37 @@ export default async function HomePage() {
           aria-hidden="true"
         >
           {/* Hero Skeleton */}
-          <div className="overflow-hidden rounded-3xl bg-brand-primary shadow-[0_16px_40px_-16px_rgba(19,6,86,0.35)]">
-            <div className="h-[3px] w-full bg-brand-gold" />
-            <div className="p-6 sm:p-8 lg:p-10">
+          <div className="liquid-glass-hero rounded-3xl">
+            <div className="relative z-[2] p-5 sm:p-8 lg:p-10">
               <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-center">
                 <div className="space-y-3 animate-pulse">
-                  <div className="h-8 w-4/5 rounded-lg bg-white/15 sm:h-10" />
-                  <div className="h-8 w-2/3 rounded-lg bg-white/15 sm:h-10" />
-                  <div className="h-4 w-full max-w-xl rounded bg-white/10" />
-                  <div className="h-4 w-3/4 max-w-md rounded bg-white/10" />
+                  <div className="h-8 w-4/5 rounded-lg bg-brand-primary/10 sm:h-10" />
+                  <div className="h-8 w-2/3 rounded-lg bg-brand-primary/10 sm:h-10" />
+                  <div className="h-4 w-full max-w-xl rounded bg-brand-primary/8" />
+                  <div className="h-4 w-3/4 max-w-md rounded bg-brand-primary/8" />
                   <div className="pt-1 flex items-center gap-3">
-                    <div className="h-3 w-20 rounded bg-white/15" />
-                    <div className="h-3 w-20 rounded bg-white/15" />
+                    <div className="h-3 w-20 rounded bg-brand-primary/10" />
+                    <div className="h-3 w-20 rounded bg-brand-primary/10" />
                   </div>
                 </div>
-                <div className="hidden rounded-2xl border border-white/10 bg-white/[0.07] p-4 space-y-3 animate-pulse lg:block">
-                  <div className="h-4 w-full rounded bg-white/15" />
-                  <div className="h-4 w-5/6 rounded bg-white/15" />
-                  <div className="h-4 w-4/5 rounded bg-white/15" />
+                <div className="hidden rounded-2xl border border-white/85 bg-white/65 p-4 space-y-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_4px_16px_-10px_rgba(6,78,41,0.14)] animate-pulse lg:block">
+                  <div className="h-4 w-full rounded bg-brand-primary/10" />
+                  <div className="h-4 w-5/6 rounded bg-brand-primary/8" />
+                  <div className="h-4 w-4/5 rounded bg-brand-primary/10" />
                 </div>
               </div>
 
               {/* Search Dock Skeleton */}
-              <div className="mt-6 h-[60px] rounded-[18px] border border-transparent bg-white p-1.5 shadow-[0_12px_28px_-8px_rgba(10,4,48,0.45)] animate-pulse" />
+              <div className="mt-5 sm:mt-6 h-[60px] rounded-[20px] border border-white/95 bg-white/90 p-1.5 shadow-[0_0_0_1px_rgba(6,78,41,0.07),inset_0_1px_0_#ffffff,0_14px_30px_-14px_rgba(6,78,41,0.18)] animate-pulse" />
             </div>
           </div>
 
           {/* Category Pills Skeleton */}
-          <div className="mt-5 flex gap-2 overflow-hidden animate-pulse">
+          <div className="-mx-4 mt-5 flex gap-2 overflow-hidden px-4 animate-pulse sm:mx-0 sm:px-0">
             {[0, 1, 2, 3].map((chip) => (
               <div
                 key={chip}
-                className="h-11 w-28 shrink-0 rounded-full bg-slate-200/70"
+                className="h-11 w-28 shrink-0 rounded-full liquid-glass-pill"
               />
             ))}
           </div>
@@ -62,27 +61,27 @@ export default async function HomePage() {
             {[0, 1, 2].map((item) => (
               <div
                 key={item}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-transparent bg-white ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] animate-pulse"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl liquid-glass-card animate-pulse"
               >
                 <div className="space-y-4 p-5">
                   <div className="flex items-start gap-3">
-                    <div className="size-12 shrink-0 rounded-full bg-slate-200/80" />
+                    <div className="size-12 shrink-0 rounded-full bg-brand-primary/10" />
                     <div className="min-w-0 flex-1 space-y-2">
-                      <div className="h-4 w-36 rounded bg-slate-200/80" />
-                      <div className="h-3.5 w-48 rounded bg-slate-100" />
-                      <div className="h-3 w-32 rounded bg-slate-100" />
+                      <div className="h-4 w-36 rounded bg-brand-primary/10" />
+                      <div className="h-3.5 w-48 rounded bg-brand-primary/8" />
+                      <div className="h-3 w-32 rounded bg-brand-primary/8" />
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <div className="h-5 w-16 rounded-md bg-slate-100" />
-                    <div className="h-5 w-20 rounded-md bg-slate-100" />
-                    <div className="h-5 w-14 rounded-md bg-slate-100" />
+                    <div className="h-5 w-16 rounded-md bg-brand-primary/8" />
+                    <div className="h-5 w-20 rounded-md bg-brand-primary/8" />
+                    <div className="h-5 w-14 rounded-md bg-brand-primary/8" />
                   </div>
-                  <div className="h-3.5 w-40 rounded bg-slate-100" />
+                  <div className="h-3.5 w-40 rounded bg-brand-primary/8" />
                 </div>
-                <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-3">
-                  <div className="h-11 w-28 rounded-xl bg-slate-100" />
-                  <div className="h-11 flex-1 rounded-xl bg-slate-200/80" />
+                <div className="flex items-center gap-2 border-t border-border-hairline/70 px-4 py-3">
+                  <div className="h-11 w-28 rounded-xl bg-brand-primary/8" />
+                  <div className="h-11 flex-1 rounded-xl bg-brand-primary/15" />
                 </div>
               </div>
             ))}

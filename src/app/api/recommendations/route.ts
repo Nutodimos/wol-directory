@@ -1,8 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { normalizeNigerianWhatsApp } from "@/lib/phone";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { notifyAdmins } from "@/lib/notifications";
 import { recommendationSchema } from "@/lib/validation/recommendation";
 
 export async function POST(request: NextRequest) {
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
 
     const { data: targetProfile, error: profileError } = await supabase
       .from("profiles")
-      .select("id")
+      .select("id, full_name")
       .eq("id", data.profile_id)
       .eq("status", "approved")
       .maybeSingle();
@@ -83,11 +84,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const normalizedPhone = normalizeNigerianWhatsApp(data.recommender_phone);
+
     // Do NOT chain .select() after insert because anon cannot SELECT recommendations.
     const { error } = await supabase.from("recommendations").insert({
       profile_id: data.profile_id,
       recommender_name: data.recommender_name,
-      recommender_phone: normalizeNigerianWhatsApp(data.recommender_phone),
+      recommender_phone: normalizedPhone,
       note: data.note ? data.note : null,
       status: "pending",
     });
@@ -99,6 +102,24 @@ export async function POST(request: NextRequest) {
         { status: 500 },
       );
     }
+
+    const details: Array<{ label: string; value: string }> = [
+      { label: "Recommender", value: data.recommender_name },
+      { label: "For Member", value: targetProfile.full_name },
+      { label: "Phone", value: normalizedPhone },
+    ];
+    if (data.note) {
+      details.push({ label: "Note", value: data.note });
+    }
+
+    after(() =>
+      notifyAdmins({
+        kind: "recommendation",
+        title: `New vouch for ${targetProfile.full_name}`,
+        summary: `Submitted by ${data.recommender_name}`,
+        details,
+      }),
+    );
 
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (err) {

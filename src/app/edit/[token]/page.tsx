@@ -38,7 +38,7 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
   if (!profile) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-8">
+        <div className="liquid-glass-card rounded-2xl p-6 text-center sm:p-8">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
             <Link2 className="h-5 w-5" />
           </div>
@@ -53,7 +53,7 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
           <div className="mt-6">
             <Link
               href="/"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:bg-brand-primary-hover active:scale-[0.97]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to directory</span>

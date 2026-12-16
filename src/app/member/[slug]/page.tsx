@@ -166,7 +166,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-6 pb-24 sm:px-6 sm:pt-10 md:pb-12">
+    <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 sm:pt-10 md:pb-12">
       {/* Top Bar */}
       <div className="mb-5 flex items-center justify-between gap-3">
         <BackToDirectoryLink />
@@ -181,7 +181,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
         {/* Left Column */}
         <div className="min-w-0 space-y-6">
           {/* Main Profile Header Card */}
-          <section className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+          <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               {profile.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -317,7 +317,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-whatsapp px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+                className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-whatsapp px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 <span>Message on WhatsApp</span>
@@ -342,7 +342,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* About / Summary Section */}
           {profile.bio.trim() ? (
-            <section className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
               <h2 className="text-balance text-lg font-semibold text-slate-900">
                 {profile.track === "corporate"
                   ? "Summary"
@@ -356,7 +356,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Skills & Tools */}
           {(profile.skills ?? []).length > 0 ? (
-            <section className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
               <h2 className="text-balance text-lg font-semibold text-slate-900">
                 Skills &amp; Tools
               </h2>
@@ -375,7 +375,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Recent Jobs / Projects & Experience */}
           {profile.past_jobs.length > 0 ? (
-            <section className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
               <h2 className="text-balance text-lg font-semibold text-slate-900">
                 {profile.track === "corporate"
                   ? "Projects & Experience"
@@ -401,7 +401,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Education & Certifications */}
           {profile.education?.trim() ? (
-            <section className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
               <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-slate-900">
                 <GraduationCap
                   className="h-5 w-5 text-brand-primary"
@@ -417,7 +417,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Work Photo Gallery */}
           {profile.work_photos.length > 0 ? (
-            <section className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
               <h2 className="mb-4 text-balance text-lg font-semibold text-slate-900">
                 Work photos
               </h2>
@@ -429,7 +429,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           ) : null}
 
           {/* Vouched by Members */}
-          <section className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)] sm:p-8">
+          <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-balance text-lg font-semibold text-slate-900">
                 Vouched by members{" "}
@@ -481,7 +481,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
         {/* Right Sticky Contact & Actions Column (Desktop lg+) */}
         <aside className="hidden lg:sticky lg:top-24 lg:block">
-          <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)]">
+          <div className="liquid-glass-card rounded-2xl p-6">
             <h2 className="text-balance text-base font-semibold text-slate-900">
               Connect with {firstName}
             </h2>
@@ -491,7 +491,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+                className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 <span>Message on WhatsApp</span>
@@ -577,21 +577,21 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
         pause it, or contact the KingdomLink team if you lost your link.
       </p>
 
-      {/* Sticky Bottom Contact Bar (Mobile) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
-        <div className="mx-auto flex max-w-5xl items-center gap-2.5">
+      {/* Floating Liquid Glass Action Dock (Mobile) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
+        <div className="pointer-events-auto liquid-glass-chrome mx-auto flex max-w-md items-center gap-2 rounded-2xl p-2">
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+            className="liquid-cta-sheen inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             <span>WhatsApp</span>
           </a>
           <a
             href={telUrl}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-base font-semibold text-slate-900 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/80 bg-white/80 px-5 text-base font-semibold text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-white active:scale-[0.97]"
           >
             <Phone className="h-4 w-4 text-slate-600" aria-hidden="true" />
             <span>Call</span>

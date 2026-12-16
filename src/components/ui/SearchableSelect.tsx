@@ -352,7 +352,7 @@ export function SearchableSelect({
         {!isDesktop ? (
           <div
             onClick={() => closePicker(false)}
-            className="backdrop-enter fixed inset-0 z-[70] bg-slate-950/45 backdrop-blur-[2px]"
+            className="backdrop-enter fixed inset-0 z-[70] bg-ink-primary/35 backdrop-blur-[3px]"
           />
         ) : null}
 
@@ -378,23 +378,23 @@ export function SearchableSelect({
           }
           className={
             isDesktop
-              ? "popover-enter fixed z-[75] flex flex-col overflow-hidden rounded-2xl bg-white/98 backdrop-blur-md ring-1 ring-slate-900/[0.08] shadow-[0_16px_40px_-10px_rgba(19,6,86,0.16),0_4px_12px_-4px_rgba(20,20,24,0.06)] outline-none"
-              : "sheet-enter fixed inset-x-0 bottom-0 z-[75] flex max-h-[82dvh] flex-col overflow-hidden rounded-t-3xl bg-white ring-1 ring-slate-900/[0.08] shadow-[0_-12px_36px_-8px_rgba(20,20,24,0.18)] outline-none"
+              ? "popover-enter liquid-glass-sheet fixed z-[75] flex flex-col overflow-hidden rounded-2xl outline-none"
+              : "sheet-enter liquid-glass-sheet fixed inset-x-0 bottom-0 z-[75] flex max-h-[82dvh] flex-col overflow-hidden rounded-t-[28px] border-b-0 outline-none"
           }
         >
           {/* Mobile grab handle + header */}
           {!isDesktop ? (
-            <div className="shrink-0 border-b border-slate-100 px-4 pt-2.5 pb-3">
-              <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-slate-200" />
+            <div className="shrink-0 border-b border-border-hairline/70 px-4 pt-2.5 pb-3">
+              <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-ink-primary/15" />
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-slate-900">
+                <span className="text-sm font-semibold text-ink-primary">
                   {title}
                 </span>
                 <button
                   type="button"
                   onClick={() => closePicker(true)}
                   aria-label="Close"
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] hover:bg-slate-100 hover:text-slate-900 active:scale-[0.95]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] hover:bg-white/75 hover:text-ink-primary active:scale-[0.95]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -404,7 +404,7 @@ export function SearchableSelect({
 
           {customMode ? (
             <div className="space-y-3 p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:pb-4">
-              <p className="text-xs font-semibold text-slate-600">
+              <p className="text-xs font-semibold text-ink-muted">
                 {customPrompt}
               </p>
               <input
@@ -419,7 +419,7 @@ export function SearchableSelect({
                   }
                 }}
                 placeholder="e.g. Shoe Maker, Video Editor, Solar Engineer"
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-white/85 px-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-primary focus-visible:bg-white focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
               />
               <div className="flex items-center justify-between gap-2">
                 <button
@@ -428,7 +428,7 @@ export function SearchableSelect({
                     setCustomMode(false);
                     setCustomDraft("");
                   }}
-                  className="inline-flex min-h-[40px] items-center rounded-xl px-3 text-sm font-medium text-slate-600 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-100 active:scale-[0.97]"
+                  className="inline-flex min-h-[40px] items-center rounded-xl px-3 text-sm font-medium text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] hover:bg-white/75 hover:text-ink-primary active:scale-[0.97]"
                 >
                   Back to list
                 </button>
@@ -436,7 +436,7 @@ export function SearchableSelect({
                   type="button"
                   disabled={customDraft.trim().length < 2}
                   onClick={() => commitCustomValue(customDraft)}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="liquid-cta-sheen inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Use this
                 </button>
@@ -446,11 +446,11 @@ export function SearchableSelect({
             <>
               {/* Search input */}
               {searchable ? (
-                <div className="shrink-0 border-b border-slate-100 p-2.5">
+                <div className="shrink-0 border-b border-border-hairline/70 p-2.5">
                   <div className="relative">
                     <Search
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted/70"
                     />
                     <input
                       ref={searchInputRef}
@@ -522,7 +522,7 @@ export function SearchableSelect({
                         }
                       }}
                       placeholder={searchPlaceholder}
-                      className="min-h-[40px] w-full rounded-xl border border-transparent bg-slate-100/80 pr-8 pl-9 text-base text-slate-900 placeholder:text-slate-400 transition-[background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:border-brand-primary focus-visible:bg-white focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                      className="min-h-[40px] w-full rounded-xl border border-white/80 bg-white/70 pr-8 pl-9 text-base text-ink-primary placeholder:text-ink-muted/65 transition-[background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:border-brand-primary focus-visible:bg-white focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
                     />
                     {query ? (
                       <button
@@ -532,7 +532,7 @@ export function SearchableSelect({
                           setActiveIndex(0);
                         }}
                         aria-label="Clear search"
-                        className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 ease-[var(--ease-out)] hover:bg-slate-200/70 hover:text-slate-700"
+                        className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted/70 transition-colors duration-150 ease-[var(--ease-out)] hover:bg-white/80 hover:text-ink-primary"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -553,7 +553,7 @@ export function SearchableSelect({
                   <button
                     type="button"
                     onClick={() => commitCustomValue(query)}
-                    className="mb-1 flex min-h-[42px] w-full items-center gap-2 rounded-xl bg-brand-primary/8 px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] hover:bg-brand-primary/14"
+                    className="mb-1 flex min-h-[42px] w-full items-center gap-2 rounded-xl bg-brand-primary-soft/85 px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-soft"
                   >
                     <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">
@@ -563,7 +563,7 @@ export function SearchableSelect({
                 ) : null}
 
                 {filteredOptions.length === 0 ? (
-                  <div className="px-3 py-6 text-center text-sm text-slate-500">
+                  <div className="px-3 py-6 text-center text-sm text-ink-muted">
                     No matching options.
                   </div>
                 ) : (
@@ -585,11 +585,11 @@ export function SearchableSelect({
                         className={`flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left transition-[transform,background-color,color] duration-100 ease-[var(--ease-out)] active:scale-[0.99] ${
                           isSelected
                             ? isActive
-                              ? "bg-brand-primary/12 text-brand-primary"
-                              : "bg-brand-primary/8 text-brand-primary"
+                              ? "bg-brand-primary-soft text-brand-primary"
+                              : "bg-brand-primary-soft/75 text-brand-primary"
                             : isActive
-                              ? "bg-slate-100/90 text-slate-900"
-                              : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
+                              ? "bg-white/80 text-ink-primary"
+                              : "text-ink-primary/85 hover:bg-white/75 hover:text-ink-primary"
                         }`}
                       >
                         <span className="min-w-0 flex-1">
@@ -601,14 +601,14 @@ export function SearchableSelect({
                             {opt.label}
                           </span>
                           {opt.subtitle ? (
-                            <span className="block truncate text-xs text-slate-500">
+                            <span className="block truncate text-xs text-ink-muted">
                               {opt.subtitle}
                             </span>
                           ) : null}
                         </span>
                         <span className="flex shrink-0 items-center gap-1.5">
                           {opt.badge ? (
-                            <span className="rounded-md bg-brand-primary/10 px-2 py-0.5 text-[11px] font-semibold text-brand-primary">
+                            <span className="rounded-md bg-brand-primary-soft px-2 py-0.5 text-[11px] font-semibold text-brand-primary">
                               {opt.badge}
                             </span>
                           ) : null}
@@ -628,14 +628,14 @@ export function SearchableSelect({
                 )}
 
                 {allowCustom ? (
-                  <div className="mt-1 border-t border-slate-100 pt-1">
+                  <div className="mt-1 border-t border-border-hairline/70 pt-1">
                     <button
                       type="button"
                       onClick={() => {
                         setCustomDraft(query.trim());
                         setCustomMode(true);
                       }}
-                      className="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] hover:bg-slate-100"
+                      className="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] hover:bg-white/75"
                     >
                       <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Other: type your own</span>
@@ -668,17 +668,17 @@ export function SearchableSelect({
             return !prev;
           });
         }}
-        className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left text-base transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.985] focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:min-h-[44px] sm:text-sm ${
+        className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border bg-white/90 px-3.5 text-left text-base transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.985] focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:min-h-[44px] sm:text-sm ${
           open
-            ? "border-brand-primary ring-3 ring-brand-primary/15"
-            : "border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/50"
+            ? "border-brand-primary bg-white ring-3 ring-brand-primary/15"
+            : "border-border-hairline hover:border-brand-primary/35 hover:bg-white"
         } ${triggerClassName ?? ""}`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
           {leadingIcon ? (
             <span
               className={`shrink-0 transition-colors duration-150 ${
-                open ? "text-brand-primary" : "text-slate-400"
+                open ? "text-brand-primary" : "text-ink-muted/70"
               }`}
             >
               {leadingIcon}
@@ -686,7 +686,7 @@ export function SearchableSelect({
           ) : null}
           <span
             className={`truncate ${
-              displayLabel ? "font-medium text-slate-900" : "text-slate-400"
+              displayLabel ? "font-medium text-ink-primary" : "text-ink-muted/70"
             }`}
           >
             {displayLabel || placeholder}
@@ -694,7 +694,7 @@ export function SearchableSelect({
         </span>
         <ChevronDown
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ease-[var(--ease-out)] ${
+          className={`h-4 w-4 shrink-0 text-ink-muted/70 transition-transform duration-150 ease-[var(--ease-out)] ${
             open ? "rotate-180 text-brand-primary" : ""
           }`}
         />

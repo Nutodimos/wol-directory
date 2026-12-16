@@ -63,7 +63,7 @@ export function RequestsHub({
       <div
         role="tablist"
         aria-label="Service requests views"
-        className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-slate-100/80 p-1.5"
+        className="grid grid-cols-2 gap-1.5 rounded-2xl border border-white/85 bg-white/60 p-1.5 shadow-[inset_0_1px_2px_rgba(6,78,41,0.06)]"
       >
         <button
           type="button"
@@ -72,7 +72,7 @@ export function RequestsHub({
           onClick={() => setActiveTab("open")}
           className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
             activeTab === "open"
-              ? "bg-white text-brand-primary shadow-xs"
+              ? "bg-white text-brand-primary shadow-sm"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -89,7 +89,7 @@ export function RequestsHub({
           onClick={() => setActiveTab("post")}
           className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
             activeTab === "post"
-              ? "bg-white text-brand-primary shadow-xs"
+              ? "bg-white text-brand-primary shadow-sm"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -102,7 +102,7 @@ export function RequestsHub({
       {activeTab === "open" ? (
         <div className="space-y-4">
           {requests.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+            <div className="liquid-glass-card rounded-2xl p-8 text-center">
               <h2 className="text-lg font-semibold text-slate-900">
                 No open requests right now
               </h2>
@@ -114,7 +114,7 @@ export function RequestsHub({
               <button
                 type="button"
                 onClick={() => setActiveTab("post")}
-                className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+                className="liquid-cta-sheen mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Post a Request</span>
@@ -124,7 +124,7 @@ export function RequestsHub({
             requests.map((req) => (
               <article
                 key={req.id}
-                className="rounded-2xl bg-white p-5 ring-1 ring-slate-900/[0.06] shadow-[0_1px_2px_rgba(20,20,24,0.04)]"
+                className="liquid-glass-card rounded-2xl p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                   <span className="font-semibold text-slate-700">

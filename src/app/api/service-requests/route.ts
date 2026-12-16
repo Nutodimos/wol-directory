@@ -1,9 +1,10 @@
 import { revalidatePath } from "next/cache";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { normalizeNigerianWhatsApp } from "@/lib/phone";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { notifyAdmins } from "@/lib/notifications";
 import { serviceRequestSchema } from "@/lib/validation/serviceRequest";
 
 export async function POST(request: NextRequest) {
@@ -62,10 +63,12 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient();
 
+    const normalizedPhone = normalizeNigerianWhatsApp(data.requester_whatsapp);
+
     // Do NOT chain .select() after insert because anon cannot SELECT service_requests.
     const { error } = await supabase.from("service_requests").insert({
       requester_name: data.requester_name,
-      requester_whatsapp: normalizeNigerianWhatsApp(data.requester_whatsapp),
+      requester_whatsapp: normalizedPhone,
       need_description: data.need_description,
       location: data.location,
       budget_or_urgency: data.budget_or_urgency ? data.budget_or_urgency : null,
@@ -83,6 +86,25 @@ export async function POST(request: NextRequest) {
 
     revalidatePath("/request");
     revalidatePath("/admin");
+
+    const details: Array<{ label: string; value: string }> = [
+      { label: "Requester", value: data.requester_name },
+      { label: "Location", value: data.location },
+      { label: "Visibility", value: data.is_public ? "Public" : "Private" },
+    ];
+    if (data.budget_or_urgency) {
+      details.push({ label: "Budget/Urgency", value: data.budget_or_urgency });
+    }
+    details.push({ label: "WhatsApp", value: normalizedPhone });
+
+    after(() =>
+      notifyAdmins({
+        kind: "service_request",
+        title: `New service request from ${data.requester_name}`,
+        summary: data.need_description.slice(0, 140),
+        details,
+      }),
+    );
 
     return NextResponse.json(
       { ok: true, is_public: data.is_public },
