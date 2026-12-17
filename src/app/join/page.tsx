@@ -40,12 +40,12 @@ export default async function JoinPage({ searchParams }: JoinPageProps) {
     : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <Link
         href="/"
-        className="mb-4 hidden min-h-[44px] items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 md:inline-flex"
+        className="mb-4 hidden min-h-[44px] items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-ink-muted transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy md:inline-flex [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         <span>Back to Explore</span>
       </Link>
 

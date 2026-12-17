@@ -18,26 +18,33 @@ export function JoinFlow({ initialCategory }: JoinFlowProps) {
 
   if (submitted) {
     return (
-      <SubmissionSuccess
-        fullName={submitted.fullName}
-        hasUploadedCv={submitted.hasUploadedCv}
-        editToken={submitted.editToken}
-        phoneWhatsapp={submitted.phoneWhatsapp}
-        cvData={submitted.cvData}
-      />
+      <div className="mx-auto max-w-2xl">
+        <SubmissionSuccess
+          fullName={submitted.fullName}
+          hasUploadedCv={submitted.hasUploadedCv}
+          editToken={submitted.editToken}
+          phoneWhatsapp={submitted.phoneWhatsapp}
+          cvData={submitted.cvData}
+        />
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Get hired across the KingdomLink community
+      <header className="relative overflow-hidden rounded-2xl border border-brand-navy-mid bg-brand-navy px-6 py-6 text-white shadow-[var(--surface-shadow)] sm:px-8 sm:py-7">
+        <div
+          aria-hidden="true"
+          className="mb-4 h-1 w-12 rounded-full bg-brand-gold"
+        />
+        <h1 className="text-balance text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          Get listed on KingdomLink
         </h1>
-        <p className="text-pretty text-sm leading-relaxed text-slate-600 sm:text-base">
-          List your business, trade, or career profile in 2 minutes. Members reach you straight on WhatsApp.
+        <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-white/80 sm:text-base">
+          Create your business, trade, or career listing in 2 minutes. Members
+          contact you straight on WhatsApp.
         </p>
-      </div>
+      </header>
 
       <UnifiedOnboardingForm
         initialCategory={initialCategory}

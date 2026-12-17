@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUpDown,
   BadgeCheck,
+  Bookmark,
   Briefcase,
   Calendar,
   Clock,
@@ -24,8 +25,12 @@ import {
 } from "lucide-react";
 import type { ProfileRow, PublicServiceRequestRow } from "@/types/database";
 import { ALL_CATEGORIES, LAGOS_SERVICE_AREAS } from "@/lib/constants";
+import { optimizeImageUrl } from "@/lib/cloudinary";
+import { useShortlist } from "@/lib/shortlist";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { MemberCard } from "@/components/directory/MemberCard";
+import { MemberQuickViewDrawer } from "@/components/directory/MemberQuickViewDrawer";
+import { ShortlistDrawer } from "@/components/directory/ShortlistDrawer";
 import {
   PitchRequestModal,
   type ApprovedBusinessOption,
@@ -107,6 +112,21 @@ const POPULAR_EMPTY_CATEGORIES = [
   "Hair & Beauty",
 ] as const;
 
+const QUICK_FIND_FALLBACK_CATEGORIES = [
+  "Catering & Baking",
+  "Electrical & Solar",
+  "Tailoring & Fashion",
+  "Software & Tech",
+  "Plumbing",
+] as const;
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "M";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 function parseSortOption(value: string | null): SortOption {
   if (value === "vouched" || value === "newest") {
     return value;
@@ -183,7 +203,14 @@ export function DirectoryExplorer({
   );
   const [pitchTarget, setPitchTarget] =
     useState<PublicServiceRequestRow | null>(null);
+  const [quickViewProfile, setQuickViewProfile] = useState<ProfileRow | null>(
+    null,
+  );
+  const [shortlistOpen, setShortlistOpen] = useState(false);
   const [now, setNow] = useState<number | null>(null);
+
+  const { savedIds, isSaved, toggleSaved, removeSaved, clearSaved } =
+    useShortlist();
 
   const lastPushedSearchRef = useRef<string>(searchParams.toString());
   const searchDebounceRef = useRef<number | null>(null);
@@ -355,6 +382,49 @@ export function DirectoryExplorer({
     return counts;
   }, [profiles]);
 
+  const categoryCounts = useMemo(() => {
+    const map = new Map<string, { label: string; count: number }>();
+    for (const profile of profiles) {
+      const trimmed = profile.category.trim();
+      if (!trimmed) continue;
+      const key = trimmed.toLowerCase();
+      const existing = map.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(key, { label: trimmed, count: 1 });
+      }
+    }
+    return map;
+  }, [profiles]);
+
+  const quickFindCategories = useMemo(() => {
+    const topFromProfiles = Array.from(categoryCounts.values())
+      .sort((a, b) => b.count - a.count)
+      .map((entry) => entry.label)
+      .slice(0, 5);
+
+    const seen = new Set(topFromProfiles.map((c) => c.toLowerCase()));
+    const combined = [...topFromProfiles];
+    for (const fallback of QUICK_FIND_FALLBACK_CATEGORIES) {
+      if (combined.length >= 5) break;
+      if (!seen.has(fallback.toLowerCase())) {
+        seen.add(fallback.toLowerCase());
+        combined.push(fallback);
+      }
+    }
+    return combined;
+  }, [categoryCounts]);
+
+  const savedProfiles = useMemo(() => {
+    const byId = new Map(profiles.map((p) => [p.id, p]));
+    return savedIds
+      .map((id) => byId.get(id))
+      .filter((p): p is ProfileRow => Boolean(p));
+  }, [profiles, savedIds]);
+
+  const heroPreviewMembers = useMemo(() => profiles.slice(0, 4), [profiles]);
+
   const filteredProfiles = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
@@ -465,11 +535,32 @@ export function DirectoryExplorer({
     syncUrl({ cat: category, group: "all" });
   }
 
+  function handleQuickFindCategory(category: string) {
+    const isSame = selectedCategory.toLowerCase() === category.toLowerCase();
+    const nextCategory = isSame ? "all" : category;
+    setSelectedCategory(nextCategory);
+    setSelectedGroup("all");
+    syncUrl({ cat: nextCategory, group: "all" });
+    if (!isSame) {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function handleGroupToggle(groupId: CategoryGroupId) {
     const nextGroup = selectedGroup === groupId ? "all" : groupId;
     setSelectedGroup(nextGroup);
     setSelectedCategory("all");
     syncUrl({ group: nextGroup, cat: "all" });
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function handleSubcategorySelect(category: string) {
+    if (!activeGroupObj) {
+      handleCategoryChange(category);
+      return;
+    }
+    setSelectedCategory(category);
+    syncUrl({ cat: category, group: activeGroupObj.id });
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -517,51 +608,83 @@ export function DirectoryExplorer({
   return (
     <div className="w-full">
       {/* =====================================================================
-          Section 1: Full-Width Deep Royal Navy Hero
+          Section 1: Full-Width Deep Royal Navy Editorial Hero
          ===================================================================== */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0B2444] via-[#0E2C52] to-[#081C36] text-white">
-        {/* Decorative subtle warm-gold curved arc accents */}
-        <svg
+      <section className="relative bg-gradient-to-br from-[#0B2444] via-[#0E2C52] to-[#07172E] text-white">
+        {/* Decorative architectural gold rings & subtle hairline grid geometry */}
+        <div
           aria-hidden="true"
-          viewBox="0 0 480 480"
-          fill="none"
-          className="pointer-events-none absolute -right-24 -bottom-24 h-[380px] w-[380px] text-brand-gold-light opacity-25 sm:-right-12 sm:-bottom-16 sm:h-[460px] sm:w-[460px]"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <circle
-            cx="240"
-            cy="240"
-            r="228"
-            stroke="currentColor"
-            strokeWidth="1.25"
-          />
-          <circle
-            cx="240"
-            cy="240"
-            r="172"
-            stroke="currentColor"
-            strokeWidth="1"
-            strokeDasharray="6 6"
-          />
-          <circle
-            cx="240"
-            cy="240"
-            r="116"
-            stroke="currentColor"
-            strokeWidth="1.25"
-          />
-        </svg>
+          <svg
+            viewBox="0 0 1200 600"
+            fill="none"
+            className="h-full w-full opacity-[0.07]"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <pattern
+                id="hero-hairline-grid"
+                width="48"
+                height="48"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 48 0 L 0 0 0 48"
+                  fill="none"
+                  stroke="#F6C445"
+                  strokeWidth="0.75"
+                />
+              </pattern>
+            </defs>
+            <rect width="1200" height="600" fill="url(#hero-hairline-grid)" />
+          </svg>
 
-        <div className="relative z-[1] mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-12 lg:py-14">
+          <svg
+            viewBox="0 0 520 520"
+            fill="none"
+            className="absolute -right-28 -bottom-24 h-[380px] w-[380px] text-brand-gold-light opacity-20 sm:-right-12 sm:-bottom-16 sm:h-[480px] sm:w-[480px]"
+          >
+            <circle
+              cx="260"
+              cy="260"
+              r="244"
+              stroke="currentColor"
+              strokeWidth="1.25"
+            />
+            <circle
+              cx="260"
+              cy="260"
+              r="184"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="6 6"
+            />
+            <circle
+              cx="260"
+              cy="260"
+              r="124"
+              stroke="currentColor"
+              strokeWidth="1.25"
+            />
+          </svg>
+        </div>
+
+        <div className="relative z-[1] mx-auto max-w-6xl px-4 pt-7 pb-7 sm:px-6 sm:pt-11 sm:pb-10 lg:pt-12 lg:pb-0">
           {/* Top 2-column grid */}
           <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
             {/* Left Column */}
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-gold-light">
-                CONNECTING THE KINGDOM COMMUNITY. EMPOWERING PURPOSE.
+              <p className="inline-flex items-center gap-2 text-xs font-semibold text-brand-gold-light sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1.5 w-1.5 rounded-full bg-brand-gold"
+                />
+                <span>RCCG Well of Life Youth Directory · Lekki–Epe</span>
               </p>
               <h1 className="mt-3 text-balance text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-[44px]">
                 Find trusted skills and services within your{" "}
-                <span className="text-brand-gold-light">church community.</span>
+                <span className="text-brand-gold-light">church community</span>
               </h1>
               <p className="mt-3.5 max-w-lg text-pretty text-sm leading-relaxed text-slate-200 sm:text-base">
                 Discover professionals, artisans and businesses from our church
@@ -569,45 +692,87 @@ export function DirectoryExplorer({
               </p>
             </div>
 
-            {/* Right Column: Dual Portrait Showcase */}
-            <div className="relative hidden pb-2 sm:block">
-              <div className="grid grid-cols-2 gap-3.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/hero-professional.jpg"
-                  alt="Professional member of the church community"
-                  className="aspect-[4/5] w-full rounded-2xl object-cover object-top shadow-lg ring-1 ring-white/15"
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/hero-artisan.jpg"
-                  alt="Skilled artisan member of the church community"
-                  className="aspect-[4/5] w-full rounded-2xl object-cover object-top shadow-lg ring-1 ring-white/15"
-                />
+            {/* Right Column: Staggered Dual Portrait Showcase + Live Community Proof Card */}
+            <div className="relative hidden pb-4 sm:block">
+              <div className="grid grid-cols-2 items-start gap-3.5">
+                <div className="sm:-mt-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/hero-professional.jpg"
+                    alt="Professional member of the church community"
+                    className="aspect-[4/5] w-full rounded-2xl object-cover object-top shadow-lg ring-1 ring-white/15"
+                  />
+                </div>
+                <div className="sm:mt-5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/hero-artisan.jpg"
+                    alt="Skilled artisan member of the church community"
+                    className="aspect-[4/5] w-full rounded-2xl object-cover object-top shadow-lg ring-1 ring-white/15"
+                  />
+                </div>
               </div>
 
-              {/* Floating bottom-right badge */}
-              <div className="absolute -bottom-3 right-3 flex items-center gap-2.5 rounded-xl border border-brand-gold-light/30 bg-brand-navy-deep/95 px-3.5 py-2 shadow-lg">
-                <ShieldCheck
-                  className="size-5 shrink-0 text-brand-gold-light"
-                  aria-hidden="true"
-                />
-                <div className="text-xs leading-tight">
-                  <div className="font-semibold text-white">
-                    Community-reviewed
-                  </div>
-                  <div className="font-medium text-brand-gold-light">
-                    profiles
+              {/* Live Community Proof Card grounded in real profiles */}
+              <div className="absolute -bottom-1 left-2 right-2 flex items-center justify-between gap-3 rounded-2xl border border-brand-gold-light/30 bg-[#081C36]/95 px-3.5 py-2.5 shadow-xl backdrop-blur-sm sm:left-auto sm:right-3 sm:min-w-[290px]">
+                <div className="flex items-center gap-2.5">
+                  {heroPreviewMembers.length > 0 ? (
+                    <div className="flex shrink-0 items-center">
+                      {heroPreviewMembers.map((member) => {
+                        const avatar = optimizeImageUrl(
+                          member.avatar_url,
+                          "avatar",
+                        );
+                        return (
+                          <div
+                            key={member.id}
+                            className="-ml-2 flex size-8 items-center justify-center overflow-hidden rounded-full border-2 border-[#081C36] bg-brand-navy-mid text-[10px] font-bold text-brand-gold-light first:ml-0"
+                          >
+                            {avatar ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={avatar}
+                                alt={member.full_name}
+                                className="h-full w-full object-cover object-top"
+                              />
+                            ) : (
+                              <span>{getInitials(member.full_name)}</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-gold/30 bg-brand-gold/15 text-brand-gold-light">
+                      <ShieldCheck className="size-4" aria-hidden="true" />
+                    </div>
+                  )}
+
+                  <div className="min-w-0 text-xs leading-tight">
+                    <div className="font-semibold text-white tabular-nums">
+                      {profiles.length > 0
+                        ? `${profiles.length} vetted ${profiles.length === 1 ? "member" : "members"}${
+                            verifiedCount > 0 ? ` · ${verifiedCount} verified` : ""
+                          }`
+                        : "Community-reviewed directory"}
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-1 font-medium text-emerald-300">
+                      <MessageCircle
+                        className="size-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Direct on WhatsApp</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Unified 3-Part Pill Search Dock */}
+          {/* Floating Bridge Search Dock (straddles hero bottom edge on lg+) */}
           <form
             onSubmit={handleSearchSubmit}
-            className="mt-6 rounded-2xl bg-white p-2 text-ink-primary shadow-[0_20px_44px_-16px_rgba(4,14,28,0.55)] sm:mt-8 lg:rounded-full"
+            className="relative z-10 mt-6 rounded-2xl bg-white p-2 text-ink-primary shadow-[0_20px_44px_-16px_rgba(4,14,28,0.55)] ring-1 ring-brand-navy/5 sm:mt-8 lg:-mb-10 lg:rounded-full"
           >
             <div className="grid gap-2 lg:grid-cols-[1.35fr_0.85fr_0.85fr_auto] lg:items-center">
               {/* 1. Keyword Input */}
@@ -678,21 +843,53 @@ export function DirectoryExplorer({
               </button>
             </div>
           </form>
-
-          {/* Request Link Directly Below Search Dock */}
-          <Link
-            href="/request?new=1"
-            className="mt-3.5 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-slate-200 underline underline-offset-4 transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-light [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-gold-light"
-          >
-            I need help finding someone →
-          </Link>
         </div>
       </section>
 
+      {/* Instant Quick-Find Pills & Need Request Link below Hero Search Dock */}
+      <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:pt-14">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {quickFindCategories.map((cat) => {
+              const isSelected =
+                selectedCategory.toLowerCase() === cat.toLowerCase();
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => handleQuickFindCategory(cat)}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                    isSelected
+                      ? "border-brand-navy bg-brand-navy text-white"
+                      : "border-border-hairline bg-bg-surface text-brand-navy shadow-[0_1px_2px_rgba(11,36,68,0.04)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft"
+                  }`}
+                >
+                  <CategoryIcon
+                    category={cat}
+                    className={`size-3.5 shrink-0 ${
+                      isSelected ? "text-brand-gold-light" : "text-brand-navy/75"
+                    }`}
+                  />
+                  <span>{cat}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <Link
+            href="/request?new=1"
+            className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-brand-navy underline underline-offset-4 transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover"
+          >
+            <span>I need help finding someone →</span>
+          </Link>
+        </div>
+      </div>
+
       {/* =====================================================================
-          Section 2: "What do you need help with?" (6 Category Group Cards)
+          Section 2: "What do you need help with?" (6 Category Group Cards + Sub-Category Strip)
          ===================================================================== */}
-      <section id="categories" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <section id="categories" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
         <h2 className="text-center text-2xl font-bold tracking-tight text-brand-navy sm:text-3xl">
           What do you need help with?
         </h2>
@@ -701,8 +898,7 @@ export function DirectoryExplorer({
           {CATEGORY_GROUPS.map((group) => {
             const Icon = group.icon;
             const count = groupCounts[group.id];
-            const isActive =
-              selectedGroup === group.id && selectedCategory === "all";
+            const isActive = selectedGroup === group.id;
             return (
               <button
                 key={group.id}
@@ -711,7 +907,7 @@ export function DirectoryExplorer({
                 onClick={() => handleGroupToggle(group.id)}
                 className={`flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-5 text-center shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                   isActive
-                    ? "border-brand-gold bg-brand-gold-soft/50 ring-2 ring-brand-gold/40"
+                    ? "border-brand-gold bg-brand-gold-soft/60 ring-2 ring-brand-gold/40"
                     : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
                 }`}
               >
@@ -742,10 +938,70 @@ export function DirectoryExplorer({
             );
           })}
         </div>
+
+        {/* Interactive Sub-Category Strip when a multi-category group is active */}
+        {activeGroupObj && activeGroupObj.categories.length > 1 ? (
+          <div className="mt-4 rounded-2xl border border-brand-gold-border bg-brand-gold-soft/45 p-3 sm:px-4">
+            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
+              <button
+                type="button"
+                aria-pressed={selectedCategory === "all"}
+                onClick={() => handleSubcategorySelect("all")}
+                className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                  selectedCategory === "all"
+                    ? "border-brand-navy bg-brand-navy text-white"
+                    : "border-border-hairline bg-bg-surface text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35"
+                }`}
+              >
+                <span>All {activeGroupObj.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums ${
+                    selectedCategory === "all"
+                      ? "bg-white/15 text-brand-gold-light"
+                      : "bg-bg-subtle text-ink-muted"
+                  }`}
+                >
+                  {groupCounts[activeGroupObj.id]}
+                </span>
+              </button>
+
+              {activeGroupObj.categories.map((cat) => {
+                const catCount =
+                  categoryCounts.get(cat.toLowerCase())?.count ?? 0;
+                const isSubActive =
+                  selectedCategory.toLowerCase() === cat.toLowerCase();
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={isSubActive}
+                    onClick={() => handleSubcategorySelect(cat)}
+                    className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                      isSubActive
+                        ? "border-brand-navy bg-brand-navy text-white"
+                        : "border-border-hairline bg-bg-surface text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35"
+                    }`}
+                  >
+                    <span>{cat}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums ${
+                        isSubActive
+                          ? "bg-white/15 text-brand-gold-light"
+                          : "bg-bg-subtle text-ink-muted"
+                      }`}
+                    >
+                      {catCount}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </section>
 
       {/* =====================================================================
-          Section 3: Warm Cream Trust Strip
+          Section 3: Refined Warm Cream Trust & How-It-Works Strip
          ===================================================================== */}
       <section
         id="how-it-works"
@@ -754,30 +1010,27 @@ export function DirectoryExplorer({
         <div className="rounded-2xl border border-brand-gold-border bg-brand-gold-soft px-6 py-4">
           <div className="grid gap-4 md:grid-cols-3 md:divide-x md:divide-brand-gold-border">
             <div className="flex items-center gap-3 md:justify-center md:pr-4">
-              <ShieldCheck
-                className="size-5 shrink-0 text-brand-navy"
-                aria-hidden="true"
-              />
+              <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-navy text-xs font-bold text-brand-gold-light tabular-nums">
+                01
+              </span>
               <span className="text-sm font-semibold text-brand-navy">
                 Reviewed before publishing
               </span>
             </div>
             <div className="flex items-center gap-3 md:justify-center md:px-4">
-              <MessageCircle
-                className="size-5 shrink-0 text-whatsapp"
-                aria-hidden="true"
-              />
+              <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-navy text-xs font-bold text-brand-gold-light tabular-nums">
+                02
+              </span>
               <span className="text-sm font-semibold text-brand-navy">
-                Connect directly on WhatsApp
+                Check vouches &amp; work
               </span>
             </div>
             <div className="flex items-center gap-3 md:justify-center md:pl-4">
-              <Users
-                className="size-5 shrink-0 text-brand-navy"
-                aria-hidden="true"
-              />
+              <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-whatsapp text-xs font-bold text-white tabular-nums">
+                03
+              </span>
               <span className="text-sm font-semibold text-brand-navy">
-                Built to empower community talent
+                Chat straight on WhatsApp
               </span>
             </div>
           </div>
@@ -830,7 +1083,11 @@ export function DirectoryExplorer({
                     <span>{selectedCategory}</span>
                     <button
                       type="button"
-                      onClick={() => handleCategoryChange("all")}
+                      onClick={() =>
+                        activeGroupObj
+                          ? handleSubcategorySelect("all")
+                          : handleCategoryChange("all")
+                      }
                       aria-label={`Clear ${selectedCategory} filter`}
                       className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
@@ -965,7 +1222,13 @@ export function DirectoryExplorer({
             ) : (
               <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredProfiles.map((profile) => (
-                  <MemberCard key={profile.id} profile={profile} />
+                  <MemberCard
+                    key={profile.id}
+                    profile={profile}
+                    onQuickView={setQuickViewProfile}
+                    isSaved={isSaved(profile.id)}
+                    onToggleSave={toggleSaved}
+                  />
                 ))}
               </div>
             )}
@@ -1146,6 +1409,36 @@ export function DirectoryExplorer({
           approvedBusinesses={approvedBusinesses}
           onClose={() => setPitchTarget(null)}
         />
+      ) : null}
+
+      <MemberQuickViewDrawer
+        profile={quickViewProfile}
+        isSaved={quickViewProfile ? isSaved(quickViewProfile.id) : false}
+        onToggleSave={toggleSaved}
+        onClose={() => setQuickViewProfile(null)}
+      />
+
+      <ShortlistDrawer
+        open={shortlistOpen}
+        profiles={savedProfiles}
+        onClose={() => setShortlistOpen(false)}
+        onRemove={removeSaved}
+        onClear={clearSaved}
+      />
+
+      {savedProfiles.length > 0 ? (
+        <button
+          type="button"
+          onClick={() => setShortlistOpen(true)}
+          aria-label={`Open saved shortlist (${savedProfiles.length})`}
+          className="fixed right-4 bottom-24 z-30 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-brand-gold/40 bg-brand-navy px-4 text-sm font-semibold text-white shadow-[0_12px_28px_-8px_rgba(8,28,54,0.45)] transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold active:scale-[0.97] md:right-6 md:bottom-6 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-gold [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover"
+        >
+          <Bookmark
+            className="size-4 fill-brand-gold text-brand-gold"
+            aria-hidden="true"
+          />
+          <span className="tabular-nums">Saved ({savedProfiles.length})</span>
+        </button>
       ) : null}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   BadgeCheck,
@@ -18,16 +18,22 @@ import {
   Search,
   ShieldCheck,
   Users,
-  X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { AboutSheetButton } from "@/components/AboutSheetButton";
+import {
+  QuickSearchPalette,
+  type PaletteProfileItem,
+  type PaletteRequestItem,
+} from "@/components/QuickSearchPalette";
 
 interface NavbarProps {
   openRequestsCount?: number;
+  paletteProfiles?: PaletteProfileItem[];
+  paletteRequests?: PaletteRequestItem[];
 }
 
-type OpenMenu = "explore" | "members" | "search" | null;
+type OpenMenu = "explore" | "members" | null;
 
 const EXPLORE_GROUPS = [
   {
@@ -89,55 +95,44 @@ const MEMBER_ACTIONS = [
   },
 ] as const;
 
-export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
+export function Navbar({
+  openRequestsCount = 0,
+  paletteProfiles = [],
+  paletteRequests = [],
+}: NavbarProps) {
   const pathname = usePathname();
-  const router = useRouter();
 
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
-  const [scrolledPastHero, setScrolledPastHero] = useState(false);
-  const [quickQuery, setQuickQuery] = useState("");
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const isHome = pathname === "/";
   const isRequestsPage =
     pathname === "/request" || pathname?.startsWith("/request/");
   const isJoinPage = pathname === "/join" || pathname?.startsWith("/join/");
-  const showQuickSearch = !isHome || scrolledPastHero;
 
-  // Close menus on route change
+  // Close menus and palette on route change
   useEffect(() => {
     setOpenMenu(null);
+    setPaletteOpen(false);
   }, [pathname]);
 
-  // Track scroll past hero on homepage to reveal quick search trigger
+  // Global Cmd/Ctrl + K shortcut to toggle QuickSearchPalette
   useEffect(() => {
-    if (!isHome) {
-      setScrolledPastHero(false);
-      return;
+    function handleGlobalKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpenMenu(null);
+        setPaletteOpen((prev) => !prev);
+      }
     }
 
-    function handleScroll() {
-      setScrolledPastHero(window.scrollY > 360);
-    }
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isHome]);
-
-  // Focus quick search input when opened
-  useEffect(() => {
-    if (openMenu === "search") {
-      const frame = window.requestAnimationFrame(() => {
-        searchInputRef.current?.focus();
-      });
-      return () => window.cancelAnimationFrame(frame);
-    }
-  }, [openMenu]);
-
-  // Close menus on outside click or Escape
+  // Close dropdown menus on outside click or Escape
   useEffect(() => {
     if (!openMenu) return;
 
@@ -160,17 +155,6 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [openMenu]);
-
-  function handleQuickSearchSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const trimmed = quickQuery.trim();
-    setOpenMenu(null);
-    if (trimmed) {
-      router.push(`/?q=${encodeURIComponent(trimmed)}#directory-results`);
-    } else {
-      router.push("/#directory-results");
-    }
-  }
 
   return (
     <>
@@ -201,27 +185,19 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
 
           {/* Mobile right controls */}
           <div className="flex items-center gap-2 md:hidden">
-            {showQuickSearch ? (
-              <button
-                type="button"
-                onClick={() =>
-                  setOpenMenu((prev) => (prev === "search" ? null : "search"))
-                }
-                aria-expanded={openMenu === "search"}
-                aria-label="Search directory"
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy ${
-                  openMenu === "search"
-                    ? "border-brand-navy bg-brand-primary-soft text-brand-navy"
-                    : "border-border-hairline bg-bg-surface text-ink-muted hover:text-brand-navy"
-                }`}
-              >
-                {openMenu === "search" ? (
-                  <X className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Search className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenu(null);
+                setPaletteOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={paletteOpen}
+              aria-label="Open quick search"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-hairline bg-bg-surface text-ink-muted transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35 [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
             <AboutSheetButton />
           </div>
 
@@ -396,61 +372,27 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
             </div>
           </nav>
 
-          {/* Desktop right CTAs + Scroll/Inner-Page Quick Search */}
+          {/* Desktop right CTAs + Global Command Palette Trigger */}
           <div className="hidden items-center gap-1.5 md:flex lg:gap-2">
-            {showQuickSearch ? (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenMenu((prev) => (prev === "search" ? null : "search"))
-                  }
-                  aria-expanded={openMenu === "search"}
-                  aria-label="Quick search directory"
-                  className={`inline-flex size-10 items-center justify-center rounded-full border transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy ${
-                    openMenu === "search"
-                      ? "border-brand-navy bg-brand-primary-soft text-brand-navy"
-                      : "border-border-hairline bg-bg-surface text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35 [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
-                  }`}
-                >
-                  {openMenu === "search" ? (
-                    <X className="size-4" aria-hidden="true" />
-                  ) : (
-                    <Search className="size-4" aria-hidden="true" />
-                  )}
-                </button>
-
-                {openMenu === "search" ? (
-                  <form
-                    onSubmit={handleQuickSearchSubmit}
-                    style={{ transformOrigin: "top right" }}
-                    className="popover-enter absolute right-0 top-full mt-2 flex w-[340px] items-center gap-1.5 rounded-2xl border border-border-hairline bg-bg-surface p-2 shadow-[var(--surface-shadow-hover)]"
-                  >
-                    <div className="relative flex-1">
-                      <Search
-                        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted/75"
-                        aria-hidden="true"
-                      />
-                      <input
-                        ref={searchInputRef}
-                        type="search"
-                        value={quickQuery}
-                        onChange={(e) => setQuickQuery(e.target.value)}
-                        placeholder="Search skill, trade, or name..."
-                        aria-label="Quick search directory"
-                        className="min-h-[40px] w-full rounded-xl bg-bg-page pr-3 pl-9 text-sm text-ink-primary placeholder:text-ink-muted/75 focus-visible:outline-2 focus-visible:outline-brand-navy/30"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-4 text-xs font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
-                    >
-                      Search
-                    </button>
-                  </form>
-                ) : null}
-              </div>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenu(null);
+                setPaletteOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={paletteOpen}
+              aria-label="Open quick search"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-border-hairline bg-bg-surface text-ink-muted transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy lg:w-auto lg:gap-2 lg:px-3.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-page [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+            >
+              <Search className="size-4 shrink-0" aria-hidden="true" />
+              <span className="hidden text-xs font-medium text-ink-muted lg:inline">
+                Search...
+              </span>
+              <kbd className="hidden items-center rounded border border-border-hairline bg-bg-page px-1.5 py-0.5 font-sans text-[10px] font-semibold leading-none text-ink-muted lg:inline-flex">
+                ⌘K
+              </kbd>
+            </button>
 
             <Link
               href="/request?new=1"
@@ -468,39 +410,14 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
             </Link>
           </div>
         </div>
-
-        {/* Mobile Quick Search Bar (when triggered on inner pages or after scrolling) */}
-        {openMenu === "search" ? (
-          <div className="border-t border-border-hairline bg-bg-surface px-4 py-3 md:hidden">
-            <form
-              onSubmit={handleQuickSearchSubmit}
-              className="flex items-center gap-2"
-            >
-              <div className="relative flex-1">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted/75"
-                  aria-hidden="true"
-                />
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  value={quickQuery}
-                  onChange={(e) => setQuickQuery(e.target.value)}
-                  placeholder="Search skill, trade, or name..."
-                  aria-label="Quick search directory"
-                  className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-page pr-3 pl-9 text-base text-ink-primary placeholder:text-sm placeholder:text-ink-muted/75 focus-visible:border-brand-navy focus-visible:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-4 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97]"
-              >
-                Go
-              </button>
-            </form>
-          </div>
-        ) : null}
       </header>
+
+      <QuickSearchPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        profiles={paletteProfiles}
+        openRequests={paletteRequests}
+      />
     </>
   );
 }

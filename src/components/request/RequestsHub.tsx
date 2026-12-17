@@ -42,6 +42,13 @@ function getFirstName(fullName: string): string {
   return parts[0];
 }
 
+function getRequesterInitial(fullName: string): string {
+  const first = getFirstName(fullName);
+  const parts = first.trim().split(/\s+/).filter(Boolean);
+  const target = parts.length > 1 ? parts[1] : parts[0];
+  return (target?.[0] ?? "M").toUpperCase();
+}
+
 export function RequestsHub({
   requests,
   approvedBusinesses,
@@ -213,52 +220,68 @@ export function RequestsHub({
               </button>
             </div>
           ) : (
-            filteredRequests.map((req) => (
-              <article
-                key={req.id}
-                className="liquid-glass-card rounded-2xl p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                  <span className="font-semibold text-brand-navy">
-                    Posted by {getFirstName(req.requester_name)}
-                  </span>
-                  <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{formatRelativeTime(req.created_at, now)}</span>
-                  </span>
-                </div>
-
-                <p className="mt-2.5 text-base leading-relaxed font-medium text-ink-primary">
-                  {req.need_description}
-                </p>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-brand-navy">
-                    <MapPin
-                      className="h-3.5 w-3.5 text-brand-navy/70"
-                      aria-hidden="true"
-                    />
-                    <span>{req.location}</span>
-                  </span>
-                  {req.budget_or_urgency ? (
-                    <span className="rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-medium text-brand-gold-text">
-                      {req.budget_or_urgency}
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="mt-4 border-t border-border-hairline pt-3.5">
-                  <button
-                    type="button"
-                    onClick={() => setPitchTarget(req)}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-navy/35 bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97] sm:w-auto"
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+              {filteredRequests.map((req) => {
+                const displayName = getFirstName(req.requester_name);
+                return (
+                  <article
+                    key={req.id}
+                    className="liquid-glass-card flex flex-col justify-between rounded-2xl p-5 transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
                   >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>Pitch for this job</span>
-                  </button>
-                </div>
-              </article>
-            ))
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-navy/15 bg-brand-primary-soft text-xs font-bold text-brand-navy"
+                          >
+                            {getRequesterInitial(req.requester_name)}
+                          </span>
+                          <span className="truncate text-xs font-semibold text-brand-navy">
+                            Posted by {displayName}
+                          </span>
+                        </div>
+
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border-hairline bg-bg-subtle px-2.5 py-0.5 text-[11px] font-medium text-ink-muted tabular-nums">
+                          <Clock className="h-3 w-3" aria-hidden="true" />
+                          <span>{formatRelativeTime(req.created_at, now)}</span>
+                        </span>
+                      </div>
+
+                      <p className="mt-3.5 text-pretty text-[15px] leading-relaxed font-medium text-ink-primary">
+                        {req.need_description}
+                      </p>
+
+                      <div className="mt-3.5 flex flex-wrap items-center gap-1.5 text-xs">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-brand-navy">
+                          <MapPin
+                            className="h-3.5 w-3.5 text-brand-navy/70"
+                            aria-hidden="true"
+                          />
+                          <span>{req.location}</span>
+                        </span>
+                        {req.budget_or_urgency ? (
+                          <span className="rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-semibold text-brand-gold-text">
+                            {req.budget_or_urgency}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 border-t border-border-hairline pt-3.5">
+                      <button
+                        type="button"
+                        onClick={() => setPitchTarget(req)}
+                        className="liquid-cta-sheen inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
+                      >
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        <span>Pitch for this job</span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           )}
         </div>
       ) : (

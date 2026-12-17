@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, Check, Share2 } from "lucide-react";
+import { AlertCircle, Check, MessageCircle, Share2 } from "lucide-react";
 
 interface ShareProfileButtonProps {
   fullName: string;
   headline: string;
+  slug?: string;
 }
 
 function legacyCopyToClipboard(text: string): boolean {
@@ -34,6 +35,7 @@ function legacyCopyToClipboard(text: string): boolean {
 export function ShareProfileButton({
   fullName,
   headline,
+  slug,
 }: ShareProfileButtonProps) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const timerRef = useRef<number | null>(null);
@@ -46,6 +48,14 @@ export function ShareProfileButton({
     };
   }, []);
 
+  function getProfileUrl(): string {
+    if (typeof window === "undefined") return "";
+    if (slug) {
+      return `${window.location.origin}/member/${encodeURIComponent(slug)}`;
+    }
+    return window.location.href;
+  }
+
   function showStatus(next: "copied" | "failed") {
     setStatus(next);
     if (timerRef.current !== null) {
@@ -55,7 +65,7 @@ export function ShareProfileButton({
   }
 
   async function handleShare() {
-    const url = window.location.href;
+    const url = getProfileUrl();
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
@@ -89,35 +99,68 @@ export function ShareProfileButton({
     }
   }
 
+  function handleReferOnWhatsApp() {
+    const url = getProfileUrl();
+    const message = `Hi! Check out ${fullName} (${headline}) on KingdomLink: ${url}`;
+    const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(whatsappShareUrl, "_blank", "noopener,noreferrer");
+  }
+
   return (
-    <button
-      type="button"
-      onClick={handleShare}
-      aria-live="polite"
-      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-sm font-medium text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
-    >
-      {status === "copied" ? (
-        <>
-          <Check
-            className="h-4 w-4 text-brand-signal"
-            aria-hidden="true"
-          />
-          <span className="text-brand-lime-text">Link copied</span>
-        </>
-      ) : status === "failed" ? (
-        <>
-          <AlertCircle
-            className="h-4 w-4 text-brand-accent-text"
-            aria-hidden="true"
-          />
-          <span className="text-brand-accent-text">Copy failed</span>
-        </>
-      ) : (
-        <>
-          <Share2 className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-          <span>Share</span>
-        </>
-      )}
-    </button>
+    <div className="inline-flex items-center gap-1.5 sm:gap-2">
+      <button
+        type="button"
+        onClick={handleReferOnWhatsApp}
+        aria-label={`Refer ${fullName} on WhatsApp`}
+        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-2.5 text-sm font-medium text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-whatsapp/40 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-lime-soft/50 active:scale-[0.97] sm:px-3.5"
+      >
+        <MessageCircle
+          className="h-4 w-4 shrink-0 text-whatsapp"
+          aria-hidden="true"
+        />
+        <span className="sm:hidden">Refer</span>
+        <span className="hidden sm:inline">Refer on WhatsApp</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={handleShare}
+        aria-live="polite"
+        aria-label={
+          status === "copied"
+            ? "Link copied"
+            : status === "failed"
+              ? "Copy failed"
+              : `Share ${fullName}'s profile`
+        }
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-2.5 text-sm font-medium text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] min-[430px]:px-3.5"
+      >
+        {status === "copied" ? (
+          <>
+            <Check
+              className="h-4 w-4 shrink-0 text-brand-signal"
+              aria-hidden="true"
+            />
+            <span className="text-brand-lime-text">Link copied</span>
+          </>
+        ) : status === "failed" ? (
+          <>
+            <AlertCircle
+              className="h-4 w-4 shrink-0 text-brand-accent-text"
+              aria-hidden="true"
+            />
+            <span className="text-brand-accent-text">Copy failed</span>
+          </>
+        ) : (
+          <>
+            <Share2
+              className="h-4 w-4 shrink-0 text-ink-muted"
+              aria-hidden="true"
+            />
+            <span className="hidden min-[430px]:inline">Share</span>
+          </>
+        )}
+      </button>
+    </div>
   );
 }

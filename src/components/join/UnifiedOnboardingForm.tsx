@@ -88,6 +88,185 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+interface LiveMemberCardPreviewProps {
+  fullName: string;
+  headline: string;
+  finalCategory: string;
+  serviceAreas: string[];
+  parsedYears: number;
+  skills: string[];
+  previewThumbnail: string | null;
+  claimsChurchMember: boolean;
+  isJobSeeker: boolean;
+}
+
+function LiveMemberCardPreview({
+  fullName,
+  headline,
+  finalCategory,
+  serviceAreas,
+  parsedYears,
+  skills,
+  previewThumbnail,
+  claimsChurchMember,
+  isJobSeeker,
+}: LiveMemberCardPreviewProps) {
+  const trimmedName = fullName.trim();
+  const trimmedHeadline = headline.trim();
+  const displayedPreviewAreas = serviceAreas.slice(0, 2);
+  const extraPreviewAreas = serviceAreas.length - displayedPreviewAreas.length;
+  const displayedPreviewSkills = skills.slice(0, 3);
+  const extraPreviewSkills = skills.length - displayedPreviewSkills.length;
+
+  return (
+    <article className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] sm:p-5">
+      <div>
+        <div className="flex items-start gap-3.5">
+          {/* Left Square Thumbnail */}
+          <div
+            className={`size-20 shrink-0 overflow-hidden rounded-xl border border-border-hairline/70 sm:size-[88px] ${
+              previewThumbnail
+                ? "bg-brand-primary-soft"
+                : isJobSeeker
+                  ? "flex items-center justify-center bg-brand-gold-soft text-brand-gold-text"
+                  : "flex items-center justify-center bg-brand-primary-soft text-brand-navy"
+            }`}
+          >
+            {previewThumbnail ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={previewThumbnail}
+                alt={trimmedName || "Profile preview"}
+                className="h-full w-full object-cover object-top"
+              />
+            ) : trimmedName ? (
+              <span className="text-lg font-bold tracking-tight">
+                {getInitials(trimmedName)}
+              </span>
+            ) : (
+              <User className="size-7 opacity-60" aria-hidden="true" />
+            )}
+          </div>
+
+          {/* Right Text Stack */}
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <h3
+                className={`truncate text-base font-bold ${
+                  trimmedName ? "text-brand-navy" : "text-ink-muted/65"
+                }`}
+              >
+                {trimmedName || "Your name or business"}
+              </h3>
+              {claimsChurchMember ? (
+                <span className="inline-flex shrink-0 items-center rounded-md bg-brand-gold-soft px-2 py-0.5 text-[11px] font-medium text-brand-gold-text">
+                  Verification requested
+                </span>
+              ) : null}
+            </div>
+
+            <p
+              className={`mt-0.5 line-clamp-1 text-sm font-medium ${
+                trimmedHeadline || finalCategory
+                  ? "text-ink-muted"
+                  : "text-ink-muted/60"
+              }`}
+            >
+              {trimmedHeadline ||
+                finalCategory ||
+                (isJobSeeker ? "Target role or title" : "Service you offer")}
+            </p>
+
+            {displayedPreviewAreas.length > 0 ? (
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
+                <MapPin
+                  className="size-3.5 shrink-0 text-brand-navy/70"
+                  aria-hidden="true"
+                />
+                <span className="truncate">
+                  {displayedPreviewAreas.join(", ")}
+                  {extraPreviewAreas > 0 ? ` +${extraPreviewAreas}` : ""}
+                </span>
+              </div>
+            ) : (
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted/60">
+                <MapPin
+                  className="size-3.5 shrink-0 text-ink-muted/50"
+                  aria-hidden="true"
+                />
+                <span className="truncate">Service areas</span>
+              </div>
+            )}
+
+            <div
+              className={`mt-1 flex items-center gap-1.5 text-xs font-medium ${
+                finalCategory ? "text-brand-navy/85" : "text-ink-muted/60"
+              }`}
+            >
+              <CategoryIcon
+                category={finalCategory}
+                className={`size-3.5 shrink-0 ${
+                  finalCategory ? "text-brand-navy/75" : "text-ink-muted/50"
+                }`}
+              />
+              <span className="truncate">
+                {finalCategory || "Choose category"}
+              </span>
+              {parsedYears > 0 ? (
+                <span className="shrink-0 text-ink-muted tabular-nums">
+                  · {parsedYears} {parsedYears === 1 ? "yr" : "yrs"}
+                </span>
+              ) : isJobSeeker && finalCategory ? (
+                <span className="shrink-0 text-ink-muted">· Entry-level</span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        {/* Compact Skills Row */}
+        {displayedPreviewSkills.length > 0 ? (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {displayedPreviewSkills.map((skill) => (
+              <span
+                key={skill}
+                className="rounded-md bg-bg-subtle px-2 py-0.5 text-[11px] font-medium text-brand-navy/85"
+              >
+                {skill}
+              </span>
+            ))}
+            {extraPreviewSkills > 0 ? (
+              <span className="text-[11px] font-medium text-ink-muted tabular-nums">
+                +{extraPreviewSkills}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      {/* Realistic 2-Button Disabled Preview Footer */}
+      <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-border-hairline/70 pt-3">
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          className="inline-flex min-h-[42px] cursor-default items-center justify-center rounded-xl border border-brand-navy/35 bg-bg-surface px-3 text-xs font-semibold text-brand-navy/75 sm:text-sm"
+        >
+          View profile
+        </button>
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          className="inline-flex min-h-[42px] cursor-default items-center justify-center gap-1.5 rounded-xl bg-whatsapp/85 px-3 text-xs font-semibold text-white sm:text-sm"
+        >
+          <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+          <span>Message</span>
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export function UnifiedOnboardingForm({
   initialCategory,
   onSuccess,
@@ -873,14 +1052,69 @@ export function UnifiedOnboardingForm({
 
   const isSubmitting = submitStage !== null;
   const parsedYears = Number(yearsExperience || 0);
-  const displayedPreviewAreas = serviceAreas.slice(0, 2);
-  const extraPreviewAreas = serviceAreas.length - displayedPreviewAreas.length;
-  const displayedPreviewSkills = skills.slice(0, 3);
-  const extraPreviewSkills = skills.length - displayedPreviewSkills.length;
   const previewThumbnail = avatarPreview || workPhotos[0]?.previewUrl || null;
 
+  // Profile Strength Meter (0%–100%)
+  const hasValidBasicName = fullName.trim().length >= 2;
+  const hasValidPhone = normalizeNigerianWhatsApp(phoneWhatsapp).length >= 10;
+  const hasValidCategory = finalCategory.length >= 2;
+  const hasValidHeadline = headline.trim().length >= 3;
+
+  const basicScore =
+    (hasValidBasicName ? 9 : 0) +
+    (hasValidPhone ? 9 : 0) +
+    (hasValidCategory ? 8 : 0) +
+    (hasValidHeadline ? 9 : 0);
+
+  const photoScore = avatarPreview ? 15 : 0;
+  const areasAndBioScore =
+    (serviceAreas.length > 0 ? 10 : 0) + (bio.trim().length >= 10 ? 10 : 0);
+  const skillsOrAvailabilityScore =
+    skills.length > 0 || availability.length > 0 ? 15 : 0;
+  const hasValidPastJob = pastJobs.some(
+    (job) => job.title.trim().length >= 2 && job.description.trim().length >= 5,
+  );
+  const workEvidenceScore =
+    workPhotos.length > 0 || hasValidPastJob ? 15 : 0;
+
+  const profileStrength =
+    basicScore +
+    photoScore +
+    areasAndBioScore +
+    skillsOrAvailabilityScore +
+    workEvidenceScore;
+
+  const strengthBarColor =
+    profileStrength === 100
+      ? "bg-brand-signal"
+      : profileStrength >= 60
+        ? "bg-brand-gold"
+        : "bg-brand-navy";
+
+  const strengthBoosters: string[] = [];
+  if (!avatarPreview) {
+    strengthBoosters.push("Add a profile photo to build instant trust");
+  }
+  if (workPhotos.length === 0 && !hasValidPastJob) {
+    strengthBoosters.push("Add 1–3 work photos or past projects to stand out");
+  }
+  if (skills.length === 0 && availability.length === 0) {
+    strengthBoosters.push("Add skills or availability in Step 2");
+  }
+  if (serviceAreas.length === 0 || bio.trim().length < 10) {
+    strengthBoosters.push("Add your service areas and short bio in Step 2");
+  }
+  const visibleBoosters = strengthBoosters.slice(0, 2);
+
   return (
-    <div className="liquid-glass-card rounded-2xl p-5 sm:p-8">
+    <div
+      className={
+        step < 3
+          ? "lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6"
+          : "mx-auto max-w-3xl"
+      }
+    >
+      <div className="liquid-glass-card rounded-2xl p-5 sm:p-8">
       {/* 3-Step Progress Header */}
       <div className="space-y-3 border-b border-border-hairline pb-5">
         <div className="flex items-center justify-between gap-3 text-xs font-semibold text-ink-muted sm:text-sm">
@@ -1719,129 +1953,17 @@ export function UnifiedOnboardingForm({
             </div>
 
             {/* Realistic Directory Card Preview (mirrors MemberCard) */}
-            <article className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] sm:p-5">
-              <div>
-                <div className="flex items-start gap-3.5">
-                  {/* Left Square Thumbnail */}
-                  <div
-                    className={`size-20 shrink-0 overflow-hidden rounded-xl border border-border-hairline/70 sm:size-[88px] ${
-                      previewThumbnail
-                        ? "bg-brand-primary-soft"
-                        : isJobSeeker
-                          ? "flex items-center justify-center bg-brand-gold-soft text-brand-gold-text"
-                          : "flex items-center justify-center bg-brand-primary-soft text-brand-navy"
-                    }`}
-                  >
-                    {previewThumbnail ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={previewThumbnail}
-                        alt={fullName.trim() || "Profile preview"}
-                        className="h-full w-full object-cover object-top"
-                      />
-                    ) : (
-                      <span className="text-lg font-bold tracking-tight">
-                        {getInitials(fullName)}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Right Text Stack */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                      <h3 className="truncate text-base font-bold text-brand-navy">
-                        {fullName.trim()}
-                      </h3>
-                      {claimsChurchMember ? (
-                        <span className="inline-flex shrink-0 items-center rounded-md bg-brand-gold-soft px-2 py-0.5 text-[11px] font-medium text-brand-gold-text">
-                          Verification requested
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <p className="mt-0.5 line-clamp-1 text-sm font-medium text-ink-muted">
-                      {headline.trim() || finalCategory}
-                    </p>
-
-                    {displayedPreviewAreas.length > 0 ? (
-                      <div className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
-                        <MapPin
-                          className="size-3.5 shrink-0 text-brand-navy/70"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">
-                          {displayedPreviewAreas.join(", ")}
-                          {extraPreviewAreas > 0
-                            ? ` +${extraPreviewAreas}`
-                            : ""}
-                        </span>
-                      </div>
-                    ) : null}
-
-                    <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-brand-navy/85">
-                      <CategoryIcon
-                        category={finalCategory}
-                        className="size-3.5 shrink-0 text-brand-navy/75"
-                      />
-                      <span className="truncate">{finalCategory}</span>
-                      {parsedYears > 0 ? (
-                        <span className="shrink-0 text-ink-muted tabular-nums">
-                          · {parsedYears}{" "}
-                          {parsedYears === 1 ? "yr" : "yrs"}
-                        </span>
-                      ) : isJobSeeker ? (
-                        <span className="shrink-0 text-ink-muted">
-                          · Entry-level
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Compact Skills Row */}
-                {displayedPreviewSkills.length > 0 ? (
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    {displayedPreviewSkills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-md bg-bg-subtle px-2 py-0.5 text-[11px] font-medium text-brand-navy/85"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                    {extraPreviewSkills > 0 ? (
-                      <span className="text-[11px] font-medium text-ink-muted tabular-nums">
-                        +{extraPreviewSkills}
-                      </span>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-
-              {/* Realistic 2-Button Disabled Preview Footer */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-border-hairline/70 pt-3">
-                <button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  className="inline-flex min-h-[42px] cursor-default items-center justify-center rounded-xl border border-brand-navy/35 bg-bg-surface px-3 text-xs font-semibold text-brand-navy/75 sm:text-sm"
-                >
-                  View profile
-                </button>
-                <button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  className="inline-flex min-h-[42px] cursor-default items-center justify-center gap-1.5 rounded-xl bg-whatsapp/85 px-3 text-xs font-semibold text-white sm:text-sm"
-                >
-                  <MessageCircle
-                    className="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>Message</span>
-                </button>
-              </div>
-            </article>
+            <LiveMemberCardPreview
+              fullName={fullName}
+              headline={headline}
+              finalCategory={finalCategory}
+              serviceAreas={serviceAreas}
+              parsedYears={parsedYears}
+              skills={skills}
+              previewThumbnail={previewThumbnail}
+              claimsChurchMember={claimsChurchMember}
+              isJobSeeker={isJobSeeker}
+            />
 
             {/* Extra Details Summary + Quick Edit Shortcuts */}
             <div className="divide-y divide-border-hairline rounded-xl border border-border-hairline bg-bg-subtle/60">
@@ -1981,6 +2103,84 @@ export function UnifiedOnboardingForm({
           )}
         </div>
       </form>
+      </div>
+
+      {/* Desktop Sticky Live Preview Studio (Steps 1 & 2) */}
+      {step < 3 ? (
+        <aside
+          aria-label="Live listing preview"
+          className="hidden space-y-4 lg:sticky lg:top-24 lg:block"
+        >
+          {/* Profile Strength Meter */}
+          <div className="liquid-glass-card rounded-2xl p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-brand-navy">
+                Profile strength
+              </span>
+              <span className="text-sm font-bold text-brand-navy tabular-nums">
+                {profileStrength}%
+              </span>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-valuenow={profileStrength}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Profile strength"
+              className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-bg-subtle"
+            >
+              <div
+                style={{ width: `${profileStrength}%` }}
+                className={`h-full rounded-full transition-[width,background-color] duration-200 ease-[var(--ease-out)] ${strengthBarColor}`}
+              />
+            </div>
+
+            {profileStrength === 100 ? (
+              <div className="mt-3 flex items-start gap-2 text-xs font-medium text-brand-lime-text">
+                <CheckCircle2
+                  className="mt-0.5 size-4 shrink-0 text-brand-signal"
+                  aria-hidden="true"
+                />
+                <span>All sections complete — ready to stand out.</span>
+              </div>
+            ) : visibleBoosters.length > 0 ? (
+              <ul className="mt-3 space-y-1.5">
+                {visibleBoosters.map((booster) => (
+                  <li
+                    key={booster}
+                    className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted"
+                  >
+                    <Plus
+                      className="mt-0.5 size-3.5 shrink-0 text-brand-gold-text"
+                      aria-hidden="true"
+                    />
+                    <span>{booster}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+
+          {/* Real-Time MemberCard Preview */}
+          <div className="space-y-2.5">
+            <p className="px-1 text-xs font-semibold text-ink-muted">
+              Live directory card preview
+            </p>
+            <LiveMemberCardPreview
+              fullName={fullName}
+              headline={headline}
+              finalCategory={finalCategory}
+              serviceAreas={serviceAreas}
+              parsedYears={parsedYears}
+              skills={skills}
+              previewThumbnail={previewThumbnail}
+              claimsChurchMember={claimsChurchMember}
+              isJobSeeker={isJobSeeker}
+            />
+          </div>
+        </aside>
+      ) : null}
     </div>
   );
 }

@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   BadgeCheck,
+  Briefcase,
+  Building2,
   ExternalLink,
   FileText,
   GraduationCap,
+  Images,
+  Layers,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
+  ShieldCheck,
   ThumbsUp,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -22,6 +27,7 @@ import { SITE_NAME } from "@/lib/constants";
 import { isAllowedCvUrl } from "@/lib/validation/assetUrl";
 import { GeneratedCvButton } from "@/components/member/GeneratedCvButton";
 import { WorkPhotoGallery } from "@/components/member/WorkPhotoGallery";
+import { ProfileSaveButton } from "@/components/member/ProfileSaveButton";
 import { ShareProfileButton } from "@/components/member/ShareProfileButton";
 import { RecommendModal } from "@/components/member/RecommendModal";
 import { BackToDirectoryLink } from "@/components/member/BackToDirectoryLink";
@@ -166,57 +172,98 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 sm:pt-10 md:pb-12">
+    <div className="mx-auto max-w-5xl px-4 pt-5 pb-28 sm:px-6 sm:pt-10 md:pb-12">
       {/* Top Bar */}
-      <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:gap-3">
         <BackToDirectoryLink />
 
-        <ShareProfileButton
-          fullName={profile.full_name}
-          headline={profile.headline}
-        />
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <ProfileSaveButton
+            profileId={profile.id}
+            fullName={profile.full_name}
+          />
+          <ShareProfileButton
+            fullName={profile.full_name}
+            headline={profile.headline}
+            slug={profile.slug}
+          />
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
         {/* Left Column */}
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-5 sm:space-y-6">
           {/* Main Profile Header Card */}
-          <section className="liquid-glass-card rounded-2xl p-4 sm:p-8">
-            <div className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 sm:gap-x-5">
-              <div className="sm:row-span-2">
-                {profile.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={
-                      optimizeImageUrl(profile.avatar_url, "avatar") ??
-                      profile.avatar_url
-                    }
-                    alt={profile.full_name}
-                    className="size-16 shrink-0 rounded-full object-cover object-top ring-1 ring-inset ring-black/5 sm:size-24"
-                  />
-                ) : (
-                  <div
-                    className={`flex size-16 shrink-0 items-center justify-center rounded-full text-lg font-bold sm:size-24 sm:text-2xl ${
-                      profile.track === "corporate"
-                        ? "bg-brand-gold-soft text-brand-gold-text"
-                        : "bg-brand-primary-soft text-brand-navy"
-                    }`}
-                  >
-                    {getInitials(profile.full_name)}
-                  </div>
-                )}
-              </div>
+          <section className="liquid-glass-card overflow-hidden rounded-2xl">
+            {/* Signature Royal Navy Editorial Cover Band */}
+            <div className="relative h-20 overflow-hidden border-b border-brand-gold/25 bg-gradient-to-r from-[#0B2444] via-[#103059] to-[#081C36] sm:h-24">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 480 480"
+                fill="none"
+                className="pointer-events-none absolute -right-16 -bottom-24 h-[210px] w-[210px] text-brand-gold-light opacity-25 sm:-right-10 sm:-bottom-28 sm:h-[270px] sm:w-[270px]"
+              >
+                <circle
+                  cx="240"
+                  cy="240"
+                  r="228"
+                  stroke="currentColor"
+                  strokeWidth="1.25"
+                />
+                <circle
+                  cx="240"
+                  cy="240"
+                  r="172"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  strokeDasharray="6 6"
+                />
+                <circle
+                  cx="240"
+                  cy="240"
+                  r="116"
+                  stroke="currentColor"
+                  strokeWidth="1.25"
+                />
+              </svg>
+            </div>
 
-              <div className="min-w-0">
-                <h1 className="text-balance text-xl font-bold tracking-tight text-brand-navy sm:text-3xl">
-                  {profile.full_name}
-                </h1>
-                <p className="mt-0.5 text-pretty text-sm font-medium text-ink-primary/85 sm:mt-1 sm:text-lg">
-                  {profile.headline}
-                </p>
-              </div>
+            <div className="px-4 pb-5 sm:px-8 sm:pb-8">
+              <div className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 sm:gap-x-5">
+                <div className="relative z-[1] -mt-9 sm:row-span-2 sm:-mt-12">
+                  {profile.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={
+                        optimizeImageUrl(profile.avatar_url, "avatar") ??
+                        profile.avatar_url
+                      }
+                      alt={profile.full_name}
+                      className="size-[72px] shrink-0 rounded-full bg-bg-surface object-cover object-top shadow-sm ring-4 ring-white sm:size-24"
+                    />
+                  ) : (
+                    <div
+                      className={`flex size-[72px] shrink-0 items-center justify-center rounded-full text-lg font-bold shadow-sm ring-4 ring-white sm:size-24 sm:text-2xl ${
+                        profile.track === "corporate"
+                          ? "bg-brand-gold-soft text-brand-gold-text"
+                          : "bg-brand-primary-soft text-brand-navy"
+                      }`}
+                    >
+                      {getInitials(profile.full_name)}
+                    </div>
+                  )}
+                </div>
 
-              <div className="col-span-2 min-w-0 space-y-2.5 sm:col-span-1 sm:col-start-2">
+                <div className="min-w-0 pt-2.5 sm:pt-3.5">
+                  <h1 className="text-balance text-xl font-bold tracking-tight text-brand-navy sm:text-3xl">
+                    {profile.full_name}
+                  </h1>
+                  <p className="mt-0.5 text-pretty text-sm font-medium text-ink-primary/85 sm:mt-1 sm:text-lg">
+                    {profile.headline}
+                  </p>
+                </div>
+
+                <div className="col-span-2 min-w-0 space-y-2.5 sm:col-span-1 sm:col-start-2">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
                   <span className="inline-flex items-center gap-1.5 rounded-lg bg-bg-subtle px-2.5 py-1 text-brand-navy">
                     <CategoryIcon
@@ -348,15 +395,22 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 {renderCvAction()}
               </div>
             ) : null}
+            </div>
           </section>
 
           {/* About / Summary Section */}
           {profile.bio.trim() ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="text-balance text-lg font-semibold text-brand-navy">
-                {profile.track === "corporate"
-                  ? "Summary"
-                  : "About this business"}
+              <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
+                <Building2
+                  className="h-5 w-5 shrink-0 text-brand-navy/80"
+                  aria-hidden="true"
+                />
+                <span>
+                  {profile.track === "corporate"
+                    ? "Summary"
+                    : "About this business"}
+                </span>
               </h2>
               <p className="mt-3 whitespace-pre-line text-pretty text-sm leading-relaxed text-ink-primary sm:text-base">
                 {profile.bio}
@@ -367,14 +421,18 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           {/* Skills & Tools */}
           {(profile.skills ?? []).length > 0 ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="text-balance text-lg font-semibold text-brand-navy">
-                Skills &amp; Tools
+              <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
+                <Layers
+                  className="h-5 w-5 shrink-0 text-brand-navy/80"
+                  aria-hidden="true"
+                />
+                <span>Skills &amp; Tools</span>
               </h2>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3.5 flex flex-wrap gap-2">
                 {profile.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-lg border border-border-hairline bg-bg-subtle px-3 py-1.5 text-sm font-medium text-brand-navy"
+                    className="rounded-lg border border-border-hairline bg-bg-subtle/80 px-3 py-1.5 text-sm font-medium text-brand-navy"
                   >
                     {skill}
                   </span>
@@ -386,16 +444,22 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           {/* Recent Jobs / Projects & Experience */}
           {profile.past_jobs.length > 0 ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="text-balance text-lg font-semibold text-brand-navy">
-                {profile.track === "corporate"
-                  ? "Projects & Experience"
-                  : "Recent jobs"}
+              <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
+                <Briefcase
+                  className="h-5 w-5 shrink-0 text-brand-navy/80"
+                  aria-hidden="true"
+                />
+                <span>
+                  {profile.track === "corporate"
+                    ? "Projects & Experience"
+                    : "Recent jobs"}
+                </span>
               </h2>
               <div className="mt-4 space-y-4">
                 {profile.past_jobs.map((job, idx) => (
                   <div
                     key={`${job.title}-${idx}`}
-                    className="border-l-2 border-brand-navy pl-4"
+                    className="border-l-2 border-brand-gold pl-4"
                   >
                     <h3 className="text-balance text-base font-semibold text-brand-navy">
                       {job.title}
@@ -414,7 +478,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
               <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
                 <GraduationCap
-                  className="h-5 w-5 text-brand-navy"
+                  className="h-5 w-5 shrink-0 text-brand-navy/80"
                   aria-hidden="true"
                 />
                 <span>Education &amp; Certifications</span>
@@ -428,8 +492,12 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           {/* Work Photo Gallery */}
           {profile.work_photos.length > 0 ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="mb-4 text-balance text-lg font-semibold text-brand-navy">
-                Work photos
+              <h2 className="mb-4 flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
+                <Images
+                  className="h-5 w-5 shrink-0 text-brand-navy/80"
+                  aria-hidden="true"
+                />
+                <span>Work photos</span>
               </h2>
               <WorkPhotoGallery
                 photos={profile.work_photos}
@@ -446,12 +514,21 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           ) : null}
 
           {/* Vouched by Members */}
-          <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
+          <section
+            id="vouch-section"
+            className="liquid-glass-card scroll-mt-24 rounded-2xl p-6 sm:p-8"
+          >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-balance text-lg font-semibold text-brand-navy">
-                Vouched by members{" "}
-                <span className="text-sm font-medium text-ink-muted tabular-nums">
-                  ({recommendations.length})
+              <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
+                <ThumbsUp
+                  className="h-5 w-5 shrink-0 text-brand-navy/80"
+                  aria-hidden="true"
+                />
+                <span>
+                  Vouched by members{" "}
+                  <span className="text-sm font-medium text-ink-muted tabular-nums">
+                    ({recommendations.length})
+                  </span>
                 </span>
               </h2>
               <RecommendModal
@@ -524,6 +601,28 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
               {renderCvAction(true)}
             </div>
+
+            {/* Community Trust Note + Quick Vouch Jump */}
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-brand-gold-border bg-brand-gold-soft/80 px-3.5 py-2.5">
+              <ShieldCheck
+                className="mt-0.5 h-4 w-4 shrink-0 text-brand-gold-text"
+                aria-hidden="true"
+              />
+              <p className="text-xs font-medium leading-snug text-brand-navy">
+                Direct WhatsApp &amp; phone — no middleman fees
+              </p>
+            </div>
+
+            <a
+              href="#vouch-section"
+              className="mt-2.5 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-subtle/60 px-3 text-xs font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
+            >
+              <ThumbsUp
+                className="h-3.5 w-3.5 text-brand-navy/80"
+                aria-hidden="true"
+              />
+              <span>Vouch for {firstName}</span>
+            </a>
 
             {profile.service_areas.length > 0 ? (
               <div className="mt-5 border-t border-border-hairline pt-5">
