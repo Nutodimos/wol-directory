@@ -186,10 +186,21 @@ export function DirectoryExplorer({
   const [now, setNow] = useState<number | null>(null);
 
   const lastPushedSearchRef = useRef<string>(searchParams.toString());
+  const searchDebounceRef = useRef<number | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+
+  function clearSearchDebounce() {
+    if (searchDebounceRef.current !== null) {
+      window.clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+  }
 
   useEffect(() => {
     setNow(Date.now());
+    return () => {
+      clearSearchDebounce();
+    };
   }, []);
 
   useEffect(() => {
@@ -214,6 +225,7 @@ export function DirectoryExplorer({
     verified?: boolean;
     sort?: SortOption;
   }) {
+    clearSearchDebounce();
     const params = new URLSearchParams(searchParams.toString());
     const nextQuery = next.q !== undefined ? next.q : query;
     const nextCategory = next.cat !== undefined ? next.cat : selectedCategory;
@@ -322,6 +334,27 @@ export function DirectoryExplorer({
     [selectedGroup],
   );
 
+  const groupCounts = useMemo(() => {
+    const counts: Record<CategoryGroupId, number> = {
+      professional: 0,
+      home: 0,
+      fashion: 0,
+      events: 0,
+      technology: 0,
+      education: 0,
+    };
+    for (const profile of profiles) {
+      const catLower = profile.category.toLowerCase();
+      for (const group of CATEGORY_GROUPS) {
+        if (group.categories.some((c) => c.toLowerCase() === catLower)) {
+          counts[group.id] += 1;
+          break;
+        }
+      }
+    }
+    return counts;
+  }, [profiles]);
+
   const filteredProfiles = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
@@ -367,7 +400,8 @@ export function DirectoryExplorer({
           .join(" ")
           .toLowerCase();
 
-        if (!haystack.includes(normalizedQuery)) {
+        const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+        if (!terms.every((t) => haystack.includes(t))) {
           return false;
         }
       }
@@ -412,7 +446,17 @@ export function DirectoryExplorer({
 
   function handleQueryChange(value: string) {
     setQuery(value);
-    syncUrl({ q: value });
+    clearSearchDebounce();
+    searchDebounceRef.current = window.setTimeout(() => {
+      searchDebounceRef.current = null;
+      syncUrl({ q: value });
+    }, 250);
+  }
+
+  function handleClearQuery() {
+    clearSearchDebounce();
+    setQuery("");
+    syncUrl({ q: "" });
   }
 
   function handleCategoryChange(category: string) {
@@ -447,10 +491,13 @@ export function DirectoryExplorer({
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
+    clearSearchDebounce();
+    syncUrl({ q: query });
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function clearFilters() {
+    clearSearchDebounce();
     setQuery("");
     setSelectedCategory("all");
     setSelectedGroup("all");
@@ -504,7 +551,7 @@ export function DirectoryExplorer({
           />
         </svg>
 
-        <div className="relative z-[1] mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
+        <div className="relative z-[1] mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-12 lg:py-14">
           {/* Top 2-column grid */}
           <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
             {/* Left Column */}
@@ -512,7 +559,7 @@ export function DirectoryExplorer({
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-gold-light">
                 CONNECTING THE KINGDOM COMMUNITY. EMPOWERING PURPOSE.
               </p>
-              <h1 className="mt-3 text-balance text-3xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-[44px]">
+              <h1 className="mt-3 text-balance text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-[44px]">
                 Find trusted skills and services within your{" "}
                 <span className="text-brand-gold-light">church community.</span>
               </h1>
@@ -560,7 +607,7 @@ export function DirectoryExplorer({
           {/* Unified 3-Part Pill Search Dock */}
           <form
             onSubmit={handleSearchSubmit}
-            className="mt-8 rounded-2xl bg-white p-2 text-ink-primary shadow-[0_20px_44px_-16px_rgba(4,14,28,0.55)] lg:rounded-full"
+            className="mt-6 rounded-2xl bg-white p-2 text-ink-primary shadow-[0_20px_44px_-16px_rgba(4,14,28,0.55)] sm:mt-8 lg:rounded-full"
           >
             <div className="grid gap-2 lg:grid-cols-[1.35fr_0.85fr_0.85fr_auto] lg:items-center">
               {/* 1. Keyword Input */}
@@ -580,49 +627,52 @@ export function DirectoryExplorer({
                 {query ? (
                   <button
                     type="button"
-                    onClick={() => handleQueryChange("")}
+                    onClick={handleClearQuery}
                     aria-label="Clear search"
-                    className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
+                    className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
 
-              {/* 2. Category Dropdown */}
-              <div className="border-t border-border-hairline pt-1.5 lg:border-t-0 lg:border-l lg:border-border-hairline lg:pt-0 lg:pl-2">
-                <SearchableSelect
-                  value={selectedCategory}
-                  onChange={handleCategoryChange}
-                  options={categoryOptions}
-                  leadingIcon={
-                    <LayoutGrid className="size-4" aria-hidden="true" />
-                  }
-                  searchPlaceholder="Search categories..."
-                  title="All Categories"
-                  ariaLabel="Filter by category"
-                  triggerClassName="border-transparent bg-transparent lg:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/70"
-                />
-              </div>
+              {/* 2 & 3. Category & Location Dropdowns (2-column row on mobile, inline on lg+) */}
+              <div className="grid grid-cols-2 gap-1.5 border-t border-border-hairline pt-1.5 lg:contents">
+                {/* 2. Category Dropdown */}
+                <div className="min-w-0 lg:border-l lg:border-border-hairline lg:pl-2">
+                  <SearchableSelect
+                    value={selectedCategory}
+                    onChange={handleCategoryChange}
+                    options={categoryOptions}
+                    leadingIcon={
+                      <LayoutGrid className="size-4" aria-hidden="true" />
+                    }
+                    searchPlaceholder="Search categories..."
+                    title="All Categories"
+                    ariaLabel="Filter by category"
+                    triggerClassName="border-transparent bg-transparent px-2.5 lg:rounded-full lg:px-3.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/70"
+                  />
+                </div>
 
-              {/* 3. Location Dropdown */}
-              <div className="border-t border-border-hairline pt-1.5 lg:border-t-0 lg:border-l lg:border-border-hairline lg:pt-0 lg:pl-2">
-                <SearchableSelect
-                  value={selectedArea}
-                  onChange={handleAreaChange}
-                  options={areaOptions}
-                  leadingIcon={<MapPin className="size-4" aria-hidden="true" />}
-                  searchPlaceholder="Search Lagos locations..."
-                  title="All Locations"
-                  ariaLabel="Filter by location"
-                  triggerClassName="border-transparent bg-transparent lg:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/70"
-                />
+                {/* 3. Location Dropdown */}
+                <div className="min-w-0 border-l border-border-hairline pl-1.5 lg:pl-2">
+                  <SearchableSelect
+                    value={selectedArea}
+                    onChange={handleAreaChange}
+                    options={areaOptions}
+                    leadingIcon={<MapPin className="size-4" aria-hidden="true" />}
+                    searchPlaceholder="Search Lagos locations..."
+                    title="All Locations"
+                    ariaLabel="Filter by location"
+                    triggerClassName="border-transparent bg-transparent px-2.5 lg:rounded-full lg:px-3.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/70"
+                  />
+                </div>
               </div>
 
               {/* 4. Solid Warm Gold Submit */}
               <button
                 type="submit"
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-6 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97] lg:rounded-full"
+                className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-6 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97] lg:rounded-full"
               >
                 Search directory
               </button>
@@ -632,7 +682,7 @@ export function DirectoryExplorer({
           {/* Request Link Directly Below Search Dock */}
           <Link
             href="/request?new=1"
-            className="mt-3.5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-200 underline underline-offset-4 transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-gold-light"
+            className="mt-3.5 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-slate-200 underline underline-offset-4 transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-light [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-gold-light"
           >
             I need help finding someone →
           </Link>
@@ -643,13 +693,14 @@ export function DirectoryExplorer({
           Section 2: "What do you need help with?" (6 Category Group Cards)
          ===================================================================== */}
       <section id="categories" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-        <h2 className="text-center text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl">
+        <h2 className="text-center text-2xl font-bold tracking-tight text-brand-navy sm:text-3xl">
           What do you need help with?
         </h2>
 
         <div className="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
           {CATEGORY_GROUPS.map((group) => {
             const Icon = group.icon;
+            const count = groupCounts[group.id];
             const isActive =
               selectedGroup === group.id && selectedCategory === "all";
             return (
@@ -658,10 +709,10 @@ export function DirectoryExplorer({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => handleGroupToggle(group.id)}
-                className={`flex flex-col items-center justify-center gap-3 rounded-2xl border p-5 text-center shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                className={`flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-5 text-center shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                   isActive
                     ? "border-brand-gold bg-brand-gold-soft/50 ring-2 ring-brand-gold/40"
-                    : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
+                    : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
                 }`}
               >
                 <Icon
@@ -669,9 +720,24 @@ export function DirectoryExplorer({
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <span className="text-sm font-bold leading-snug text-brand-navy">
-                  {group.label}
-                </span>
+                <div className="space-y-0.5">
+                  <span className="block text-sm font-bold leading-snug text-brand-navy">
+                    {group.label}
+                  </span>
+                  <span
+                    className={`block text-xs tabular-nums ${
+                      count > 0
+                        ? "font-medium text-ink-muted"
+                        : "text-ink-muted/75"
+                    }`}
+                  >
+                    {count === 0
+                      ? "No listings yet"
+                      : count === 1
+                        ? "1 listing"
+                        : `${count} listings`}
+                  </span>
+                </div>
               </button>
             );
           })}
@@ -726,7 +792,7 @@ export function DirectoryExplorer({
         id="directory-results"
         className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-12 sm:px-6"
       >
-        <h2 className="text-center text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl">
+        <h2 className="text-center text-2xl font-bold tracking-tight text-brand-navy sm:text-3xl">
           Discover talent in our community
         </h2>
 
@@ -734,7 +800,7 @@ export function DirectoryExplorer({
           <>
             {/* Utility Row */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-medium text-ink-muted tabular-nums">
                   {hasActiveFilters
                     ? `Showing ${filteredProfiles.length} of ${profiles.length}`
@@ -743,6 +809,22 @@ export function DirectoryExplorer({
                       }`}
                 </p>
 
+                {query.trim() !== "" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span className="max-w-[180px] truncate">
+                      Search: &ldquo;{query.trim()}&rdquo;
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleClearQuery}
+                      aria-label="Clear search filter"
+                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ) : null}
+
                 {selectedCategory !== "all" ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
                     <span>{selectedCategory}</span>
@@ -750,7 +832,7 @@ export function DirectoryExplorer({
                       type="button"
                       onClick={() => handleCategoryChange("all")}
                       aria-label={`Clear ${selectedCategory} filter`}
-                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -762,7 +844,35 @@ export function DirectoryExplorer({
                       type="button"
                       onClick={() => handleGroupToggle(activeGroupObj.id)}
                       aria-label={`Clear ${activeGroupObj.label} filter`}
-                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ) : null}
+
+                {selectedArea !== "all" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span>{selectedArea}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleAreaChange("all")}
+                      aria-label={`Clear ${selectedArea} location filter`}
+                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ) : null}
+
+                {verifiedOnly ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span>Verified only</span>
+                    <button
+                      type="button"
+                      onClick={handleVerifiedToggle}
+                      aria-label="Clear verified only filter"
+                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -773,7 +883,7 @@ export function DirectoryExplorer({
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="inline-flex min-h-[36px] items-center rounded-lg px-2 text-xs font-semibold text-brand-navy underline underline-offset-4 transition-[transform,color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover active:scale-[0.97]"
+                    className="inline-flex min-h-[36px] items-center rounded-lg px-2 text-xs font-semibold text-brand-navy underline underline-offset-4 transition-[transform,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover active:scale-[0.97]"
                   >
                     Reset filters
                   </button>
@@ -786,7 +896,7 @@ export function DirectoryExplorer({
                     type="button"
                     aria-pressed={verifiedOnly}
                     onClick={handleVerifiedToggle}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                       verifiedOnly
                         ? "border-brand-navy bg-brand-navy text-white"
                         : "border-border-hairline bg-bg-surface text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35"
@@ -840,13 +950,13 @@ export function DirectoryExplorer({
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-navy px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-navy px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
                   >
                     Reset filters
                   </button>
                   <Link
                     href="/request?new=1"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-gold px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-gold px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
                   >
                     Post a Need
                   </Link>
@@ -876,13 +986,13 @@ export function DirectoryExplorer({
               <div className="flex shrink-0 flex-wrap items-center gap-3">
                 <Link
                   href="/join"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-gold px-6 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-gold px-6 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
                 >
                   Get Listed
                 </Link>
                 <Link
                   href="/request?new=1"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-navy px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-navy px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
                 >
                   Post a Need
                 </Link>
@@ -898,7 +1008,7 @@ export function DirectoryExplorer({
                   <Link
                     key={cat}
                     href={`/join?category=${encodeURIComponent(cat)}`}
-                    className="group flex items-start gap-3 rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow] duration-150 ease-[var(--ease-out)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
+                    className="group flex items-start gap-3 rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
                   >
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary-soft text-brand-navy">
                       <CategoryIcon category={cat} className="size-4" />
@@ -935,19 +1045,20 @@ export function DirectoryExplorer({
                 aria-hidden="true"
               />
               <div>
-                <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
                   Have a need? Let the community help.
                 </h2>
-                <p className="mt-1 text-sm text-slate-200">
-                  Post a request and our youth executives will connect you with
-                  the right person.
+                <p className="mt-1 max-w-xl text-sm text-slate-200">
+                  Post to Open Requests so listed members can pitch you on
+                  WhatsApp, or keep it private for our youth executives to match
+                  you.
                 </p>
               </div>
             </div>
 
             <Link
               href="/request?new=1"
-              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-brand-gold px-7 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-brand-gold px-7 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-light [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
             >
               <span>Post a Need →</span>
             </Link>
@@ -959,7 +1070,7 @@ export function DirectoryExplorer({
           <div className="mt-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-extrabold tracking-tight text-brand-navy sm:text-xl">
+                <h3 className="text-lg font-bold tracking-tight text-brand-navy sm:text-xl">
                   Open service requests
                 </h3>
                 <p className="mt-0.5 text-sm text-ink-muted">
@@ -968,7 +1079,7 @@ export function DirectoryExplorer({
               </div>
               <Link
                 href="/request"
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-brand-navy/30 bg-bg-surface px-4 text-sm font-semibold text-brand-navy tabular-nums transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-brand-navy/30 bg-bg-surface px-4 text-sm font-semibold text-brand-navy tabular-nums transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
               >
                 <span>View all ({openRequests.length})</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -1016,7 +1127,7 @@ export function DirectoryExplorer({
                     <button
                       type="button"
                       onClick={() => setPitchTarget(req)}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-navy/35 bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-navy/35 bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
                     >
                       <MessageCircle className="size-4" aria-hidden="true" />
                       <span>Pitch for this job</span>

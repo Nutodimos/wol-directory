@@ -29,10 +29,10 @@ export function BackToDirectoryLink() {
     <Link
       href="/"
       onClick={handleClick}
-      className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-slate-600 transition-[transform,color] duration-150 ease-[var(--ease-out)] hover:text-slate-900 active:scale-[0.97]"
+      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg text-sm font-medium text-ink-muted transition-[transform,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-      <span>Back</span>
+      <span>Back to directory</span>
     </Link>
   );
 }

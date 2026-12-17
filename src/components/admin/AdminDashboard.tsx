@@ -69,17 +69,17 @@ function statusBadgeStyle(status: string): string {
   switch (status) {
     case "approved":
     case "matched":
-      return "bg-emerald-50 text-emerald-800 border-emerald-200";
+      return "bg-brand-lime-soft text-brand-lime-text border-brand-lime/25";
     case "pending":
     case "open":
-      return "bg-amber-50 text-amber-800 border-amber-200";
+      return "bg-brand-gold-soft text-brand-gold-text border-brand-gold-border";
     case "paused":
-      return "bg-slate-100 text-slate-700 border-slate-200";
+      return "bg-bg-subtle text-ink-muted border-border-hairline";
     case "rejected":
     case "closed":
-      return "bg-red-50 text-red-700 border-red-200";
+      return "bg-brand-accent-soft text-brand-accent-text border-brand-accent/25";
     default:
-      return "bg-slate-100 text-slate-700 border-slate-200";
+      return "bg-bg-subtle text-ink-muted border-border-hairline";
   }
 }
 
@@ -276,8 +276,13 @@ export function AdminDashboard({
   const counts = useMemo(() => {
     return {
       pendingProfiles: profiles.filter((p) => p.status === "pending").length,
+      approvedProfiles: profiles.filter((p) => p.status === "approved").length,
+      verifiedProfiles: profiles.filter((p) => p.is_verified).length,
       pendingRecs: recommendations.filter((r) => r.status === "pending").length,
+      approvedRecs: recommendations.filter((r) => r.status === "approved").length,
       openRequests: serviceRequests.filter((r) => r.status === "open").length,
+      matchedRequests: serviceRequests.filter((r) => r.status === "matched")
+        .length,
     };
   }, [profiles, recommendations, serviceRequests]);
 
@@ -520,15 +525,15 @@ export function AdminDashboard({
       {/* Header Bar */}
       <div className="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:px-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-brand-navy">
             KingdomLink Admin
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <p className="text-sm text-slate-600">
-              Signed in as <span className="font-medium">{userEmail}</span>
+            <p className="text-sm text-ink-muted">
+              Signed in as <span className="font-medium text-ink-primary">{userEmail}</span>
             </p>
             {isSuperAdmin ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-gold-text">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Super Admin</span>
               </span>
@@ -543,18 +548,18 @@ export function AdminDashboard({
               setConfirmAction(null);
               setShowChangePassword(true);
             }}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
           >
-            <KeyRound className="h-4 w-4 text-slate-500" />
+            <KeyRound className="h-4 w-4 text-ink-muted" />
             <span>Change password</span>
           </button>
 
           <form action={signOutAdmin}>
             <button
               type="submit"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
             >
-              <LogOut className="h-4 w-4 text-slate-500" />
+              <LogOut className="h-4 w-4 text-ink-muted" />
               <span>Sign Out</span>
             </button>
           </form>
@@ -570,16 +575,21 @@ export function AdminDashboard({
             setActiveTab("profiles");
             setProfileFilter("pending");
           }}
-          className="liquid-glass-card min-h-[44px] rounded-2xl p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:ring-2 hover:ring-brand-primary/30 active:scale-[0.97]"
+          className={`min-h-[44px] rounded-2xl border bg-bg-surface p-5 text-left shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+            activeTab === "profiles"
+              ? "border-brand-navy ring-1 ring-brand-navy/20"
+              : "border-border-hairline [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30"
+          }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-              Businesses
-            </p>
-            <span className="text-xs font-medium text-slate-500">Pending</span>
+            <p className="text-xs font-semibold text-ink-muted">Businesses</p>
+            <span className="text-xs font-medium text-ink-muted">Pending</span>
           </div>
-          <p className="mt-2 text-3xl font-bold text-slate-900 tabular-nums">
+          <p className="mt-2 text-3xl font-bold text-brand-navy tabular-nums">
             {counts.pendingProfiles}
+          </p>
+          <p className="mt-1.5 text-xs text-ink-muted tabular-nums">
+            {counts.approvedProfiles} live · {counts.verifiedProfiles} verified
           </p>
         </button>
 
@@ -590,16 +600,21 @@ export function AdminDashboard({
             setActiveTab("recommendations");
             setRecFilter("pending");
           }}
-          className="liquid-glass-card min-h-[44px] rounded-2xl p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:ring-2 hover:ring-brand-primary/30 active:scale-[0.97]"
+          className={`min-h-[44px] rounded-2xl border bg-bg-surface p-5 text-left shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+            activeTab === "recommendations"
+              ? "border-brand-navy ring-1 ring-brand-navy/20"
+              : "border-border-hairline [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30"
+          }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-              Vouches
-            </p>
-            <span className="text-xs font-medium text-slate-500">Pending</span>
+            <p className="text-xs font-semibold text-ink-muted">Vouches</p>
+            <span className="text-xs font-medium text-ink-muted">Pending</span>
           </div>
-          <p className="mt-2 text-3xl font-bold text-slate-900 tabular-nums">
+          <p className="mt-2 text-3xl font-bold text-brand-navy tabular-nums">
             {counts.pendingRecs}
+          </p>
+          <p className="mt-1.5 text-xs text-ink-muted tabular-nums">
+            {counts.approvedRecs} published
           </p>
         </button>
 
@@ -610,16 +625,23 @@ export function AdminDashboard({
             setActiveTab("requests");
             setReqFilter("open");
           }}
-          className="liquid-glass-card min-h-[44px] rounded-2xl p-5 text-left transition-transform duration-150 ease-[var(--ease-out)] hover:ring-2 hover:ring-brand-primary/30 active:scale-[0.97]"
+          className={`min-h-[44px] rounded-2xl border bg-bg-surface p-5 text-left shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+            activeTab === "requests"
+              ? "border-brand-navy ring-1 ring-brand-navy/20"
+              : "border-border-hairline [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30"
+          }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-              Service Requests
+            <p className="text-xs font-semibold text-ink-muted">
+              Service requests
             </p>
-            <span className="text-xs font-medium text-slate-500">Open</span>
+            <span className="text-xs font-medium text-ink-muted">Open</span>
           </div>
-          <p className="mt-2 text-3xl font-bold text-slate-900 tabular-nums">
+          <p className="mt-2 text-3xl font-bold text-brand-navy tabular-nums">
             {counts.openRequests}
+          </p>
+          <p className="mt-1.5 text-xs text-ink-muted tabular-nums">
+            {counts.matchedRequests} matched
           </p>
         </button>
       </div>
@@ -631,8 +653,8 @@ export function AdminDashboard({
           aria-live="polite"
           className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
             feedback.type === "error"
-              ? "border-red-200 bg-red-50 text-red-700"
-              : "border-emerald-200 bg-emerald-50 text-emerald-800"
+              ? "border-brand-accent/25 bg-brand-accent-soft text-brand-accent-text"
+              : "border-brand-lime/25 bg-brand-lime-soft text-brand-lime-text"
           }`}
         >
           <span className="font-medium">{feedback.message}</span>
@@ -642,7 +664,7 @@ export function AdminDashboard({
                 href={feedback.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3.5 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3.5 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
               >
                 <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
                 <span>{feedback.whatsappLabel ?? "Send on WhatsApp"}</span>
@@ -652,7 +674,7 @@ export function AdminDashboard({
               type="button"
               onClick={() => setFeedback(null)}
               aria-label="Dismiss message"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-current opacity-70 transition-[transform,opacity] duration-150 ease-[var(--ease-out)] hover:opacity-100 active:scale-[0.95]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-current opacity-70 transition-[transform,opacity] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-100 active:scale-[0.95]"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -664,7 +686,7 @@ export function AdminDashboard({
       <div
         role="tablist"
         aria-label="Admin sections"
-        className="flex flex-wrap gap-2 border-b border-slate-200 pb-3"
+        className="flex flex-wrap gap-2 border-b border-border-hairline pb-3"
       >
         {(
           [
@@ -680,7 +702,7 @@ export function AdminDashboard({
             },
             {
               id: "requests",
-              label: "Service Requests",
+              label: "Service requests",
               badge: counts.openRequests,
             },
             {
@@ -701,10 +723,10 @@ export function AdminDashboard({
                 setConfirmAction(null);
                 setActiveTab(tab.id);
               }}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                 active
                   ? "bg-brand-primary text-white"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  : "border border-border-hairline bg-bg-surface text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
               }`}
             >
               <span>{tab.label}</span>
@@ -712,7 +734,7 @@ export function AdminDashboard({
                 className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
                   active
                     ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-700"
+                    : "bg-bg-subtle text-ink-muted"
                 }`}
               >
                 {tab.badge}
@@ -743,10 +765,10 @@ export function AdminDashboard({
                     setConfirmAction(null);
                     setProfileFilter(f.id);
                   }}
-                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                     profileFilter === f.id
-                      ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-brand-navy bg-brand-primary-soft text-brand-navy"
+                      : "border-border-hairline bg-bg-surface text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                   }`}
                 >
                   {f.label}
@@ -758,7 +780,7 @@ export function AdminDashboard({
               <div className="relative flex-1 sm:w-72">
                 <Search
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                 />
                 <input
                   type="search"
@@ -766,14 +788,14 @@ export function AdminDashboard({
                   onChange={(e) => setProfileSearch(e.target.value)}
                   placeholder="Search name, phone, area, skill..."
                   aria-label="Search businesses"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-11 pl-10 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface pr-11 pl-10 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                 />
                 {profileSearch ? (
                   <button
                     type="button"
                     onClick={() => setProfileSearch("")}
                     aria-label="Clear search"
-                    className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:text-slate-700"
+                    className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -784,16 +806,16 @@ export function AdminDashboard({
                 type="button"
                 onClick={handleExportCsv}
                 disabled={filteredProfiles.length === 0}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <Download className="h-4 w-4 text-slate-500" />
+                <Download className="h-4 w-4 text-ink-muted" />
                 <span>Export CSV</span>
               </button>
             </div>
           </div>
 
           {filteredProfiles.length === 0 ? (
-            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-600">
+            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-ink-muted">
               No businesses in this view.
             </div>
           ) : (
@@ -823,7 +845,7 @@ export function AdminDashboard({
                     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-lg font-bold text-slate-900">
+                          <h2 className="text-lg font-bold text-brand-navy">
                             {profile.full_name}
                           </h2>
                           <span
@@ -832,48 +854,48 @@ export function AdminDashboard({
                             {profile.status}
                           </span>
                           {profile.is_verified ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-brand-primary/20 bg-brand-primary/10 px-2.5 py-0.5 text-xs font-semibold text-brand-primary">
-                              <BadgeCheck className="h-3.5 w-3.5" />
+                            <span className="inline-flex items-center gap-1 rounded-full border border-brand-lime/25 bg-brand-lime-soft px-2.5 py-0.5 text-xs font-semibold text-brand-lime-text">
+                              <BadgeCheck className="h-3.5 w-3.5 text-brand-signal" />
                               <span>Verified</span>
                             </span>
                           ) : profile.status === "approved" ? (
-                            <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                            <span className="rounded-full border border-border-hairline bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                               Community
                             </span>
                           ) : null}
                           {profile.status === "pending" &&
                           profile.claims_church_member ? (
-                            <span className="rounded-full border border-brand-gold/25 bg-brand-gold-soft px-2.5 py-0.5 text-xs font-medium text-brand-gold-text">
+                            <span className="rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-medium text-brand-gold-text">
                               Requested Verification
                             </span>
                           ) : null}
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
+                          <span className="rounded-md bg-bg-subtle px-2 py-0.5 text-xs font-medium text-brand-navy capitalize">
                             {profile.track}
                           </span>
                         </div>
-                        <p className="text-sm font-medium text-slate-700">
+                        <p className="text-sm font-medium text-ink-primary">
                           {profile.headline} · {profile.category} ·{" "}
                           <span className="tabular-nums">
                             {profile.years_experience} yrs
                           </span>
                         </p>
-                        <p className="text-xs text-slate-600">
+                        <p className="text-xs text-ink-muted">
                           Areas: {profile.service_areas.join(", ")}
                         </p>
                         {auditText ? (
-                          <p className="text-xs text-slate-500 tabular-nums">
+                          <p className="text-xs text-ink-muted tabular-nums">
                             {auditText}
                           </p>
                         ) : null}
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs">
-                          <span className="font-medium text-slate-700 tabular-nums">
+                          <span className="font-medium text-ink-primary tabular-nums">
                             {formatDisplayPhone(profile.phone_whatsapp)}
                           </span>
                           {profile.status === "approved" ? (
                             <Link
                               href={`/member/${profile.slug}`}
                               target="_blank"
-                              className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-brand-primary hover:underline"
+                              className="inline-flex min-h-[44px] items-center gap-1 rounded-md font-semibold text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                               <span>View public page</span>
@@ -884,7 +906,7 @@ export function AdminDashboard({
                               href={profile.cv_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-slate-700 hover:underline"
+                              className="inline-flex min-h-[44px] items-center gap-1 rounded-md font-semibold text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
                             >
                               <FileText className="h-3.5 w-3.5" />
                               <span>Uploaded CV</span>
@@ -897,12 +919,12 @@ export function AdminDashboard({
                                 onClick={() =>
                                   void handleCopyEditLink(profile.id, editToken)
                                 }
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg font-semibold text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:text-slate-900 active:scale-[0.97]"
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg font-semibold text-ink-muted transition-[transform,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
                               >
                                 {copiedProfileId === profile.id ? (
                                   <>
-                                    <Check className="h-3.5 w-3.5 text-emerald-700" />
-                                    <span className="text-emerald-700">
+                                    <Check className="h-3.5 w-3.5 text-brand-signal" />
+                                    <span className="text-brand-lime-text">
                                       Edit link copied
                                     </span>
                                   </>
@@ -918,7 +940,7 @@ export function AdminDashboard({
                                 href={`/edit/${editToken}`}
                                 target="_blank"
                                 onClick={() => setConfirmAction(null)}
-                                className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-slate-700 hover:text-slate-900 hover:underline"
+                                className="inline-flex min-h-[44px] items-center gap-1 rounded-md font-semibold text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
                               >
                                 <ExternalLink className="h-3.5 w-3.5" />
                                 <span>Open Full Editor</span>
@@ -932,7 +954,7 @@ export function AdminDashboard({
                                       void handleRotateEditLink(profile)
                                     }
                                     disabled={isRotating}
-                                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-amber-600 px-3 font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-amber-700 active:scale-[0.97] disabled:opacity-50"
+                                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-brand-gold-hover px-3 font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-text active:scale-[0.97] disabled:opacity-50"
                                   >
                                     {isRotating ? (
                                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -945,7 +967,7 @@ export function AdminDashboard({
                                     type="button"
                                     onClick={() => setConfirmAction(null)}
                                     disabled={isRotating}
-                                    className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-2.5 font-semibold text-slate-700 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                                    className="inline-flex min-h-[44px] items-center rounded-lg border border-border-hairline bg-bg-surface px-2.5 font-semibold text-ink-primary transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
                                   >
                                     Cancel
                                   </button>
@@ -959,7 +981,7 @@ export function AdminDashboard({
                                     )
                                   }
                                   disabled={isRotating}
-                                  className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:text-slate-900 active:scale-[0.97] disabled:opacity-50"
+                                  className="inline-flex min-h-[44px] items-center gap-1 rounded-md font-semibold text-ink-muted transition-[transform,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97] disabled:opacity-50"
                                 >
                                   <RotateCw className="h-3.5 w-3.5" />
                                   <span>Reset Link</span>
@@ -980,7 +1002,7 @@ export function AdminDashboard({
                                 handleProfileStatus(profile, "approved", true)
                               }
                               disabled={isBusy}
-                              className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-3.5 text-sm font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                              className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-3.5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
                             >
                               <BadgeCheck className="h-4 w-4" />
                               <span>Approve &amp; Verify</span>
@@ -993,7 +1015,7 @@ export function AdminDashboard({
                                   handleProfileStatus(profile, "approved", false)
                                 }
                                 disabled={isBusy}
-                                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 text-xs font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-emerald-800 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
+                                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
                               >
                                 <Check className="h-4 w-4 shrink-0" />
                                 <span>Approve (Community)</span>
@@ -1007,7 +1029,7 @@ export function AdminDashboard({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() => setConfirmAction(null)}
-                                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-700/30 bg-emerald-50 px-3 text-sm font-semibold text-[#15803D] transition-transform duration-150 ease-[var(--ease-out)] hover:bg-emerald-100 active:scale-[0.97]"
+                                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-lime/30 bg-brand-lime-soft px-3 text-sm font-semibold text-brand-lime-text transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-lime-soft/75 active:scale-[0.97]"
                               >
                                 <MessageCircle className="h-4 w-4 shrink-0" />
                                 <span>WhatsApp</span>
@@ -1028,12 +1050,12 @@ export function AdminDashboard({
                                 void handleToggleVerified(profile);
                               }}
                               disabled={isBusy}
-                              className={`inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                              className={`inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
                                 isConfirmingUnverify
-                                  ? "bg-red-600 text-white hover:bg-red-700"
+                                  ? "bg-brand-accent text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-text"
                                   : profile.is_verified
-                                    ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                                    : "bg-brand-primary text-white hover:bg-brand-primary-hover"
+                                    ? "border border-border-hairline bg-bg-surface text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
+                                    : "bg-brand-primary text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover"
                               }`}
                             >
                               <BadgeCheck className="h-4 w-4 shrink-0" />
@@ -1051,7 +1073,7 @@ export function AdminDashboard({
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setConfirmAction(null)}
-                              className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
+                              className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
                             >
                               <MessageCircle
                                 aria-hidden="true"
@@ -1074,7 +1096,7 @@ export function AdminDashboard({
                               setEditingProfile(profile);
                             }}
                             disabled={isBusy}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             <Pencil className="h-4 w-4" />
                             <span>Edit</span>
@@ -1086,7 +1108,7 @@ export function AdminDashboard({
                               handleProfileStatus(profile, "paused")
                             }
                             disabled={isBusy || profile.status === "paused"}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             <Pause className="h-4 w-4" />
                             <span>Pause</span>
@@ -1104,10 +1126,10 @@ export function AdminDashboard({
                               void handleProfileStatus(profile, "rejected");
                             }}
                             disabled={isBusy || profile.status === "rejected"}
-                            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
                               isConfirmingReject
-                                ? "bg-red-600 text-white hover:bg-red-700"
-                                : "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                                ? "bg-brand-accent text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-text"
+                                : "border border-brand-accent/25 bg-brand-accent-soft text-brand-accent-text [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-soft/75"
                             }`}
                           >
                             <X className="h-4 w-4" />
@@ -1119,7 +1141,7 @@ export function AdminDashboard({
                           <button
                             type="button"
                             onClick={() => setConfirmAction(null)}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-border-hairline bg-bg-surface px-3 text-xs font-semibold text-ink-muted transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
                           >
                             Cancel
                           </button>
@@ -1128,13 +1150,13 @@ export function AdminDashboard({
                     </div>
 
                     {/* Expandable Details */}
-                    <div className="mt-3 border-t border-slate-100 pt-2">
+                    <div className="mt-3 border-t border-border-hairline pt-2">
                       <button
                         type="button"
                         onClick={() =>
                           setExpandedProfileId(isExpanded ? null : profile.id)
                         }
-                        className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:text-slate-900 active:scale-[0.97]"
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-md text-xs font-semibold text-ink-muted transition-[transform,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
                       >
                         {isExpanded ? (
                           <>
@@ -1144,30 +1166,30 @@ export function AdminDashboard({
                         ) : (
                           <>
                             <ChevronDown className="h-4 w-4" />
-                            <span>Preview bio, past work & photos</span>
+                            <span>Preview bio, past work &amp; photos</span>
                           </>
                         )}
                       </button>
 
                       {isExpanded ? (
-                        <div className="mt-3 space-y-3 text-sm text-slate-700">
+                        <div className="mt-3 space-y-3 text-sm text-ink-primary">
                           {profile.bio ? (
                             <p className="whitespace-pre-line">{profile.bio}</p>
                           ) : null}
                           {profile.past_jobs.length > 0 ? (
                             <div className="space-y-1.5">
-                              <p className="text-xs font-semibold text-slate-500 uppercase">
-                                Past Work
+                              <p className="text-xs font-semibold text-ink-muted">
+                                Past work
                               </p>
                               {profile.past_jobs.map((job, idx) => (
                                 <div
                                   key={idx}
-                                  className="rounded-lg bg-slate-50 p-2.5"
+                                  className="rounded-lg bg-bg-subtle p-2.5"
                                 >
-                                  <p className="font-semibold text-slate-900">
+                                  <p className="font-semibold text-brand-navy">
                                     {job.title}
                                   </p>
-                                  <p className="text-xs text-slate-600">
+                                  <p className="text-xs text-ink-muted">
                                     {job.description}
                                   </p>
                                 </div>
@@ -1182,7 +1204,7 @@ export function AdminDashboard({
                                   key={url}
                                   src={url}
                                   alt="Work sample"
-                                  className="h-20 w-20 rounded-lg border border-slate-200 object-cover"
+                                  className="h-20 w-20 rounded-lg border border-border-hairline object-cover"
                                 />
                               ))}
                             </div>
@@ -1218,10 +1240,10 @@ export function AdminDashboard({
                     setConfirmAction(null);
                     setRecFilter(f.id);
                   }}
-                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                     recFilter === f.id
-                      ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-brand-navy bg-brand-primary-soft text-brand-navy"
+                      : "border-border-hairline bg-bg-surface text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                   }`}
                 >
                   {f.label}
@@ -1232,7 +1254,7 @@ export function AdminDashboard({
             <div className="relative sm:w-72">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
               />
               <input
                 type="search"
@@ -1240,14 +1262,14 @@ export function AdminDashboard({
                 onChange={(e) => setRecSearch(e.target.value)}
                 placeholder="Search voucher, member, note..."
                 aria-label="Search vouches"
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-11 pl-10 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface pr-11 pl-10 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
               />
               {recSearch ? (
                 <button
                   type="button"
                   onClick={() => setRecSearch("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:text-slate-700"
+                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1256,7 +1278,7 @@ export function AdminDashboard({
           </div>
 
           {filteredRecommendations.length === 0 ? (
-            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-600">
+            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-ink-muted">
               No vouches in this view.
             </div>
           ) : (
@@ -1278,13 +1300,13 @@ export function AdminDashboard({
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-slate-900">
+                        <span className="text-sm font-bold text-brand-navy">
                           {rec.recommender_name}
                         </span>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-ink-muted">
                           vouched for
                         </span>
-                        <span className="text-sm font-bold text-brand-primary">
+                        <span className="text-sm font-bold text-brand-navy">
                           {target?.full_name ?? "Member"}
                         </span>
                         <span
@@ -1295,20 +1317,20 @@ export function AdminDashboard({
                       </div>
 
                       {rec.note ? (
-                        <p className="text-sm text-slate-700">
+                        <p className="text-sm text-ink-primary">
                           &ldquo;{rec.note}&rdquo;
                         </p>
                       ) : null}
 
-                      <p className="text-xs font-medium text-slate-600">
+                      <p className="text-xs font-medium text-ink-muted">
                         Verification phone:{" "}
-                        <strong className="text-slate-900 tabular-nums">
+                        <strong className="text-brand-navy tabular-nums">
                           {formatDisplayPhone(rec.recommender_phone)}
                         </strong>
                       </p>
 
                       {auditText ? (
-                        <p className="text-xs text-slate-500 tabular-nums">
+                        <p className="text-xs text-ink-muted tabular-nums">
                           {auditText}
                         </p>
                       ) : null}
@@ -1320,7 +1342,7 @@ export function AdminDashboard({
                           type="button"
                           onClick={() => handleRecStatus(rec, "approved")}
                           disabled={isBusy || rec.status === "approved"}
-                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-sm font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-emerald-800 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3.5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           <Check className="h-4 w-4" />
                           <span>Approve</span>
@@ -1331,7 +1353,7 @@ export function AdminDashboard({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => setConfirmAction(null)}
-                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-700/30 bg-emerald-50 px-3.5 text-sm font-semibold text-[#15803D] transition-transform duration-150 ease-[var(--ease-out)] hover:bg-emerald-100 active:scale-[0.97]"
+                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-lime/30 bg-brand-lime-soft px-3.5 text-sm font-semibold text-brand-lime-text transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-lime-soft/75 active:scale-[0.97]"
                         >
                           <MessageCircle className="h-4 w-4" />
                           <span>WhatsApp</span>
@@ -1342,7 +1364,7 @@ export function AdminDashboard({
                         <a
                           href={buildTelUrl(rec.recommender_phone)}
                           onClick={() => setConfirmAction(null)}
-                          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
                         >
                           <Phone className="h-4 w-4" />
                           <span>Call</span>
@@ -1358,10 +1380,10 @@ export function AdminDashboard({
                             void handleRecStatus(rec, "rejected");
                           }}
                           disabled={isBusy || rec.status === "rejected"}
-                          className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                          className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
                             isConfirmingReject
-                              ? "bg-red-600 text-white hover:bg-red-700"
-                              : "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                              ? "bg-brand-accent text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-text"
+                              : "border border-brand-accent/25 bg-brand-accent-soft text-brand-accent-text [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-soft/75"
                           }`}
                         >
                           <X className="h-4 w-4" />
@@ -1373,7 +1395,7 @@ export function AdminDashboard({
                         <button
                           type="button"
                           onClick={() => setConfirmAction(null)}
-                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-border-hairline bg-bg-surface px-3 text-xs font-semibold text-ink-muted transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
                         >
                           Cancel
                         </button>
@@ -1407,10 +1429,10 @@ export function AdminDashboard({
                     setConfirmAction(null);
                     setReqFilter(f.id);
                   }}
-                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                  className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                     reqFilter === f.id
-                      ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-brand-navy bg-brand-primary-soft text-brand-navy"
+                      : "border-border-hairline bg-bg-surface text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                   }`}
                 >
                   {f.label}
@@ -1421,7 +1443,7 @@ export function AdminDashboard({
             <div className="relative sm:w-72">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
               />
               <input
                 type="search"
@@ -1429,14 +1451,14 @@ export function AdminDashboard({
                 onChange={(e) => setReqSearch(e.target.value)}
                 placeholder="Search requester, need, location..."
                 aria-label="Search service requests"
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-11 pl-10 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface pr-11 pl-10 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
               />
               {reqSearch ? (
                 <button
                   type="button"
                   onClick={() => setReqSearch("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:text-slate-700"
+                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1445,7 +1467,7 @@ export function AdminDashboard({
           </div>
 
           {filteredRequests.length === 0 ? (
-            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-600">
+            <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-ink-muted">
               No service requests in this view.
             </div>
           ) : (
@@ -1465,7 +1487,7 @@ export function AdminDashboard({
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-bold text-slate-900">
+                        <span className="text-base font-bold text-brand-navy">
                           {req.requester_name}
                         </span>
                         <span
@@ -1476,13 +1498,13 @@ export function AdminDashboard({
                         <span
                           className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                             req.is_public === false
-                              ? "border-slate-300 bg-slate-100 text-slate-700"
-                              : "border-sky-200 bg-sky-50 text-sky-800"
+                              ? "border-border-hairline bg-bg-subtle text-ink-muted"
+                              : "border-brand-navy/15 bg-brand-primary-soft text-brand-navy"
                           }`}
                         >
                           {req.is_public === false ? "Private" : "Public"}
                         </span>
-                        <span className="text-xs text-slate-500 tabular-nums">
+                        <span className="text-xs text-ink-muted tabular-nums">
                           {new Date(req.created_at).toLocaleDateString("en-NG", {
                             year: "numeric",
                             month: "short",
@@ -1491,30 +1513,30 @@ export function AdminDashboard({
                         </span>
                       </div>
 
-                      <p className="text-sm leading-relaxed text-slate-800">
+                      <p className="text-sm leading-relaxed text-ink-primary">
                         {req.need_description}
                       </p>
 
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
                         <span>
-                          Location: <strong>{req.location}</strong>
+                          Location: <strong className="text-ink-primary">{req.location}</strong>
                         </span>
                         {req.budget_or_urgency ? (
                           <span>
                             Budget / Urgency:{" "}
-                            <strong>{req.budget_or_urgency}</strong>
+                            <strong className="text-ink-primary">{req.budget_or_urgency}</strong>
                           </span>
                         ) : null}
                         <span>
                           WhatsApp:{" "}
-                          <strong className="tabular-nums">
+                          <strong className="text-ink-primary tabular-nums">
                             {formatDisplayPhone(req.requester_whatsapp)}
                           </strong>
                         </span>
                       </div>
 
                       {auditText ? (
-                        <p className="text-xs text-slate-500 tabular-nums">
+                        <p className="text-xs text-ink-muted tabular-nums">
                           {auditText}
                         </p>
                       ) : null}
@@ -1526,7 +1548,7 @@ export function AdminDashboard({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setConfirmAction(null)}
-                        className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+                        className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
                       >
                         <MessageCircle className="h-4 w-4" />
                         <span>Message on WhatsApp</span>
@@ -1538,9 +1560,9 @@ export function AdminDashboard({
                             type="button"
                             onClick={() => handleRequestStatus(req, "matched")}
                             disabled={isBusy}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50"
+                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50"
                           >
-                            <Check className="h-4 w-4 text-emerald-700" />
+                            <Check className="h-4 w-4 text-brand-signal" />
                             <span>Mark Matched</span>
                           </button>
                         ) : null}
@@ -1550,7 +1572,7 @@ export function AdminDashboard({
                             type="button"
                             onClick={() => handleRequestStatus(req, "closed")}
                             disabled={isBusy}
-                            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50 ${
+                            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50 ${
                               req.status === "matched" ? "col-span-2" : ""
                             }`}
                           >
@@ -1562,7 +1584,7 @@ export function AdminDashboard({
                             type="button"
                             onClick={() => handleRequestStatus(req, "open")}
                             disabled={isBusy}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50"
+                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50"
                           >
                             <span>Reopen</span>
                           </button>

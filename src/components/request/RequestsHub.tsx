@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock, MapPin, MessageCircle, Plus } from "lucide-react";
 import type { PublicServiceRequestRow } from "@/types/database";
@@ -49,6 +49,7 @@ export function RequestsHub({
 }: RequestsHubProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"open" | "post">(initialTab);
+  const [selectedLocation, setSelectedLocation] = useState<string>("all");
   const [pitchTarget, setPitchTarget] =
     useState<PublicServiceRequestRow | null>(null);
   const [now, setNow] = useState<number | null>(null);
@@ -57,27 +58,62 @@ export function RequestsHub({
     setNow(Date.now());
   }, []);
 
+  const locationOptions = useMemo(() => {
+    const counts = new Map<string, { key: string; label: string; count: number }>();
+    for (const req of requests) {
+      const trimmed = req.location.trim();
+      if (!trimmed) continue;
+      const key = trimmed.toLowerCase();
+      const existing = counts.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(key, { key, label: trimmed, count: 1 });
+      }
+    }
+    return Array.from(counts.values()).sort((a, b) => b.count - a.count);
+  }, [requests]);
+
+  const effectiveLocation =
+    selectedLocation === "all" ||
+    locationOptions.some((opt) => opt.key === selectedLocation)
+      ? selectedLocation
+      : "all";
+
+  const filteredRequests = useMemo(() => {
+    if (effectiveLocation === "all") return requests;
+    return requests.filter(
+      (req) => req.location.trim().toLowerCase() === effectiveLocation,
+    );
+  }, [requests, effectiveLocation]);
+
   return (
     <div className="space-y-6">
       {/* Segmented Control */}
       <div
         role="tablist"
         aria-label="Service requests views"
-        className="grid grid-cols-2 gap-1.5 rounded-2xl border border-white/85 bg-white/60 p-1.5 shadow-[inset_0_1px_2px_rgba(6,78,41,0.06)]"
+        className="grid grid-cols-2 gap-1.5 rounded-2xl border border-border-hairline bg-bg-subtle p-1.5"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === "open"}
           onClick={() => setActiveTab("open")}
-          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
             activeTab === "open"
-              ? "bg-white text-brand-primary shadow-sm"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-bg-surface text-brand-navy shadow-[var(--surface-shadow)]"
+              : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
           }`}
         >
           <span>Open Requests</span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700 tabular-nums">
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+              activeTab === "open"
+                ? "bg-bg-subtle text-brand-navy"
+                : "bg-bg-surface/80 text-ink-muted"
+            }`}
+          >
             {requests.length}
           </span>
         </button>
@@ -87,10 +123,10 @@ export function RequestsHub({
           role="tab"
           aria-selected={activeTab === "post"}
           onClick={() => setActiveTab("post")}
-          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
             activeTab === "post"
-              ? "bg-white text-brand-primary shadow-sm"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-bg-surface text-brand-navy shadow-[var(--surface-shadow)]"
+              : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
           }`}
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -101,12 +137,68 @@ export function RequestsHub({
       {/* OPEN REQUESTS FEED */}
       {activeTab === "open" ? (
         <div className="space-y-4">
+          {requests.length > 1 && locationOptions.length > 1 ? (
+            <div
+              role="group"
+              aria-label="Filter open requests by area"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              <button
+                type="button"
+                aria-pressed={effectiveLocation === "all"}
+                onClick={() => setSelectedLocation("all")}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                  effectiveLocation === "all"
+                    ? "border-brand-navy bg-brand-navy text-white"
+                    : "border-border-hairline bg-bg-surface text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
+                }`}
+              >
+                <span>All areas</span>
+                <span
+                  className={`tabular-nums ${
+                    effectiveLocation === "all"
+                      ? "text-white/80"
+                      : "text-ink-muted"
+                  }`}
+                >
+                  {requests.length}
+                </span>
+              </button>
+
+              {locationOptions.map((loc) => {
+                const active = effectiveLocation === loc.key;
+                return (
+                  <button
+                    key={loc.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedLocation(loc.key)}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                      active
+                        ? "border-brand-navy bg-brand-navy text-white"
+                        : "border-border-hairline bg-bg-surface text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
+                    }`}
+                  >
+                    <span>{loc.label}</span>
+                    <span
+                      className={`tabular-nums ${
+                        active ? "text-white/80" : "text-ink-muted"
+                      }`}
+                    >
+                      {loc.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
           {requests.length === 0 ? (
             <div className="liquid-glass-card rounded-2xl p-8 text-center">
-              <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-lg font-semibold text-brand-navy">
                 No open requests right now
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-muted">
                 Looking for a plumber, caterer, designer, or any other help?
                 Post what you need and listed KingdomLink businesses can pitch
                 you on WhatsApp.
@@ -114,20 +206,20 @@ export function RequestsHub({
               <button
                 type="button"
                 onClick={() => setActiveTab("post")}
-                className="liquid-cta-sheen mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+                className="liquid-cta-sheen mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Post a Request</span>
               </button>
             </div>
           ) : (
-            requests.map((req) => (
+            filteredRequests.map((req) => (
               <article
                 key={req.id}
                 className="liquid-glass-card rounded-2xl p-5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                  <span className="font-semibold text-slate-700">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                  <span className="font-semibold text-brand-navy">
                     Posted by {getFirstName(req.requester_name)}
                   </span>
                   <span className="inline-flex items-center gap-1 tabular-nums">
@@ -136,30 +228,30 @@ export function RequestsHub({
                   </span>
                 </div>
 
-                <p className="mt-2.5 text-base leading-relaxed font-medium text-slate-900">
+                <p className="mt-2.5 text-base leading-relaxed font-medium text-ink-primary">
                   {req.need_description}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-brand-navy">
                     <MapPin
-                      className="h-3.5 w-3.5 text-slate-500"
+                      className="h-3.5 w-3.5 text-brand-navy/70"
                       aria-hidden="true"
                     />
                     <span>{req.location}</span>
                   </span>
                   {req.budget_or_urgency ? (
-                    <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700">
+                    <span className="rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-medium text-brand-gold-text">
                       {req.budget_or_urgency}
                     </span>
                   ) : null}
                 </div>
 
-                <div className="mt-4 border-t border-slate-100 pt-3.5">
+                <div className="mt-4 border-t border-border-hairline pt-3.5">
                   <button
                     type="button"
                     onClick={() => setPitchTarget(req)}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-primary bg-white px-4 text-sm font-semibold text-brand-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] sm:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-navy/35 bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97] sm:w-auto"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     <span>Pitch for this job</span>

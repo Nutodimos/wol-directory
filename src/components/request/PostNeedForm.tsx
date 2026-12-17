@@ -2,8 +2,33 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Loader2, Lock } from "lucide-react";
+import { CheckCircle2, Globe, Loader2, Lock } from "lucide-react";
 import { serviceRequestSchema } from "@/lib/validation/serviceRequest";
+
+const FIELD_ORDER: Array<{ key: string; elementId: string }> = [
+  { key: "need_description", elementId: "need-desc" },
+  { key: "location", elementId: "need-location" },
+  { key: "budget_or_urgency", elementId: "need-budget" },
+  { key: "requester_name", elementId: "need-name" },
+  { key: "requester_whatsapp", elementId: "need-whatsapp" },
+];
+
+function focusFirstInvalidField(errors: Record<string, string>) {
+  const firstInvalid = FIELD_ORDER.find((field) => Boolean(errors[field.key]));
+  if (!firstInvalid) return;
+  window.requestAnimationFrame(() => {
+    const el = document.getElementById(firstInvalid.elementId);
+    if (!el) return;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    el.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "center",
+    });
+    el.focus({ preventScroll: true });
+  });
+}
 
 const QUICK_AREAS = [
   "Lekki",
@@ -76,6 +101,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
       }
       setFieldErrors(nextErrors);
       setFormError("Please review the highlighted fields below.");
+      focusFirstInvalidField(nextErrors);
       return;
     }
 
@@ -122,13 +148,13 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
   if (submittedState) {
     return (
       <div className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-lime-soft text-brand-lime-text">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="mt-4 text-2xl font-bold tracking-tight text-brand-navy">
           {submittedState.isPublic ? "Request is now live" : "Private request sent"}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+        <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">
           {submittedState.isPublic
             ? `Thank you, ${submittedState.requesterName}. Your request is live on Open Requests so listed KingdomLink businesses can pitch you on WhatsApp.`
             : `Thank you, ${submittedState.requesterName}. Your private request has been sent to the KingdomLink team and they will follow up with you on WhatsApp.`}
@@ -141,14 +167,14 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
                 resetAll();
                 onViewBoard();
               }}
-              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
             >
               View on Open Requests
             </button>
           ) : (
             <Link
               href="/"
-              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
             >
               Back to Explore
             </Link>
@@ -156,7 +182,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
           <button
             type="button"
             onClick={resetAll}
-            className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-border-hairline bg-bg-surface px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
           >
             Post Another Request
           </button>
@@ -187,11 +213,11 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
         <div className="flex items-center justify-between">
           <label
             htmlFor="need-desc"
-            className="block text-sm font-semibold text-slate-900"
+            className="block text-sm font-semibold text-brand-navy"
           >
             What do you need? *
           </label>
-          <span className="text-xs text-slate-500 tabular-nums">
+          <span className="text-xs text-ink-muted tabular-nums">
             {needDescription.length} / 1000
           </span>
         </div>
@@ -205,10 +231,10 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
             fieldErrors.need_description ? "need-desc-error" : undefined
           }
           placeholder="e.g. Looking for a reliable plumber to fix a kitchen leak this Saturday."
-          className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+          className="w-full rounded-xl border border-border-hairline bg-bg-surface p-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
         />
         {fieldErrors.need_description ? (
-          <p id="need-desc-error" className="text-sm text-red-600">
+          <p id="need-desc-error" className="text-sm text-brand-accent-text">
             {fieldErrors.need_description}
           </p>
         ) : null}
@@ -217,7 +243,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
       <div className="space-y-2.5">
         <label
           htmlFor="need-location"
-          className="block text-sm font-semibold text-slate-900"
+          className="block text-sm font-semibold text-brand-navy"
         >
           Where are you located? *
         </label>
@@ -231,7 +257,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
             fieldErrors.location ? "need-location-error" : undefined
           }
           placeholder="e.g. Sangotedo, Lekki"
-          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+          className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
         />
         <div className="flex flex-wrap gap-2">
           {QUICK_AREAS.map((area) => {
@@ -241,10 +267,10 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
                 key={area}
                 type="button"
                 onClick={() => setLocation(area)}
-                className={`inline-flex min-h-[40px] items-center rounded-lg border px-3 text-xs font-medium transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                className={`inline-flex min-h-[40px] items-center rounded-lg border px-3 text-xs font-medium transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                   active
-                    ? "border-brand-primary bg-brand-primary text-white"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    ? "border-brand-navy bg-brand-navy text-white"
+                    : "border-border-hairline bg-bg-subtle text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-surface"
                 }`}
               >
                 {area}
@@ -253,7 +279,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
           })}
         </div>
         {fieldErrors.location ? (
-          <p id="need-location-error" className="text-sm text-red-600">
+          <p id="need-location-error" className="text-sm text-brand-accent-text">
             {fieldErrors.location}
           </p>
         ) : null}
@@ -262,7 +288,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
       <div className="space-y-1.5">
         <label
           htmlFor="need-budget"
-          className="block text-sm font-semibold text-slate-900"
+          className="block text-sm font-semibold text-brand-navy"
         >
           Budget or when you need it (optional)
         </label>
@@ -276,10 +302,10 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
             fieldErrors.budget_or_urgency ? "need-budget-error" : undefined
           }
           placeholder="e.g. Needed by Friday, budget around ₦30,000"
-          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+          className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
         />
         {fieldErrors.budget_or_urgency ? (
-          <p id="need-budget-error" className="text-sm text-red-600">
+          <p id="need-budget-error" className="text-sm text-brand-accent-text">
             {fieldErrors.budget_or_urgency}
           </p>
         ) : null}
@@ -289,13 +315,14 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="need-name"
-            className="block text-sm font-semibold text-slate-900"
+            className="block text-sm font-semibold text-brand-navy"
           >
             Your Name *
           </label>
           <input
             id="need-name"
             type="text"
+            autoComplete="name"
             value={requesterName}
             onChange={(e) => setRequesterName(e.target.value)}
             aria-invalid={Boolean(fieldErrors.requester_name)}
@@ -303,10 +330,10 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
               fieldErrors.requester_name ? "need-name-error" : undefined
             }
             placeholder="e.g. Mr. Segun Adewale"
-            className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+            className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
           />
           {fieldErrors.requester_name ? (
-            <p id="need-name-error" className="text-sm text-red-600">
+            <p id="need-name-error" className="text-sm text-brand-accent-text">
               {fieldErrors.requester_name}
             </p>
           ) : null}
@@ -315,13 +342,14 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="need-whatsapp"
-            className="block text-sm font-semibold text-slate-900"
+            className="block text-sm font-semibold text-brand-navy"
           >
             Your WhatsApp Number *
           </label>
           <input
             id="need-whatsapp"
             type="tel"
+            autoComplete="tel"
             value={requesterWhatsapp}
             onChange={(e) => setRequesterWhatsapp(e.target.value)}
             aria-invalid={Boolean(fieldErrors.requester_whatsapp)}
@@ -329,41 +357,92 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
               fieldErrors.requester_whatsapp ? "need-whatsapp-error" : undefined
             }
             placeholder="e.g. 0803 123 4567"
-            className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+            className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
           />
           {fieldErrors.requester_whatsapp ? (
-            <p id="need-whatsapp-error" className="text-sm text-red-600">
+            <p
+              id="need-whatsapp-error"
+              className="text-sm text-brand-accent-text"
+            >
               {fieldErrors.requester_whatsapp}
             </p>
           ) : null}
         </div>
       </div>
 
-      {/* Visibility Toggle */}
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-        <input
-          type="checkbox"
-          checked={keepPrivate}
-          onChange={(e) => setKeepPrivate(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-brand-primary"
-        />
-        <span className="space-y-1 text-sm">
-          <span className="flex items-center gap-1.5 font-semibold text-slate-900">
-            <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-            <span>Keep this request private (match me through the KingdomLink team)</span>
-          </span>
-          <span className="block text-xs leading-relaxed text-slate-600">
-            {keepPrivate
-              ? "Your request will only be visible to the KingdomLink team, who will connect you on WhatsApp."
-              : "By default, your request appears on Open Requests for 14 days so listed businesses can pitch you on WhatsApp. Your phone number is never printed on the board."}
-          </span>
+      {/* Visibility Radio Group */}
+      <div className="space-y-2">
+        <span
+          id="request-visibility-label"
+          className="block text-sm font-semibold text-brand-navy"
+        >
+          Who can see this request?
         </span>
-      </label>
+        <div
+          role="radiogroup"
+          aria-labelledby="request-visibility-label"
+          className="grid gap-2.5 sm:grid-cols-2"
+        >
+          <label
+            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy ${
+              !keepPrivate
+                ? "border-brand-navy bg-brand-primary-soft/65"
+                : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/50"
+            }`}
+          >
+            <input
+              type="radio"
+              name="request-visibility"
+              value="public"
+              checked={!keepPrivate}
+              onChange={() => setKeepPrivate(false)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-navy focus:outline-none"
+            />
+            <span className="space-y-1 text-sm">
+              <span className="flex items-center gap-1.5 font-semibold text-brand-navy">
+                <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Public on Open Requests</span>
+              </span>
+              <span className="block text-xs leading-relaxed text-ink-muted">
+                Visible for 14 days so vetted businesses can pitch you on
+                WhatsApp. Your phone number stays hidden.
+              </span>
+            </span>
+          </label>
+
+          <label
+            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy ${
+              keepPrivate
+                ? "border-brand-navy bg-brand-primary-soft/65"
+                : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/50"
+            }`}
+          >
+            <input
+              type="radio"
+              name="request-visibility"
+              value="private"
+              checked={keepPrivate}
+              onChange={() => setKeepPrivate(true)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-navy focus:outline-none"
+            />
+            <span className="space-y-1 text-sm">
+              <span className="flex items-center gap-1.5 font-semibold text-brand-navy">
+                <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Private — Match via Team</span>
+              </span>
+              <span className="block text-xs leading-relaxed text-ink-muted">
+                Only our youth executives see this request and connect you on
+                WhatsApp.
+              </span>
+            </span>
+          </label>
+        </div>
+      </div>
 
       {formError ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="rounded-xl border border-brand-accent/25 bg-brand-accent-soft px-4 py-3 text-sm text-brand-accent-text"
         >
           {formError}
         </div>
@@ -372,7 +451,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
       <button
         type="submit"
         disabled={submitting}
-        className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         {submitting ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

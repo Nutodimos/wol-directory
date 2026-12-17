@@ -5,12 +5,14 @@ import { Check, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { LAGOS_SERVICE_AREAS, PRIMARY_LAGOS_AREAS } from "@/lib/constants";
 
 interface ServiceAreasPickerProps {
+  id?: string;
   selected: string[];
   onChange: (areas: string[]) => void;
   error?: string;
 }
 
 export function ServiceAreasPicker({
+  id = "service-areas-picker",
   selected,
   onChange,
   error,
@@ -51,7 +53,11 @@ export function ServiceAreasPicker({
   }
 
   return (
-    <div className="space-y-3">
+    <div
+      id={id}
+      tabIndex={-1}
+      className="space-y-3 focus:outline-none"
+    >
       <div className="flex flex-wrap gap-2">
         {visibleAreas.map((area) => {
           const isSelected = selected.includes(area);
@@ -61,10 +67,10 @@ export function ServiceAreasPicker({
               type="button"
               onClick={() => toggleArea(area)}
               aria-pressed={isSelected}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition-transform duration-150 ease-out active:scale-[0.97] ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                 isSelected
-                  ? "border-brand-primary bg-brand-primary text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-brand-navy bg-brand-navy text-white"
+                  : "border-border-hairline bg-bg-surface text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
               }`}
             >
               {isSelected ? <Check className="h-4 w-4 shrink-0" /> : null}
@@ -79,7 +85,7 @@ export function ServiceAreasPicker({
           <button
             type="button"
             onClick={() => setShowAllAreas((prev) => !prev)}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-brand-primary hover:bg-slate-100"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
           >
             {showAllAreas ? (
               <>
@@ -107,14 +113,15 @@ export function ServiceAreasPicker({
               addCustomArea();
             }
           }}
+          aria-label="Add another service area"
           placeholder="Add another area (e.g. Festac)"
-          className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+          className="min-h-[44px] flex-1 rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
         />
         <button
           type="button"
           onClick={addCustomArea}
           disabled={customArea.trim().length < 2 || selected.length >= 12}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-out hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
         >
           <Plus className="h-4 w-4" />
           <span>Add</span>

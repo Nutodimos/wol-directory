@@ -69,9 +69,9 @@ export default async function RootLayout({
     <html lang="en" className={plusJakartaSans.variable}>
       <body className="relative flex min-h-dvh flex-col bg-bg-page text-ink-primary selection:bg-brand-gold/25 selection:text-brand-navy">
         <Navbar openRequestsCount={openRequestsCount} />
-        <main className="flex-1 pb-28 md:pb-0">{children}</main>
+        <main className="flex-1">{children}</main>
         <Footer />
-        <MobileTabBar />
+        <MobileTabBar openRequestsCount={openRequestsCount} />
       </body>
     </html>
   );

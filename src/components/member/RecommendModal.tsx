@@ -182,7 +182,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
         ref={triggerButtonRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-brand-primary bg-white px-4 text-sm font-semibold text-brand-primary transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-brand-navy/35 bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
       >
         <ThumbsUp className="h-4 w-4" aria-hidden="true" />
         <span>Vouch for {firstName}</span>
@@ -208,12 +208,12 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
               <div>
                 <h2
                   id="recommend-modal-title"
-                  className="text-balance text-lg font-bold text-slate-900"
+                  className="text-balance text-lg font-bold text-brand-navy"
                 >
                   Vouch for {memberName}
                 </h2>
                 {!submitted ? (
-                  <p className="mt-1 text-pretty text-sm text-slate-600">
+                  <p className="mt-1 text-pretty text-sm text-ink-muted">
                     Vouch for a member whose service you have personally used.
                   </p>
                 ) : null}
@@ -223,7 +223,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                 type="button"
                 onClick={handleClose}
                 aria-label="Close modal"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] hover:bg-slate-100 hover:text-slate-900 active:scale-[0.95]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.95]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -231,14 +231,14 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
 
             {submitted ? (
               <div className="mt-5 space-y-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-lime-soft text-brand-lime-text">
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="text-balance text-base font-bold text-slate-900">
+                  <h3 className="text-balance text-base font-bold text-brand-navy">
                     Vouch submitted
                   </h3>
-                  <p className="text-pretty text-sm leading-relaxed text-slate-600">
+                  <p className="text-pretty text-sm leading-relaxed text-ink-muted">
                     Thanks for vouching. Our review team will confirm and
                     publish it on {memberName}&apos;s profile shortly.
                   </p>
@@ -246,7 +246,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="liquid-cta-sheen inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+                  className="liquid-cta-sheen inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
                 >
                   Done
                 </button>
@@ -268,13 +268,14 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="rec-name"
-                    className="block text-sm font-semibold text-slate-900"
+                    className="block text-sm font-semibold text-brand-navy"
                   >
                     Your Name *
                   </label>
                   <input
                     id="rec-name"
                     type="text"
+                    autoComplete="name"
                     value={recommenderName}
                     onChange={(e) => setRecommenderName(e.target.value)}
                     placeholder="e.g. Funke Bello"
@@ -284,10 +285,13 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                         ? "rec-name-error"
                         : undefined
                     }
-                    className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                    className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                   />
                   {fieldErrors.recommender_name ? (
-                    <p id="rec-name-error" className="text-sm text-red-600">
+                    <p
+                      id="rec-name-error"
+                      className="text-sm text-brand-accent-text"
+                    >
                       {fieldErrors.recommender_name}
                     </p>
                   ) : null}
@@ -296,13 +300,14 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="rec-phone"
-                    className="block text-sm font-semibold text-slate-900"
+                    className="block text-sm font-semibold text-brand-navy"
                   >
                     Your Phone Number *
                   </label>
                   <input
                     id="rec-phone"
                     type="tel"
+                    autoComplete="tel"
                     value={recommenderPhone}
                     onChange={(e) => setRecommenderPhone(e.target.value)}
                     placeholder="e.g. 0803 123 4567"
@@ -312,14 +317,14 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                         ? "rec-phone-hint rec-phone-error"
                         : "rec-phone-hint"
                     }
-                    className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                    className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                   />
                   <p
                     id="rec-phone-hint"
-                    className="flex items-center gap-1.5 text-xs text-slate-500"
+                    className="flex items-center gap-1.5 text-xs text-ink-muted"
                   >
                     <ShieldCheck
-                      className="h-3.5 w-3.5 shrink-0 text-slate-400"
+                      className="h-3.5 w-3.5 shrink-0 text-ink-muted"
                       aria-hidden="true"
                     />
                     <span>
@@ -327,7 +332,10 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                     </span>
                   </p>
                   {fieldErrors.recommender_phone ? (
-                    <p id="rec-phone-error" className="text-sm text-red-600">
+                    <p
+                      id="rec-phone-error"
+                      className="text-sm text-brand-accent-text"
+                    >
                       {fieldErrors.recommender_phone}
                     </p>
                   ) : null}
@@ -337,11 +345,11 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="rec-note"
-                      className="block text-sm font-semibold text-slate-900"
+                      className="block text-sm font-semibold text-brand-navy"
                     >
                       Short Testimonial (optional)
                     </label>
-                    <span className="text-xs text-slate-500 tabular-nums">
+                    <span className="text-xs text-ink-muted tabular-nums">
                       {note.length} / 500
                     </span>
                   </div>
@@ -355,10 +363,13 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                     aria-describedby={
                       fieldErrors.note ? "rec-note-error" : undefined
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                    className="w-full rounded-xl border border-border-hairline bg-bg-surface p-3.5 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                   />
                   {fieldErrors.note ? (
-                    <p id="rec-note-error" className="text-sm text-red-600">
+                    <p
+                      id="rec-note-error"
+                      className="text-sm text-brand-accent-text"
+                    >
                       {fieldErrors.note}
                     </p>
                   ) : null}
@@ -367,7 +378,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                 {formError ? (
                   <div
                     role="alert"
-                    className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+                    className="rounded-xl border border-brand-accent/25 bg-brand-accent-soft px-3.5 py-2.5 text-sm text-brand-accent-text"
                   >
                     {formError}
                   </div>
@@ -378,14 +389,14 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                     type="button"
                     onClick={handleClose}
                     disabled={submitting}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="liquid-cta-sheen inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="liquid-cta-sheen inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? (
                       <Loader2

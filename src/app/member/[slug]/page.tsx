@@ -148,11 +148,11 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           href={cvUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] ${
+          className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] ${
             fullWidth ? "" : "md:w-auto"
           }`}
         >
-          <FileText className="h-4 w-4 text-brand-primary" aria-hidden="true" />
+          <FileText className="h-4 w-4 text-brand-navy" aria-hidden="true" />
           <span>Download CV (PDF)</span>
         </a>
       );
@@ -181,44 +181,52 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
         {/* Left Column */}
         <div className="min-w-0 space-y-6">
           {/* Main Profile Header Card */}
-          <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-              {profile.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={
-                    optimizeImageUrl(profile.avatar_url, "avatar") ??
-                    profile.avatar_url
-                  }
-                  alt={profile.full_name}
-                  className="h-24 w-24 shrink-0 rounded-full object-cover ring-1 ring-inset ring-black/5"
-                />
-              ) : (
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-2xl font-bold text-brand-primary">
-                  {getInitials(profile.full_name)}
-                </div>
-              )}
+          <section className="liquid-glass-card rounded-2xl p-4 sm:p-8">
+            <div className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 sm:gap-x-5">
+              <div className="sm:row-span-2">
+                {profile.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={
+                      optimizeImageUrl(profile.avatar_url, "avatar") ??
+                      profile.avatar_url
+                    }
+                    alt={profile.full_name}
+                    className="size-16 shrink-0 rounded-full object-cover object-top ring-1 ring-inset ring-black/5 sm:size-24"
+                  />
+                ) : (
+                  <div
+                    className={`flex size-16 shrink-0 items-center justify-center rounded-full text-lg font-bold sm:size-24 sm:text-2xl ${
+                      profile.track === "corporate"
+                        ? "bg-brand-gold-soft text-brand-gold-text"
+                        : "bg-brand-primary-soft text-brand-navy"
+                    }`}
+                  >
+                    {getInitials(profile.full_name)}
+                  </div>
+                )}
+              </div>
 
-              <div className="min-w-0 flex-1 space-y-3">
-                <div>
-                  <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                    {profile.full_name}
-                  </h1>
-                  <p className="mt-1 text-pretty text-base font-medium text-slate-700 sm:text-lg">
-                    {profile.headline}
-                  </p>
-                </div>
+              <div className="min-w-0">
+                <h1 className="text-balance text-xl font-bold tracking-tight text-brand-navy sm:text-3xl">
+                  {profile.full_name}
+                </h1>
+                <p className="mt-0.5 text-pretty text-sm font-medium text-ink-primary/85 sm:mt-1 sm:text-lg">
+                  {profile.headline}
+                </p>
+              </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-slate-800">
+              <div className="col-span-2 min-w-0 space-y-2.5 sm:col-span-1 sm:col-start-2">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-bg-subtle px-2.5 py-1 text-brand-navy">
                     <CategoryIcon
                       category={profile.category}
-                      className="h-3.5 w-3.5 text-brand-primary"
+                      className="h-3.5 w-3.5 text-brand-navy"
                     />
                     <span>{profile.category}</span>
                   </span>
 
-                  <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-700 tabular-nums">
+                  <span className="rounded-lg bg-bg-subtle px-2.5 py-1 text-ink-muted tabular-nums">
                     {profile.years_experience <= 0
                       ? "Under 1 yr experience"
                       : `${profile.years_experience} ${
@@ -227,9 +235,9 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                   </span>
 
                   {profile.is_verified ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary/10 px-2.5 py-1 font-semibold text-brand-primary">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-lime-soft px-2.5 py-1 font-semibold text-brand-lime-text">
                       <BadgeCheck
-                        className="h-3.5 w-3.5 shrink-0"
+                        className="h-3.5 w-3.5 shrink-0 text-brand-signal"
                         aria-hidden="true"
                       />
                       <span>Verified Member</span>
@@ -237,8 +245,8 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                   ) : null}
 
                   {profile.recommendation_count > 0 ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 tabular-nums">
-                      <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-semibold text-brand-gold-text tabular-nums">
+                      <ThumbsUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>
                         Vouched by {profile.recommendation_count}{" "}
                         {profile.recommendation_count === 1
@@ -251,7 +259,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                   {(profile.availability ?? []).map((item) => (
                     <span
                       key={item}
-                      className="rounded-lg border border-brand-primary/15 bg-brand-primary/5 px-2.5 py-1 text-brand-primary"
+                      className="rounded-lg border border-brand-navy/15 bg-brand-primary-soft px-2.5 py-1 text-brand-navy"
                     >
                       {item}
                     </span>
@@ -259,15 +267,15 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 </div>
 
                 {profile.service_areas.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1 lg:hidden">
+                  <div className="flex flex-wrap items-center gap-1.5 lg:hidden">
                     <MapPin
-                      className="h-4 w-4 shrink-0 text-slate-400"
+                      className="h-4 w-4 shrink-0 text-ink-muted"
                       aria-hidden="true"
                     />
                     {profile.service_areas.map((area) => (
                       <span
                         key={area}
-                        className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700"
+                        className="rounded-md border border-border-hairline bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink-primary"
                       >
                         {area}
                       </span>
@@ -276,14 +284,14 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 ) : null}
 
                 {cleanEmail || safePortfolioUrl ? (
-                  <div className="flex flex-wrap items-center gap-2 pt-1 lg:hidden">
+                  <div className="flex flex-wrap items-center gap-2 lg:hidden">
                     {cleanEmail ? (
                       <a
                         href={`mailto:${cleanEmail}`}
-                        className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.97]"
+                        className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-lg border border-border-hairline bg-bg-subtle px-3 text-xs font-medium text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
                       >
                         <Mail
-                          className="h-3.5 w-3.5 shrink-0 text-brand-primary"
+                          className="h-3.5 w-3.5 shrink-0 text-brand-navy"
                           aria-hidden="true"
                         />
                         <span className="truncate">{cleanEmail}</span>
@@ -295,10 +303,10 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                         href={safePortfolioUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.97]"
+                        className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-lg border border-border-hairline bg-bg-subtle px-3 text-xs font-medium text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
                       >
                         <ExternalLink
-                          className="h-3.5 w-3.5 shrink-0 text-brand-primary"
+                          className="h-3.5 w-3.5 shrink-0 text-brand-navy"
                           aria-hidden="true"
                         />
                         <span className="truncate">
@@ -312,12 +320,12 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
             </div>
 
             {/* Tablet Contact & CV Action Bar (< lg, >= md) */}
-            <div className="mt-6 hidden border-t border-slate-100 pt-6 md:flex md:flex-wrap md:items-center md:gap-3 lg:hidden">
+            <div className="mt-6 hidden border-t border-border-hairline pt-6 md:flex md:flex-wrap md:items-center md:gap-3 lg:hidden">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-whatsapp px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+                className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-whatsapp px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 <span>Message on WhatsApp</span>
@@ -325,30 +333,32 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
               <a
                 href={telUrl}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-base font-semibold text-slate-900 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-5 text-base font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
               >
-                <Phone className="h-4 w-4 text-slate-600" aria-hidden="true" />
+                <Phone className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                 <span>Call</span>
               </a>
 
               {renderCvAction()}
             </div>
 
-            {/* Mobile CV Action inside Profile Card (< md) */}
-            <div className="mt-5 border-t border-slate-100 pt-4 md:hidden">
-              {renderCvAction()}
-            </div>
+            {/* Mobile CV Action inside Profile Card (< md) — corporate track only */}
+            {profile.track === "corporate" ? (
+              <div className="mt-4 border-t border-border-hairline pt-4 md:hidden">
+                {renderCvAction()}
+              </div>
+            ) : null}
           </section>
 
           {/* About / Summary Section */}
           {profile.bio.trim() ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="text-balance text-lg font-semibold text-slate-900">
+              <h2 className="text-balance text-lg font-semibold text-brand-navy">
                 {profile.track === "corporate"
                   ? "Summary"
                   : "About this business"}
               </h2>
-              <p className="mt-3 whitespace-pre-line text-pretty text-sm leading-relaxed text-slate-700 sm:text-base">
+              <p className="mt-3 whitespace-pre-line text-pretty text-sm leading-relaxed text-ink-primary sm:text-base">
                 {profile.bio}
               </p>
             </section>
@@ -357,14 +367,14 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           {/* Skills & Tools */}
           {(profile.skills ?? []).length > 0 ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="text-balance text-lg font-semibold text-slate-900">
+              <h2 className="text-balance text-lg font-semibold text-brand-navy">
                 Skills &amp; Tools
               </h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {profile.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800"
+                    className="rounded-lg border border-border-hairline bg-bg-subtle px-3 py-1.5 text-sm font-medium text-brand-navy"
                   >
                     {skill}
                   </span>
@@ -376,7 +386,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           {/* Recent Jobs / Projects & Experience */}
           {profile.past_jobs.length > 0 ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="text-balance text-lg font-semibold text-slate-900">
+              <h2 className="text-balance text-lg font-semibold text-brand-navy">
                 {profile.track === "corporate"
                   ? "Projects & Experience"
                   : "Recent jobs"}
@@ -385,12 +395,12 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 {profile.past_jobs.map((job, idx) => (
                   <div
                     key={`${job.title}-${idx}`}
-                    className="border-l-2 border-brand-primary pl-4"
+                    className="border-l-2 border-brand-navy pl-4"
                   >
-                    <h3 className="text-balance text-base font-semibold text-slate-900">
+                    <h3 className="text-balance text-base font-semibold text-brand-navy">
                       {job.title}
                     </h3>
-                    <p className="mt-1 text-pretty text-sm leading-relaxed text-slate-600">
+                    <p className="mt-1 text-pretty text-sm leading-relaxed text-ink-muted">
                       {job.description}
                     </p>
                   </div>
@@ -402,14 +412,14 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           {/* Education & Certifications */}
           {profile.education?.trim() ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-slate-900">
+              <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
                 <GraduationCap
-                  className="h-5 w-5 text-brand-primary"
+                  className="h-5 w-5 text-brand-navy"
                   aria-hidden="true"
                 />
                 <span>Education &amp; Certifications</span>
               </h2>
-              <p className="mt-3 whitespace-pre-line text-pretty text-sm leading-relaxed text-slate-700 sm:text-base">
+              <p className="mt-3 whitespace-pre-line text-pretty text-sm leading-relaxed text-ink-primary sm:text-base">
                 {profile.education.trim()}
               </p>
             </section>
@@ -418,7 +428,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
           {/* Work Photo Gallery */}
           {profile.work_photos.length > 0 ? (
             <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
-              <h2 className="mb-4 text-balance text-lg font-semibold text-slate-900">
+              <h2 className="mb-4 text-balance text-lg font-semibold text-brand-navy">
                 Work photos
               </h2>
               <WorkPhotoGallery
@@ -428,12 +438,19 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
             </section>
           ) : null}
 
+          {/* Mobile PDF Profile Action Card (< md) — trade track */}
+          {profile.track !== "corporate" ? (
+            <section className="liquid-glass-card rounded-2xl p-4 md:hidden">
+              {renderCvAction(true)}
+            </section>
+          ) : null}
+
           {/* Vouched by Members */}
           <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-balance text-lg font-semibold text-slate-900">
+              <h2 className="text-balance text-lg font-semibold text-brand-navy">
                 Vouched by members{" "}
-                <span className="text-sm font-medium text-slate-500 tabular-nums">
+                <span className="text-sm font-medium text-ink-muted tabular-nums">
                   ({recommendations.length})
                 </span>
               </h2>
@@ -444,7 +461,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
             </div>
 
             {recommendations.length === 0 ? (
-              <p className="mt-3 text-pretty text-sm text-slate-600">
+              <p className="mt-3 text-pretty text-sm text-ink-muted">
                 Worked with {firstName}? Be the first member to vouch for their
                 work.
               </p>
@@ -453,13 +470,13 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 {recommendations.map((rec) => (
                   <div
                     key={rec.id}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-4"
+                    className="rounded-xl border border-border-hairline bg-bg-subtle/60 p-4"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-brand-navy">
                         {rec.recommender_name}
                       </p>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-ink-muted tabular-nums">
                         {new Date(rec.created_at).toLocaleDateString("en-NG", {
                           year: "numeric",
                           month: "short",
@@ -468,7 +485,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                       </span>
                     </div>
                     {rec.note ? (
-                      <p className="mt-1.5 text-pretty text-sm leading-relaxed text-slate-700">
+                      <p className="mt-1.5 text-pretty text-sm leading-relaxed text-ink-primary">
                         {rec.note}
                       </p>
                     ) : null}
@@ -482,7 +499,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
         {/* Right Sticky Contact & Actions Column (Desktop lg+) */}
         <aside className="hidden lg:sticky lg:top-24 lg:block">
           <div className="liquid-glass-card rounded-2xl p-6">
-            <h2 className="text-balance text-base font-semibold text-slate-900">
+            <h2 className="text-balance text-base font-semibold text-brand-navy">
               Connect with {firstName}
             </h2>
 
@@ -491,7 +508,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+                className="liquid-cta-sheen inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 <span>Message on WhatsApp</span>
@@ -499,9 +516,9 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
               <a
                 href={telUrl}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-base font-semibold text-slate-900 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-5 text-base font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
               >
-                <Phone className="h-4 w-4 text-slate-600" aria-hidden="true" />
+                <Phone className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                 <span>Call</span>
               </a>
 
@@ -509,19 +526,19 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
             </div>
 
             {profile.service_areas.length > 0 ? (
-              <div className="mt-5 border-t border-slate-100 pt-5">
-                <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              <div className="mt-5 border-t border-border-hairline pt-5">
+                <p className="text-xs font-semibold text-ink-muted">
                   Service areas
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                   <MapPin
-                    className="h-4 w-4 shrink-0 text-slate-400"
+                    className="h-4 w-4 shrink-0 text-ink-muted"
                     aria-hidden="true"
                   />
                   {profile.service_areas.map((area) => (
                     <span
                       key={area}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700"
+                      className="rounded-md border border-border-hairline bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink-primary"
                     >
                       {area}
                     </span>
@@ -531,18 +548,18 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
             ) : null}
 
             {cleanEmail || safePortfolioUrl ? (
-              <div className="mt-5 border-t border-slate-100 pt-5">
-                <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                  Links &amp; Email
+              <div className="mt-5 border-t border-border-hairline pt-5">
+                <p className="text-xs font-semibold text-ink-muted">
+                  Links &amp; email
                 </p>
                 <div className="mt-2.5 flex flex-col gap-2">
                   {cleanEmail ? (
                     <a
                       href={`mailto:${cleanEmail}`}
-                      className="inline-flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.97]"
+                      className="inline-flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-border-hairline bg-bg-subtle px-3 text-xs font-medium text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
                     >
                       <Mail
-                        className="h-3.5 w-3.5 shrink-0 text-brand-primary"
+                        className="h-3.5 w-3.5 shrink-0 text-brand-navy"
                         aria-hidden="true"
                       />
                       <span className="truncate">{cleanEmail}</span>
@@ -554,10 +571,10 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                       href={safePortfolioUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.97]"
+                      className="inline-flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-border-hairline bg-bg-subtle px-3 text-xs font-medium text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
                     >
                       <ExternalLink
-                        className="h-3.5 w-3.5 shrink-0 text-brand-primary"
+                        className="h-3.5 w-3.5 shrink-0 text-brand-navy"
                         aria-hidden="true"
                       />
                       <span className="truncate">
@@ -572,7 +589,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
         </aside>
       </div>
 
-      <p className="mt-8 text-pretty text-center text-xs text-slate-500">
+      <p className="mt-8 text-pretty text-center text-xs text-ink-muted">
         Is this your listing? Use your saved private edit link to update or
         pause it, or contact the KingdomLink team if you lost your link.
       </p>
@@ -584,16 +601,16 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="liquid-cta-sheen inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-whatsapp-hover active:scale-[0.97]"
+            className="liquid-cta-sheen inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             <span>WhatsApp</span>
           </a>
           <a
             href={telUrl}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/80 bg-white/80 px-5 text-base font-semibold text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] hover:bg-white active:scale-[0.97]"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-5 text-base font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
           >
-            <Phone className="h-4 w-4 text-slate-600" aria-hidden="true" />
+            <Phone className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             <span>Call</span>
           </a>
         </div>

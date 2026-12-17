@@ -1,19 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
   Camera,
   Check,
   CheckCircle2,
   ChevronDown,
-  ChevronRight,
   ChevronUp,
   FileText,
   Loader2,
   MapPin,
+  MessageCircle,
   Plus,
   Trash2,
   Upload,
@@ -31,6 +30,7 @@ import { uploadImageAsset, uploadPdfCv } from "@/lib/uploads";
 import { extractCvDetails } from "@/lib/pdf/extractCvDetails";
 import type { TradespersonCvData } from "@/lib/pdf/generateTradespersonCv";
 import { pastJobSchema, profileSubmissionSchema } from "@/lib/validation/profile";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { ServiceAreasPicker } from "@/components/join/ServiceAreasPicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 
@@ -134,6 +134,7 @@ export function UnifiedOnboardingForm({
   // Honeypot & submit state
   const [website, setWebsite] = useState("");
   const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
+  const [stepValidationFailed, setStepValidationFailed] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitStage, setSubmitStage] = useState<string | null>(null);
   const draftHydratedRef = useRef(false);
@@ -144,6 +145,18 @@ export function UnifiedOnboardingForm({
   }>({ workPhotos: new Map() });
 
   const finalCategory = category.trim();
+
+  const categoryOptions = useMemo(() => {
+    if (intent === "jobs") {
+      const corporateSet = new Set<string>(CORPORATE_CATEGORIES);
+      const remaining = BUSINESS_CATEGORIES.filter((c) => !corporateSet.has(c));
+      return [...CORPORATE_CATEGORIES, ...remaining].map((c) => ({
+        value: c,
+        label: c,
+      }));
+    }
+    return BUSINESS_CATEGORIES.map((c) => ({ value: c, label: c }));
+  }, [intent]);
 
   // Restore saved text draft so mobile app-switching never wipes form progress
   useEffect(() => {
@@ -612,12 +625,61 @@ export function UnifiedOnboardingForm({
     }
 
     setStepErrors(errors);
-    return Object.keys(errors).length === 0;
+
+    if (Object.keys(errors).length > 0) {
+      if (
+        !isJobSeeker &&
+        (errors.education || errors.email || errors.portfolio_url)
+      ) {
+        setCareerDetailsExpanded(true);
+      }
+
+      const orderedFieldIds: Array<[string, string]> =
+        targetStep === 1
+          ? [
+              ["full_name", "join-full-name"],
+              ["phone_whatsapp", "join-whatsapp"],
+              ["category", "join-category"],
+              ["headline", "join-headline"],
+            ]
+          : [
+              ["years_experience", "join-years"],
+              ["service_areas", "join-service-areas"],
+              ["bio", "join-bio"],
+              ["education", "join-education"],
+              ["email", "join-email"],
+              ["portfolio_url", "join-portfolio"],
+              ...pastJobs.map(
+                (_, idx): [string, string] => [
+                  `job_${idx}`,
+                  `job-title-${idx}`,
+                ],
+              ),
+            ];
+
+      const firstMatch = orderedFieldIds.find(([key]) => Boolean(errors[key]));
+      if (firstMatch) {
+        const [, targetId] = firstMatch;
+        window.setTimeout(() => {
+          const el = document.getElementById(targetId);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.focus({ preventScroll: true });
+          }
+        }, 20);
+      }
+      return false;
+    }
+
+    return true;
   }
 
-  function handleNext(e: React.MouseEvent<HTMLButtonElement>) {
-    e.preventDefault();
-    if (!validateStep(step)) return;
+  function advanceFromCurrentStep() {
+    if (!validateStep(step)) {
+      setStepValidationFailed(true);
+      return;
+    }
+    setStepValidationFailed(false);
     if (step === 2 && skillInput.trim()) {
       addSkillsFromRaw(skillInput);
     }
@@ -625,8 +687,14 @@ export function UnifiedOnboardingForm({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function handleNext(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    advanceFromCurrentStep();
+  }
+
   function handleBack() {
     setStepErrors({});
+    setStepValidationFailed(false);
     setSubmitError(null);
     setStep((prev) => Math.max(1, prev - 1));
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -634,6 +702,7 @@ export function UnifiedOnboardingForm({
 
   function jumpToStep(targetStep: number) {
     setStepErrors({});
+    setStepValidationFailed(false);
     setSubmitError(null);
     setStep(targetStep);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -641,7 +710,10 @@ export function UnifiedOnboardingForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (step !== 3) return;
+    if (step < 3) {
+      advanceFromCurrentStep();
+      return;
+    }
 
     setSubmitError(null);
 
@@ -658,12 +730,7 @@ export function UnifiedOnboardingForm({
         ? [...skills, pendingSkill.slice(0, 40)]
         : skills;
 
-    const inferredTrack: ProfileTrack =
-      isJobSeeker ||
-      cvFile !== null ||
-      (CORPORATE_CATEGORIES as readonly string[]).includes(finalCategory)
-        ? "corporate"
-        : "trade";
+    const inferredTrack: ProfileTrack = isJobSeeker ? "corporate" : "trade";
 
     const draftPayload = {
       track: inferredTrack,
@@ -806,20 +873,20 @@ export function UnifiedOnboardingForm({
 
   const isSubmitting = submitStage !== null;
   const parsedYears = Number(yearsExperience || 0);
-  const displayedPreviewAreas = serviceAreas.slice(0, 3);
+  const displayedPreviewAreas = serviceAreas.slice(0, 2);
   const extraPreviewAreas = serviceAreas.length - displayedPreviewAreas.length;
   const displayedPreviewSkills = skills.slice(0, 3);
   const extraPreviewSkills = skills.length - displayedPreviewSkills.length;
-  const displayedPreviewAvailability = availability.slice(0, 2);
+  const previewThumbnail = avatarPreview || workPhotos[0]?.previewUrl || null;
 
   return (
     <div className="liquid-glass-card rounded-2xl p-5 sm:p-8">
       {/* 3-Step Progress Header */}
-      <div className="space-y-3 border-b border-slate-100 pb-5">
-        <div className="flex items-center justify-between gap-3 text-xs font-semibold text-slate-600 sm:text-sm">
+      <div className="space-y-3 border-b border-border-hairline pb-5">
+        <div className="flex items-center justify-between gap-3 text-xs font-semibold text-ink-muted sm:text-sm">
           <span className="tabular-nums">
             Step {step} of 3 ·{" "}
-            <span className="text-brand-primary">{STEP_TITLES[step - 1]}</span>
+            <span className="text-brand-navy">{STEP_TITLES[step - 1]}</span>
           </span>
         </div>
         <div
@@ -837,7 +904,7 @@ export function UnifiedOnboardingForm({
               <div
                 key={title}
                 className={`h-2 rounded-full transition-colors duration-150 ${
-                  active ? "bg-brand-primary" : "bg-slate-200"
+                  active ? "bg-brand-navy" : "bg-border-hairline"
                 }`}
               />
             );
@@ -863,25 +930,25 @@ export function UnifiedOnboardingForm({
           <div className="space-y-5">
             {/* Segmented Intent Toggle */}
             <div className="space-y-2">
-              <span className="block text-sm font-semibold text-slate-900">
+              <span className="block text-sm font-semibold text-brand-navy">
                 What are you listing?
               </span>
               <div
                 role="group"
                 aria-label="Listing type"
-                className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/85 bg-white/60 p-1 shadow-[inset_0_1px_2px_rgba(6,78,41,0.06)]"
+                className="grid grid-cols-2 gap-1.5 rounded-xl border border-border-hairline bg-bg-subtle p-1"
               >
                 <button
                   type="button"
                   onClick={() => setIntent("business")}
                   aria-pressed={intent === "business"}
-                  className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                  className={`min-h-[44px] rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                     intent === "business"
-                      ? "bg-white text-brand-primary shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-bg-surface text-brand-navy shadow-xs"
+                      : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                   }`}
                 >
-                  Business / Service
+                  Business / Trade
                 </button>
                 <button
                   type="button"
@@ -890,22 +957,22 @@ export function UnifiedOnboardingForm({
                     setCareerDetailsExpanded(true);
                   }}
                   aria-pressed={intent === "jobs"}
-                  className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                  className={`min-h-[44px] rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                     intent === "jobs"
-                      ? "bg-white text-brand-primary shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-bg-surface text-brand-navy shadow-xs"
+                      : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                   }`}
                 >
-                  Open to Jobs / Roles
+                  Seeking Jobs
                 </button>
               </div>
             </div>
 
             {/* Optional CV Auto-Fill Card */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+            <div className="rounded-xl border border-border-hairline bg-bg-subtle/60 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-brand-primary">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border-hairline bg-bg-surface text-brand-navy">
                     {isReadingCv ? (
                       <Loader2 className="h-5 w-5 animate-spin" />
                     ) : (
@@ -913,18 +980,18 @@ export function UnifiedOnboardingForm({
                     )}
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-brand-navy">
                       Have a CV? Upload PDF to auto-fill
                     </p>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-ink-muted">
                       Optional. Saves time and attaches your CV (max 5MB).
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]">
-                    <Upload className="h-4 w-4 text-slate-500" />
+                  <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle">
+                    <Upload className="h-4 w-4 text-ink-muted" />
                     <span>{cvFile ? "Replace PDF" : "Upload PDF"}</span>
                     <input
                       ref={cvInputRef}
@@ -939,7 +1006,7 @@ export function UnifiedOnboardingForm({
                       type="button"
                       onClick={removeCv}
                       aria-label="Remove CV"
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 text-sm font-medium text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-200/70 hover:text-slate-900 active:scale-[0.97]"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 text-sm font-medium text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
                       <X className="h-4 w-4" />
                       <span>Remove</span>
@@ -949,14 +1016,14 @@ export function UnifiedOnboardingForm({
               </div>
 
               {cvFile ? (
-                <p className="mt-2.5 truncate text-xs font-medium text-slate-600">
+                <p className="mt-2.5 truncate text-xs font-medium text-ink-muted">
                   Selected: {cvFile.name}
                 </p>
               ) : null}
 
               {cvBannerMessage ? (
-                <div className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                <div className="mt-3 flex items-start gap-2 rounded-lg border border-brand-lime-fill/25 bg-brand-lime-soft px-3 py-2 text-xs font-medium text-brand-lime-text">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-lime-text" />
                   <span>{cvBannerMessage}</span>
                 </div>
               ) : null}
@@ -968,11 +1035,11 @@ export function UnifiedOnboardingForm({
 
             {/* Profile Photo */}
             <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-900">
+              <label className="block text-sm font-semibold text-brand-navy">
                 Profile Photo (optional)
               </label>
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-slate-400">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-hairline bg-bg-subtle text-ink-muted">
                   {avatarPreview ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -986,8 +1053,8 @@ export function UnifiedOnboardingForm({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]">
-                    <Upload className="h-4 w-4 text-slate-500" />
+                  <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-medium text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle">
+                    <Upload className="h-4 w-4 text-ink-muted" />
                     <span>{avatarFile ? "Change Photo" : "Upload Photo"}</span>
                     <input
                       type="file"
@@ -1000,7 +1067,7 @@ export function UnifiedOnboardingForm({
                     <button
                       type="button"
                       onClick={removeAvatar}
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 text-sm font-medium text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-100 active:scale-[0.97]"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 text-sm font-medium text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
                       <X className="h-4 w-4" />
                       <span>Remove</span>
@@ -1018,13 +1085,14 @@ export function UnifiedOnboardingForm({
               <div className="space-y-1.5">
                 <label
                   htmlFor="join-full-name"
-                  className="block text-sm font-semibold text-slate-900"
+                  className="block text-sm font-semibold text-brand-navy"
                 >
                   {isJobSeeker ? "Your Full Name *" : "Business or Your Name *"}
                 </label>
                 <input
                   id="join-full-name"
                   type="text"
+                  autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   aria-invalid={Boolean(stepErrors.full_name)}
@@ -1036,7 +1104,7 @@ export function UnifiedOnboardingForm({
                       ? "e.g. Tolu Adeyemi"
                       : "e.g. Tolu's Cakes or Chidi Okafor"
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                 />
                 {stepErrors.full_name ? (
                   <p id="join-full-name-error" className="text-sm text-red-600">
@@ -1048,13 +1116,14 @@ export function UnifiedOnboardingForm({
               <div className="space-y-1.5">
                 <label
                   htmlFor="join-whatsapp"
-                  className="block text-sm font-semibold text-slate-900"
+                  className="block text-sm font-semibold text-brand-navy"
                 >
                   WhatsApp Number *
                 </label>
                 <input
                   id="join-whatsapp"
                   type="tel"
+                  autoComplete="tel"
                   value={phoneWhatsapp}
                   onChange={(e) => setPhoneWhatsapp(e.target.value)}
                   aria-invalid={Boolean(stepErrors.phone_whatsapp)}
@@ -1062,7 +1131,7 @@ export function UnifiedOnboardingForm({
                     stepErrors.phone_whatsapp ? "join-whatsapp-error" : undefined
                   }
                   placeholder="e.g. 0803 123 4567"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                 />
                 {stepErrors.phone_whatsapp ? (
                   <p id="join-whatsapp-error" className="text-sm text-red-600">
@@ -1076,7 +1145,7 @@ export function UnifiedOnboardingForm({
             <div className="space-y-1.5">
               <label
                 htmlFor="join-category"
-                className="block text-sm font-semibold text-slate-900"
+                className="block text-sm font-semibold text-brand-navy"
               >
                 Category *
               </label>
@@ -1084,7 +1153,7 @@ export function UnifiedOnboardingForm({
                 id="join-category"
                 value={category}
                 onChange={setCategory}
-                options={BUSINESS_CATEGORIES.map((c) => ({ value: c, label: c }))}
+                options={categoryOptions}
                 allowCustom={true}
                 placeholder="Choose or type your category"
                 searchPlaceholder="Search or type what you do..."
@@ -1092,7 +1161,9 @@ export function UnifiedOnboardingForm({
                 customPrompt="Type your business or skill category"
               />
               {stepErrors.category ? (
-                <p className="text-sm text-red-600">{stepErrors.category}</p>
+                <p id="join-category-error" className="text-sm text-red-600">
+                  {stepErrors.category}
+                </p>
               ) : null}
             </div>
 
@@ -1100,7 +1171,7 @@ export function UnifiedOnboardingForm({
             <div className="space-y-1.5">
               <label
                 htmlFor="join-headline"
-                className="block text-sm font-semibold text-slate-900"
+                className="block text-sm font-semibold text-brand-navy"
               >
                 {isJobSeeker
                   ? "Target role or title *"
@@ -1118,9 +1189,9 @@ export function UnifiedOnboardingForm({
                 placeholder={
                   isJobSeeker
                     ? "e.g. Entry-Level Software Engineer"
-                    : "e.g. Custom cakes, or Licensed electrician"
+                    : "e.g. Custom cakes or Solar wiring"
                 }
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
               />
               {stepErrors.headline ? (
                 <p id="join-headline-error" className="text-sm text-red-600">
@@ -1132,20 +1203,20 @@ export function UnifiedOnboardingForm({
             {/* Verified Member Request */}
             <label
               htmlFor="join-claims-church-member"
-              className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.99]"
+              className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-border-hairline bg-bg-subtle/60 p-4 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] active:scale-[0.99] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
             >
               <input
                 id="join-claims-church-member"
                 type="checkbox"
                 checked={claimsChurchMember}
                 onChange={(e) => setClaimsChurchMember(e.target.checked)}
-                className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-brand-primary accent-brand-primary"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-border-hairline text-brand-navy accent-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy"
               />
               <div className="space-y-1">
-                <span className="block text-sm font-semibold text-slate-900">
+                <span className="block text-sm font-semibold text-brand-navy">
                   Request a Verified Member badge
                 </span>
-                <span className="block text-xs leading-relaxed text-slate-600">
+                <span className="block text-xs leading-relaxed text-ink-muted">
                   Verified members get a Verified badge and appear first in the
                   directory once confirmed by our review team.
                 </span>
@@ -1161,7 +1232,7 @@ export function UnifiedOnboardingForm({
             <div className="space-y-1.5 sm:max-w-xs">
               <label
                 htmlFor="join-years"
-                className="block text-sm font-semibold text-slate-900"
+                className="block text-sm font-semibold text-brand-navy"
               >
                 Years of experience *
               </label>
@@ -1172,11 +1243,15 @@ export function UnifiedOnboardingForm({
                 max={60}
                 value={yearsExperience}
                 onChange={(e) => setYearsExperience(e.target.value)}
+                aria-invalid={Boolean(stepErrors.years_experience)}
+                aria-describedby={
+                  stepErrors.years_experience ? "join-years-error" : undefined
+                }
                 placeholder="e.g. 0 for entry-level, or 3"
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
               />
               {stepErrors.years_experience ? (
-                <p className="text-sm text-red-600">
+                <p id="join-years-error" className="text-sm text-red-600">
                   {stepErrors.years_experience}
                 </p>
               ) : null}
@@ -1184,10 +1259,11 @@ export function UnifiedOnboardingForm({
 
             {/* Where are you based / work? */}
             <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-900">
+              <label className="block text-sm font-semibold text-brand-navy">
                 Where are you based / work? *
               </label>
               <ServiceAreasPicker
+                id="join-service-areas"
                 selected={serviceAreas}
                 onChange={setServiceAreas}
                 error={stepErrors.service_areas}
@@ -1199,11 +1275,11 @@ export function UnifiedOnboardingForm({
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="join-bio"
-                  className="block text-sm font-semibold text-slate-900"
+                  className="block text-sm font-semibold text-brand-navy"
                 >
                   {isJobSeeker ? "Professional summary *" : "About your business *"}
                 </label>
-                <span className="text-xs text-slate-500 tabular-nums">
+                <span className="text-xs text-ink-muted tabular-nums">
                   {bio.length} / 1000
                 </span>
               </div>
@@ -1219,7 +1295,7 @@ export function UnifiedOnboardingForm({
                     ? "Share your background, key strengths, and the kind of role you are looking for..."
                     : "Tell community members what you offer, pricing style, or turnaround..."
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                className="w-full rounded-xl border border-border-hairline bg-bg-surface p-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
               />
               {stepErrors.bio ? (
                 <p id="join-bio-error" className="text-sm text-red-600">
@@ -1231,10 +1307,10 @@ export function UnifiedOnboardingForm({
             {/* Availability Chips */}
             <div className="space-y-2">
               <div>
-                <span className="block text-sm font-semibold text-slate-900">
+                <span className="block text-sm font-semibold text-brand-navy">
                   Availability (optional)
                 </span>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Select what you are open to.
                 </p>
               </div>
@@ -1247,10 +1323,10 @@ export function UnifiedOnboardingForm({
                       type="button"
                       onClick={() => toggleAvailability(option)}
                       aria-pressed={isSelected}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                         isSelected
-                          ? "border-brand-primary bg-brand-primary text-white"
-                          : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                          ? "border-brand-navy bg-brand-navy text-white"
+                          : "border-border-hairline bg-bg-surface text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                       }`}
                     >
                       {isSelected ? <Check className="h-4 w-4 shrink-0" /> : null}
@@ -1262,44 +1338,44 @@ export function UnifiedOnboardingForm({
             </div>
 
             {/* Career & CV Details */}
-            <div className="space-y-4 border-t border-slate-100 pt-5">
+            <div className="space-y-4 border-t border-border-hairline pt-5">
               {!isJobSeeker ? (
                 <button
                   type="button"
                   onClick={() => setCareerDetailsExpanded((prev) => !prev)}
                   aria-expanded={showCareerDetails}
-                  className="inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-left text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-100 active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-border-hairline bg-bg-subtle/60 px-4 text-left text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                 >
                   <span>Add skills, education &amp; links (for your CV)</span>
                   {showCareerDetails ? (
-                    <ChevronUp className="h-4 w-4 shrink-0 text-slate-500" />
+                    <ChevronUp className="h-4 w-4 shrink-0 text-ink-muted" />
                   ) : (
-                    <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
+                    <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted" />
                   )}
                 </button>
               ) : (
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-brand-navy">
                     Career &amp; CV details
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     Used on your profile and included in your PDF CV.
                   </p>
                 </div>
               )}
 
               {showCareerDetails ? (
-                <div className="space-y-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div className="space-y-5 rounded-xl border border-border-hairline bg-bg-subtle/50 p-4">
                   {/* Skills & Tools */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <label
                         htmlFor="join-skills"
-                        className="block text-sm font-semibold text-slate-900"
+                        className="block text-sm font-semibold text-brand-navy"
                       >
                         Skills &amp; Tools (optional)
                       </label>
-                      <span className="text-xs text-slate-500 tabular-nums">
+                      <span className="text-xs text-ink-muted tabular-nums">
                         {skills.length} / 15
                       </span>
                     </div>
@@ -1318,13 +1394,13 @@ export function UnifiedOnboardingForm({
                         }}
                         disabled={skills.length >= 15}
                         placeholder="e.g. React, Python, AutoCAD, Solar Wiring"
-                        className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none disabled:bg-slate-100 sm:text-sm"
+                        className="min-h-[44px] flex-1 rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none disabled:bg-bg-subtle sm:text-sm"
                       />
                       <button
                         type="button"
                         onClick={() => addSkillsFromRaw(skillInput)}
                         disabled={!skillInput.trim() || skills.length >= 15}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                       >
                         <Plus className="h-4 w-4" />
                         <span>Add</span>
@@ -1336,14 +1412,14 @@ export function UnifiedOnboardingForm({
                         {skills.map((skill) => (
                           <span
                             key={skill}
-                            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-slate-200 bg-white pl-3 pr-1 text-sm font-medium text-slate-800"
+                            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border-hairline bg-bg-surface pl-3 pr-1 text-sm font-medium text-brand-navy"
                           >
                             <span>{skill}</span>
                             <button
                               type="button"
                               onClick={() => removeSkill(skill)}
                               aria-label={`Remove ${skill}`}
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-100 hover:text-slate-900 active:scale-[0.97]"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -1358,11 +1434,11 @@ export function UnifiedOnboardingForm({
                     <div className="flex items-center justify-between">
                       <label
                         htmlFor="join-education"
-                        className="block text-sm font-semibold text-slate-900"
+                        className="block text-sm font-semibold text-brand-navy"
                       >
                         Education &amp; Certifications (optional)
                       </label>
-                      <span className="text-xs text-slate-500 tabular-nums">
+                      <span className="text-xs text-ink-muted tabular-nums">
                         {education.length} / 300
                       </span>
                     </div>
@@ -1372,11 +1448,18 @@ export function UnifiedOnboardingForm({
                       maxLength={300}
                       value={education}
                       onChange={(e) => setEducation(e.target.value)}
+                      aria-invalid={Boolean(stepErrors.education)}
+                      aria-describedby={
+                        stepErrors.education ? "join-education-error" : undefined
+                      }
                       placeholder="e.g. B.Sc. Computer Science, UNILAG (2025) · NYSC Completed"
-                      className="w-full rounded-xl border border-slate-300 bg-white p-3 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                      className="w-full rounded-xl border border-border-hairline bg-bg-surface p-3 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                     />
                     {stepErrors.education ? (
-                      <p className="text-sm text-red-600">
+                      <p
+                        id="join-education-error"
+                        className="text-sm text-red-600"
+                      >
                         {stepErrors.education}
                       </p>
                     ) : null}
@@ -1387,27 +1470,34 @@ export function UnifiedOnboardingForm({
                     <div className="space-y-1.5">
                       <label
                         htmlFor="join-email"
-                        className="block text-sm font-semibold text-slate-900"
+                        className="block text-sm font-semibold text-brand-navy"
                       >
                         Email (optional)
                       </label>
                       <input
                         id="join-email"
                         type="email"
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
+                        aria-invalid={Boolean(stepErrors.email)}
+                        aria-describedby={
+                          stepErrors.email ? "join-email-error" : undefined
+                        }
                         placeholder="e.g. name@email.com"
-                        className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                        className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                       />
                       {stepErrors.email ? (
-                        <p className="text-sm text-red-600">{stepErrors.email}</p>
+                        <p id="join-email-error" className="text-sm text-red-600">
+                          {stepErrors.email}
+                        </p>
                       ) : null}
                     </div>
 
                     <div className="space-y-1.5">
                       <label
                         htmlFor="join-portfolio"
-                        className="block text-sm font-semibold text-slate-900"
+                        className="block text-sm font-semibold text-brand-navy"
                       >
                         Portfolio / GitHub / LinkedIn (optional)
                       </label>
@@ -1416,11 +1506,20 @@ export function UnifiedOnboardingForm({
                         type="text"
                         value={portfolioUrl}
                         onChange={(e) => setPortfolioUrl(e.target.value)}
+                        aria-invalid={Boolean(stepErrors.portfolio_url)}
+                        aria-describedby={
+                          stepErrors.portfolio_url
+                            ? "join-portfolio-error"
+                            : undefined
+                        }
                         placeholder="e.g. github.com/yourname"
-                        className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                        className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                       />
                       {stepErrors.portfolio_url ? (
-                        <p className="text-sm text-red-600">
+                        <p
+                          id="join-portfolio-error"
+                          className="text-sm text-red-600"
+                        >
                           {stepErrors.portfolio_url}
                         </p>
                       ) : null}
@@ -1431,15 +1530,15 @@ export function UnifiedOnboardingForm({
             </div>
 
             {/* Projects / Recent Work (optional, up to 3) */}
-            <div className="space-y-3 border-t border-slate-100 pt-5">
+            <div className="space-y-3 border-t border-border-hairline pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-brand-navy">
                     {isJobSeeker
                       ? "Projects & experience (optional)"
                       : "Recent work (optional)"}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     {isJobSeeker
                       ? "Add up to 3 projects, internships, or volunteer roles."
                       : "Share up to 3 examples of work you recently completed."}
@@ -1450,7 +1549,7 @@ export function UnifiedOnboardingForm({
                   <button
                     type="button"
                     onClick={addJobCard}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Add project / work</span>
@@ -1463,10 +1562,10 @@ export function UnifiedOnboardingForm({
                   {pastJobs.map((job, idx) => (
                     <div
                       key={idx}
-                      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                      className="space-y-3 rounded-xl border border-border-hairline bg-bg-subtle/60 p-4"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-slate-800 tabular-nums">
+                        <span className="text-sm font-semibold text-brand-navy tabular-nums">
                           {isJobSeeker
                             ? `Project ${idx + 1}`
                             : `Recent work ${idx + 1}`}
@@ -1474,7 +1573,7 @@ export function UnifiedOnboardingForm({
                         <button
                           type="button"
                           onClick={() => removeJobCard(idx)}
-                          className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 text-xs font-medium text-slate-600 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-200/70 hover:text-slate-900 active:scale-[0.97]"
+                          className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 text-xs font-medium text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           <span>Remove</span>
@@ -1484,7 +1583,7 @@ export function UnifiedOnboardingForm({
                       <div className="space-y-1.5">
                         <label
                           htmlFor={`job-title-${idx}`}
-                          className="block text-xs font-semibold text-slate-700"
+                          className="block text-xs font-semibold text-brand-navy"
                         >
                           Title *
                         </label>
@@ -1495,19 +1594,20 @@ export function UnifiedOnboardingForm({
                           onChange={(e) =>
                             updateJob(idx, "title", e.target.value)
                           }
+                          aria-invalid={Boolean(stepErrors[`job_${idx}`])}
                           placeholder={
                             isJobSeeker
                               ? "e.g. Community Event Booking App"
                               : "e.g. Birthday cake for 60 guests in Lekki"
                           }
-                          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                          className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                         />
                       </div>
 
                       <div className="space-y-1.5">
                         <label
                           htmlFor={`job-desc-${idx}`}
-                          className="block text-xs font-semibold text-slate-700"
+                          className="block text-xs font-semibold text-brand-navy"
                         >
                           Short Description *
                         </label>
@@ -1518,12 +1618,13 @@ export function UnifiedOnboardingForm({
                           onChange={(e) =>
                             updateJob(idx, "description", e.target.value)
                           }
+                          aria-invalid={Boolean(stepErrors[`job_${idx}`])}
                           placeholder={
                             isJobSeeker
                               ? "e.g. Built a React and TypeScript check-in dashboard for weekly services."
                               : "e.g. Baked and delivered a 3-tier vanilla and red velvet cake."
                           }
-                          className="w-full rounded-xl border border-slate-300 bg-white p-3 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:text-sm"
+                          className="w-full rounded-xl border border-border-hairline bg-bg-surface p-3 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
                         />
                       </div>
 
@@ -1539,23 +1640,23 @@ export function UnifiedOnboardingForm({
             </div>
 
             {/* Photos of your work (optional, up to 3) */}
-            <div className="space-y-3 border-t border-slate-100 pt-5">
+            <div className="space-y-3 border-t border-border-hairline pt-5">
               <div>
-                <label className="block text-sm font-semibold text-slate-900">
+                <label className="block text-sm font-semibold text-brand-navy">
                   Work photos (optional, up to 3)
                 </label>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Show examples of finished work, designs, or products.
                 </p>
               </div>
 
               {workPhotos.length < 3 ? (
-                <label className="flex min-h-[112px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition-colors duration-150 hover:border-brand-primary hover:bg-slate-100/70">
-                  <Camera className="h-6 w-6 text-brand-primary" />
-                  <span className="text-sm font-semibold text-slate-900 tabular-nums">
+                <label className="flex min-h-[112px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-hairline bg-bg-subtle/60 p-5 text-center transition-[background-color,border-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle">
+                  <Camera className="h-6 w-6 text-brand-navy" />
+                  <span className="text-sm font-semibold text-brand-navy tabular-nums">
                     Tap to add photos ({workPhotos.length} of 3)
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-ink-muted">
                     JPG or PNG from your device
                   </span>
                   <input
@@ -1567,7 +1668,7 @@ export function UnifiedOnboardingForm({
                   />
                 </label>
               ) : (
-                <p className="text-sm font-medium text-slate-700 tabular-nums">
+                <p className="text-sm font-medium text-brand-navy tabular-nums">
                   3 of 3 work photos added.
                 </p>
               )}
@@ -1581,7 +1682,7 @@ export function UnifiedOnboardingForm({
                   {workPhotos.map((item) => (
                     <div
                       key={item.id}
-                      className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                      className="relative aspect-square overflow-hidden rounded-xl border border-border-hairline bg-bg-subtle"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -1593,7 +1694,7 @@ export function UnifiedOnboardingForm({
                         type="button"
                         onClick={() => removeWorkPhoto(item.id)}
                         aria-label="Remove work photo"
-                        className="absolute top-1 right-1 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900/75 text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-900 active:scale-[0.97]"
+                        className="absolute top-1 right-1 flex h-11 w-11 items-center justify-center rounded-full bg-brand-navy/80 text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-navy"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -1609,49 +1710,87 @@ export function UnifiedOnboardingForm({
         {step === 3 ? (
           <div className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+              <h2 className="text-lg font-bold tracking-tight text-brand-navy sm:text-xl">
                 Live Preview
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-ink-muted">
                 This is how your listing will look in the directory.
               </p>
             </div>
 
-            {/* Realistic Directory Card Preview */}
-            <div className="liquid-glass-card rounded-2xl p-5">
-              <div className="space-y-4">
+            {/* Realistic Directory Card Preview (mirrors MemberCard) */}
+            <article className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] sm:p-5">
+              <div>
                 <div className="flex items-start gap-3.5">
-                  {avatarPreview ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={avatarPreview}
-                      alt={fullName}
-                      className="h-14 w-14 shrink-0 rounded-full border border-slate-200 object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-base font-bold text-brand-primary">
-                      {getInitials(fullName)}
-                    </div>
-                  )}
-
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-base font-bold text-slate-900">
-                      {fullName.trim()}
-                    </h3>
-                    <p className="line-clamp-1 text-sm text-slate-600">
-                      {headline.trim()}
-                    </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                        {finalCategory}
+                  {/* Left Square Thumbnail */}
+                  <div
+                    className={`size-20 shrink-0 overflow-hidden rounded-xl border border-border-hairline/70 sm:size-[88px] ${
+                      previewThumbnail
+                        ? "bg-brand-primary-soft"
+                        : isJobSeeker
+                          ? "flex items-center justify-center bg-brand-gold-soft text-brand-gold-text"
+                          : "flex items-center justify-center bg-brand-primary-soft text-brand-navy"
+                    }`}
+                  >
+                    {previewThumbnail ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={previewThumbnail}
+                        alt={fullName.trim() || "Profile preview"}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <span className="text-lg font-bold tracking-tight">
+                        {getInitials(fullName)}
                       </span>
+                    )}
+                  </div>
+
+                  {/* Right Text Stack */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <h3 className="truncate text-base font-bold text-brand-navy">
+                        {fullName.trim()}
+                      </h3>
+                      {claimsChurchMember ? (
+                        <span className="inline-flex shrink-0 items-center rounded-md bg-brand-gold-soft px-2 py-0.5 text-[11px] font-medium text-brand-gold-text">
+                          Verification requested
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <p className="mt-0.5 line-clamp-1 text-sm font-medium text-ink-muted">
+                      {headline.trim() || finalCategory}
+                    </p>
+
+                    {displayedPreviewAreas.length > 0 ? (
+                      <div className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
+                        <MapPin
+                          className="size-3.5 shrink-0 text-brand-navy/70"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">
+                          {displayedPreviewAreas.join(", ")}
+                          {extraPreviewAreas > 0
+                            ? ` +${extraPreviewAreas}`
+                            : ""}
+                        </span>
+                      </div>
+                    ) : null}
+
+                    <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-brand-navy/85">
+                      <CategoryIcon
+                        category={finalCategory}
+                        className="size-3.5 shrink-0 text-brand-navy/75"
+                      />
+                      <span className="truncate">{finalCategory}</span>
                       {parsedYears > 0 ? (
-                        <span className="text-xs text-slate-500 tabular-nums">
+                        <span className="shrink-0 text-ink-muted tabular-nums">
                           · {parsedYears}{" "}
-                          {parsedYears === 1 ? "yr exp" : "yrs exp"}
+                          {parsedYears === 1 ? "yr" : "yrs"}
                         </span>
                       ) : isJobSeeker ? (
-                        <span className="text-xs text-slate-500">
+                        <span className="shrink-0 text-ink-muted">
                           · Entry-level
                         </span>
                       ) : null}
@@ -1659,102 +1798,73 @@ export function UnifiedOnboardingForm({
                   </div>
                 </div>
 
-                {displayedPreviewAreas.length > 0 ? (
-                  <div className="flex items-start gap-1.5 text-xs text-slate-600">
-                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                    <span className="line-clamp-1">
-                      {displayedPreviewAreas.join(", ")}
-                      {extraPreviewAreas > 0
-                        ? ` +${extraPreviewAreas} more`
-                        : ""}
-                    </span>
-                  </div>
-                ) : null}
-
-                <p className="line-clamp-3 text-sm leading-relaxed text-slate-600">
-                  {bio.trim()}
-                </p>
-
-                {displayedPreviewSkills.length > 0 ||
-                displayedPreviewAvailability.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    {displayedPreviewAvailability.map((item) => (
-                      <span
-                        key={item}
-                        className="inline-flex items-center rounded-md border border-brand-primary/20 bg-brand-primary/5 px-2 py-0.5 text-xs font-medium text-brand-primary"
-                      >
-                        {item}
-                      </span>
-                    ))}
+                {/* Compact Skills Row */}
+                {displayedPreviewSkills.length > 0 ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
                     {displayedPreviewSkills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+                        className="rounded-md bg-bg-subtle px-2 py-0.5 text-[11px] font-medium text-brand-navy/85"
                       >
                         {skill}
                       </span>
                     ))}
                     {extraPreviewSkills > 0 ? (
-                      <span className="text-xs font-medium text-slate-500 tabular-nums">
-                        +{extraPreviewSkills} more
+                      <span className="text-[11px] font-medium text-ink-muted tabular-nums">
+                        +{extraPreviewSkills}
                       </span>
                     ) : null}
                   </div>
                 ) : null}
-
-                {workPhotos.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-2 pt-1">
-                    {workPhotos.map((item) => (
-                      <div
-                        key={item.id}
-                        className="aspect-square overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.previewUrl}
-                          alt="Work preview"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <BadgeCheck className="h-3.5 w-3.5 text-brand-primary" />
-                  <span>Verified Member</span>
-                </span>
-                <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand-primary">
-                  <span>View profile</span>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </span>
+              {/* Realistic 2-Button Disabled Preview Footer */}
+              <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-border-hairline/70 pt-3">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex min-h-[42px] cursor-default items-center justify-center rounded-xl border border-brand-navy/35 bg-bg-surface px-3 text-xs font-semibold text-brand-navy/75 sm:text-sm"
+                >
+                  View profile
+                </button>
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex min-h-[42px] cursor-default items-center justify-center gap-1.5 rounded-xl bg-whatsapp/85 px-3 text-xs font-semibold text-white sm:text-sm"
+                >
+                  <MessageCircle
+                    className="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Message</span>
+                </button>
               </div>
-            </div>
+            </article>
 
             {/* Extra Details Summary + Quick Edit Shortcuts */}
-            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div className="divide-y divide-border-hairline rounded-xl border border-border-hairline bg-bg-subtle/60">
               <div className="flex items-start justify-between gap-4 p-4">
                 <div className="min-w-0 space-y-1 text-sm">
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-brand-navy">
                     About You &amp; Contact
                   </p>
-                  <p className="text-slate-600">
+                  <p className="text-ink-muted">
                     WhatsApp: {formatDisplayPhone(phoneWhatsapp)}
                   </p>
                   {email.trim() ? (
-                    <p className="truncate text-slate-600">
+                    <p className="truncate text-ink-muted">
                       Email: {email.trim()}
                     </p>
                   ) : null}
                   {portfolioUrl.trim() ? (
-                    <p className="truncate text-slate-600">
+                    <p className="truncate text-ink-muted">
                       Link: {portfolioUrl.trim()}
                     </p>
                   ) : null}
                   {cvFile ? (
-                    <p className="truncate text-slate-600">
+                    <p className="truncate text-ink-muted">
                       PDF CV: {cvFile.name}
                     </p>
                   ) : null}
@@ -1762,7 +1872,7 @@ export function UnifiedOnboardingForm({
                 <button
                   type="button"
                   onClick={() => jumpToStep(1)}
-                  className="inline-flex min-h-[44px] shrink-0 items-center px-2 text-sm font-semibold text-brand-primary transition-transform duration-150 ease-[var(--ease-out)] hover:underline active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-2 text-sm font-semibold text-brand-navy transition-[transform,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
                 >
                   Edit
                 </button>
@@ -1770,28 +1880,28 @@ export function UnifiedOnboardingForm({
 
               <div className="flex items-start justify-between gap-4 p-4">
                 <div className="min-w-0 space-y-1 text-sm">
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-brand-navy">
                     Skills &amp; Experience
                   </p>
-                  <p className="text-slate-600">
+                  <p className="text-ink-muted">
                     Areas: {serviceAreas.join(", ")}
                   </p>
                   {availability.length > 0 ? (
-                    <p className="text-slate-600">
+                    <p className="text-ink-muted">
                       Open to: {availability.join(", ")}
                     </p>
                   ) : null}
                   {skills.length > 0 ? (
-                    <p className="text-slate-600">
+                    <p className="text-ink-muted">
                       Skills: {skills.join(", ")}
                     </p>
                   ) : null}
                   {education.trim() ? (
-                    <p className="text-slate-600">
+                    <p className="text-ink-muted">
                       Education: {education.trim()}
                     </p>
                   ) : null}
-                  <p className="text-slate-600 tabular-nums">
+                  <p className="text-ink-muted tabular-nums">
                     {workPhotos.length} work{" "}
                     {workPhotos.length === 1 ? "photo" : "photos"} ·{" "}
                     {pastJobs.length}{" "}
@@ -1801,12 +1911,23 @@ export function UnifiedOnboardingForm({
                 <button
                   type="button"
                   onClick={() => jumpToStep(2)}
-                  className="inline-flex min-h-[44px] shrink-0 items-center px-2 text-sm font-semibold text-brand-primary transition-transform duration-150 ease-[var(--ease-out)] hover:underline active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-2 text-sm font-semibold text-brand-navy transition-[transform,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
                 >
                   Edit
                 </button>
               </div>
             </div>
+          </div>
+        ) : null}
+
+        {step < 3 &&
+        stepValidationFailed &&
+        Object.keys(stepErrors).length > 0 ? (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          >
+            Please fix the highlighted fields above to continue.
           </div>
         ) : null}
 
@@ -1820,13 +1941,13 @@ export function UnifiedOnboardingForm({
         ) : null}
 
         {/* Navigation Footer */}
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col-reverse gap-3 border-t border-border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
           {step > 1 ? (
             <button
               type="button"
               onClick={handleBack}
               disabled={isSubmitting}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-[var(--ease-out)] hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-border-hairline bg-bg-surface px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
@@ -1840,7 +1961,7 @@ export function UnifiedOnboardingForm({
               key="step-next"
               type="button"
               onClick={handleNext}
-              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-navy px-6 text-base font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover"
             >
               <span>Continue</span>
               <ArrowRight className="h-4 w-4" />
@@ -1850,7 +1971,7 @@ export function UnifiedOnboardingForm({
               key="step-submit"
               type="submit"
               disabled={isSubmitting}
-              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition-transform duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
+              className="liquid-cta-sheen inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-navy px-6 text-base font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

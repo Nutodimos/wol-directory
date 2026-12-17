@@ -394,7 +394,7 @@ export function SearchableSelect({
                   type="button"
                   onClick={() => closePicker(true)}
                   aria-label="Close"
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] hover:bg-white/75 hover:text-ink-primary active:scale-[0.95]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.95] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-primary"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -428,7 +428,7 @@ export function SearchableSelect({
                     setCustomMode(false);
                     setCustomDraft("");
                   }}
-                  className="inline-flex min-h-[40px] items-center rounded-xl px-3 text-sm font-medium text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] hover:bg-white/75 hover:text-ink-primary active:scale-[0.97]"
+                  className="inline-flex min-h-[40px] items-center rounded-xl px-3 text-sm font-medium text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-primary"
                 >
                   Back to list
                 </button>
@@ -436,7 +436,7 @@ export function SearchableSelect({
                   type="button"
                   disabled={customDraft.trim().length < 2}
                   onClick={() => commitCustomValue(customDraft)}
-                  className="liquid-cta-sheen inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="liquid-cta-sheen inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover"
                 >
                   Use this
                 </button>
@@ -532,7 +532,7 @@ export function SearchableSelect({
                           setActiveIndex(0);
                         }}
                         aria-label="Clear search"
-                        className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted/70 transition-colors duration-150 ease-[var(--ease-out)] hover:bg-white/80 hover:text-ink-primary"
+                        className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted/70 transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-primary"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -553,7 +553,7 @@ export function SearchableSelect({
                   <button
                     type="button"
                     onClick={() => commitCustomValue(query)}
-                    className="mb-1 flex min-h-[42px] w-full items-center gap-2 rounded-xl bg-brand-primary-soft/85 px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] hover:bg-brand-primary-soft"
+                    className="mb-1 flex min-h-[42px] w-full items-center gap-2 rounded-xl bg-brand-primary-soft/85 px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft"
                   >
                     <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">
@@ -564,7 +564,7 @@ export function SearchableSelect({
 
                 {filteredOptions.length === 0 ? (
                   <div className="px-3 py-6 text-center text-sm text-ink-muted">
-                    No matching options.
+                    No matching options
                   </div>
                 ) : (
                   filteredOptions.map((opt, index) => {
@@ -582,14 +582,14 @@ export function SearchableSelect({
                         aria-selected={isSelected}
                         onMouseEnter={() => setActiveIndex(index)}
                         onClick={() => handleSelect(opt.value)}
-                        className={`flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left transition-[transform,background-color,color] duration-100 ease-[var(--ease-out)] active:scale-[0.99] ${
+                        className={`flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left transition-[transform,background-color,color] duration-100 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.99] ${
                           isSelected
                             ? isActive
                               ? "bg-brand-primary-soft text-brand-primary"
                               : "bg-brand-primary-soft/75 text-brand-primary"
                             : isActive
-                              ? "bg-white/80 text-ink-primary"
-                              : "text-ink-primary/85 hover:bg-white/75 hover:text-ink-primary"
+                              ? "bg-bg-subtle text-brand-navy"
+                              : "text-ink-primary/85 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                         }`}
                       >
                         <span className="min-w-0 flex-1">
@@ -635,7 +635,7 @@ export function SearchableSelect({
                         setCustomDraft(query.trim());
                         setCustomMode(true);
                       }}
-                      className="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] hover:bg-white/75"
+                      className="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                     >
                       <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Other: type your own</span>
@@ -657,7 +657,7 @@ export function SearchableSelect({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listboxId}
+        aria-controls={open ? listboxId : undefined}
         aria-label={ariaLabel}
         onClick={() => {
           setOpen((prev) => {
@@ -671,7 +671,7 @@ export function SearchableSelect({
         className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border bg-white/90 px-3.5 text-left text-base transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.985] focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:min-h-[44px] sm:text-sm ${
           open
             ? "border-brand-primary bg-white ring-3 ring-brand-primary/15"
-            : "border-border-hairline hover:border-brand-primary/35 hover:bg-white"
+            : "border-border-hairline [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-primary/35 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
         } ${triggerClassName ?? ""}`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">

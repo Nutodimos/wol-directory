@@ -19,7 +19,7 @@ function getInitials(name: string): string {
 export function MemberCard({ profile }: MemberCardProps) {
   const displayedAreas = profile.service_areas.slice(0, 2);
   const extraAreas = profile.service_areas.length - displayedAreas.length;
-  const displayedSkills = (profile.skills ?? []).slice(0, 3);
+  const displayedSkills = (profile.skills ?? []).slice(0, 2);
   const extraSkills = (profile.skills ?? []).length - displayedSkills.length;
   const coverPhoto = optimizeImageUrl(profile.work_photos[0], "card");
   const avatarPhoto = optimizeImageUrl(profile.avatar_url, "avatar");
@@ -32,7 +32,7 @@ export function MemberCard({ profile }: MemberCardProps) {
   const whatsappUrl = buildWhatsAppUrl(profile.phone_whatsapp, whatsappMessage);
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow] duration-150 ease-[var(--ease-out)] sm:p-5 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]">
+    <article className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] sm:p-5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]">
       <div>
         <Link
           href={`/member/${profile.slug}`}
@@ -131,17 +131,17 @@ export function MemberCard({ profile }: MemberCardProps) {
 
         {/* Optional Compact Skills Row */}
         {displayedSkills.length > 0 ? (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="mt-3 flex flex-nowrap items-center gap-1.5 overflow-hidden">
             {displayedSkills.map((skill) => (
               <span
                 key={skill}
-                className="rounded-md bg-bg-subtle px-2 py-0.5 text-[11px] font-medium text-brand-navy/85"
+                className="min-w-0 truncate rounded-md bg-bg-subtle px-2 py-0.5 text-[11px] font-medium text-brand-navy/85"
               >
                 {skill}
               </span>
             ))}
             {extraSkills > 0 ? (
-              <span className="text-[11px] font-medium text-ink-muted tabular-nums">
+              <span className="shrink-0 text-[11px] font-medium text-ink-muted tabular-nums">
                 +{extraSkills}
               </span>
             ) : null}
@@ -153,7 +153,7 @@ export function MemberCard({ profile }: MemberCardProps) {
       <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-border-hairline/70 pt-3">
         <Link
           href={`/member/${profile.slug}`}
-          className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-brand-navy/35 bg-white px-3 text-xs font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+          className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-brand-navy/35 bg-white px-3 text-xs font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
         >
           View profile
         </Link>
@@ -161,7 +161,7 @@ export function MemberCard({ profile }: MemberCardProps) {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
+          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97]"
         >
           <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
           <span>Message</span>

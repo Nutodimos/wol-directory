@@ -190,7 +190,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
         ref={headerRef}
         className="sticky top-0 z-30 border-b border-border-hairline bg-bg-surface/95 backdrop-blur-sm"
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:h-[72px]">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 md:h-[72px] lg:gap-3">
           <Link
             href="/"
             onClick={() => setOpenMenu(null)}
@@ -228,7 +228,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
           {/* Desktop center navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-0.5 md:flex lg:gap-1"
           >
             {/* 1. Explore Category Dropdown */}
             <div className="relative">
@@ -239,15 +239,17 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
                 onClick={() =>
                   setOpenMenu((prev) => (prev === "explore" ? null : "explore"))
                 }
-                className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-sm transition-[background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy ${
-                  openMenu === "explore" || isHome
+                className={`inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-[background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy lg:px-4 lg:text-sm ${
+                  openMenu === "explore"
                     ? "bg-brand-primary-soft font-semibold text-brand-navy"
-                    : "font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                    : isHome
+                      ? "font-semibold text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
+                      : "font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                 }`}
               >
                 <span>Explore</span>
                 <ChevronDown
-                  className={`size-4 transition-transform duration-150 ease-[var(--ease-out)] ${
+                  className={`size-4 shrink-0 transition-transform duration-150 ease-[var(--ease-out)] ${
                     openMenu === "explore" ? "rotate-180" : ""
                   }`}
                   aria-hidden="true"
@@ -270,7 +272,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
                           role="menuitem"
                           href={`/?group=${group.id}#directory-results`}
                           onClick={() => setOpenMenu(null)}
-                          className="group flex items-start gap-2.5 rounded-xl p-2.5 transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
+                          className="group flex items-start gap-2.5 rounded-xl p-2.5 transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                         >
                           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary-soft text-brand-navy transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-brand-navy [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-brand-gold-light">
                             <Icon className="size-4" aria-hidden="true" />
@@ -293,7 +295,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
                       role="menuitem"
                       href="/?verified=1#directory-results"
                       onClick={() => setOpenMenu(null)}
-                      className="inline-flex items-center gap-1.5 text-brand-navy transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover"
+                      className="inline-flex items-center gap-1.5 rounded-md text-brand-navy transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover"
                     >
                       <BadgeCheck
                         className="size-4 text-brand-signal"
@@ -305,7 +307,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
                       role="menuitem"
                       href="/#directory-results"
                       onClick={() => setOpenMenu(null)}
-                      className="inline-flex items-center gap-1 text-brand-navy transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
+                      className="inline-flex items-center gap-1 rounded-md text-brand-navy transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
                     >
                       <span>Browse all</span>
                       <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -320,7 +322,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
               href="/request"
               onClick={() => setOpenMenu(null)}
               aria-current={isRequestsPage ? "page" : undefined}
-              className={`inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 text-sm transition-[background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy ${
+              className={`inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] transition-[background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy lg:px-4 lg:text-sm ${
                 isRequestsPage
                   ? "bg-brand-primary-soft font-semibold text-brand-navy"
                   : "font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
@@ -343,7 +345,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
                 onClick={() =>
                   setOpenMenu((prev) => (prev === "members" ? null : "members"))
                 }
-                className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-sm transition-[background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy ${
+                className={`inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-[background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy lg:px-4 lg:text-sm ${
                   openMenu === "members" || isJoinPage
                     ? "bg-brand-primary-soft font-semibold text-brand-navy"
                     : "font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
@@ -351,7 +353,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
               >
                 <span>For members</span>
                 <ChevronDown
-                  className={`size-4 transition-transform duration-150 ease-[var(--ease-out)] ${
+                  className={`size-4 shrink-0 transition-transform duration-150 ease-[var(--ease-out)] ${
                     openMenu === "members" ? "rotate-180" : ""
                   }`}
                   aria-hidden="true"
@@ -373,7 +375,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
                         role="menuitem"
                         href={item.href}
                         onClick={() => setOpenMenu(null)}
-                        className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
+                        className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                       >
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary-soft text-brand-navy transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-brand-navy [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-brand-gold-light">
                           <Icon className="size-4" aria-hidden="true" />
@@ -395,7 +397,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
           </nav>
 
           {/* Desktop right CTAs + Scroll/Inner-Page Quick Search */}
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-1.5 md:flex lg:gap-2">
             {showQuickSearch ? (
               <div className="relative">
                 <button
@@ -441,7 +443,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
                     </div>
                     <button
                       type="submit"
-                      className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-4 text-xs font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
+                      className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-4 text-xs font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
                     >
                       Search
                     </button>
@@ -453,14 +455,14 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
             <Link
               href="/request?new=1"
               onClick={() => setOpenMenu(null)}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-brand-navy px-4 py-2 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy"
+              className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-full border border-brand-navy px-3 py-2 text-[13px] font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy lg:px-4 lg:text-sm"
             >
               Post a Need
             </Link>
             <Link
               href="/join"
               onClick={() => setOpenMenu(null)}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-brand-gold px-5 py-2 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy"
+              className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-full bg-brand-gold px-3.5 py-2 text-[13px] font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy lg:px-5 lg:text-sm"
             >
               Get Listed
             </Link>
@@ -491,7 +493,7 @@ export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
               </div>
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-4 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-4 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97]"
               >
                 Go
               </button>
