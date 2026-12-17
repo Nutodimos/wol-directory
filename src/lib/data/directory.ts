@@ -86,3 +86,19 @@ export async function getPublicServiceRequests(): Promise<
 
   return data ?? [];
 }
+
+export async function getPublicServiceRequestCount(): Promise<number> {
+  const supabase = createPublicClient();
+  if (!supabase) return 0;
+
+  const { count, error } = await supabase
+    .from("public_service_requests")
+    .select("id", { count: "exact", head: true });
+
+  if (error) {
+    console.error("Error counting public service requests:", error);
+    return 0;
+  }
+
+  return count ?? 0;
+}

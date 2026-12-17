@@ -8,13 +8,13 @@ export default function manifest(): MetadataRoute.Manifest {
       "Connecting the kingdom community. Empowering purpose. Find trusted businesses, trades, and talent and connect directly on WhatsApp.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F6F9F7",
-    theme_color: "#064E29",
+    background_color: "#FFFFFF",
+    theme_color: "#0B2444",
     icons: [
       {
-        src: "/brand/kingdomlink-mark.svg",
-        sizes: "any",
-        type: "image/svg+xml",
+        src: "/brand/wol-official-mark.png",
+        sizes: "512x512",
+        type: "image/png",
       },
     ],
   };

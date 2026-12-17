@@ -5,20 +5,23 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { SITE_NAME } from "@/lib/constants";
+import { getPublicServiceRequestCount } from "@/lib/data/directory";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-plus-jakarta",
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#F6F9F7",
+  themeColor: "#0B2444",
 };
 
 export const metadata: Metadata = {
@@ -30,9 +33,9 @@ export const metadata: Metadata = {
   description:
     "Connecting the kingdom community. Empowering purpose. Find trusted businesses, trades, and talent and connect directly on WhatsApp.",
   icons: {
-    icon: [{ url: "/brand/kingdomlink-mark.svg", type: "image/svg+xml" }],
-    shortcut: "/brand/kingdomlink-mark.svg",
-    apple: [{ url: "/brand/kingdomlink-mark.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/brand/wol-official-mark.png", type: "image/png" }],
+    shortcut: "/brand/wol-official-mark.png",
+    apple: [{ url: "/brand/wol-official-mark.png", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -55,16 +58,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const openRequestsCount = await getPublicServiceRequestCount();
+
   return (
     <html lang="en" className={plusJakartaSans.variable}>
-      <body className="relative flex min-h-dvh flex-col bg-bg-page text-ink-primary selection:bg-brand-primary/15 selection:text-brand-primary">
-        <div className="liquid-backdrop" aria-hidden="true" />
-        <Navbar />
+      <body className="relative flex min-h-dvh flex-col bg-bg-page text-ink-primary selection:bg-brand-gold/25 selection:text-brand-navy">
+        <Navbar openRequestsCount={openRequestsCount} />
         <main className="flex-1 pb-28 md:pb-0">{children}</main>
         <Footer />
         <MobileTabBar />

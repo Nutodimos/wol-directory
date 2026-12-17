@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 
@@ -9,65 +11,24 @@ export const size = {
 };
 export const contentType = "image/png";
 
-function KingdomLinkMark({ sizePx }: { sizePx: number }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 64 64"
-      width={sizePx}
-      height={sizePx}
-      fill="none"
-    >
-      <rect width="64" height="64" rx="16" fill="#064E29" />
-      <circle cx="32" cy="12.5" r="2.6" fill="#D82020" />
-      <path
-        d="M16.5 22L24 28.5L32 19.5L40 28.5L47.5 22L45 32.5H19L16.5 22Z"
-        stroke="#FFFFFF"
-        strokeWidth="3.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect
-        x="15.5"
-        y="37"
-        width="19.5"
-        height="13"
-        rx="6.5"
-        stroke="#FFFFFF"
-        strokeWidth="3.8"
-      />
-      <path
-        d="M29 43.5A6.5 6.5 0 0 1 35.5 37"
-        stroke="#064E29"
-        strokeWidth="7.2"
-        strokeLinecap="round"
-      />
-      <rect
-        x="29"
-        y="37"
-        width="19.5"
-        height="13"
-        rx="6.5"
-        stroke="#FFFFFF"
-        strokeWidth="3.8"
-      />
-      <path
-        d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
-        stroke="#064E29"
-        strokeWidth="7.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
-        stroke="#FFFFFF"
-        strokeWidth="3.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+async function getBrandMarkDataUri(): Promise<string | null> {
+  try {
+    const filePath = path.join(
+      process.cwd(),
+      "public",
+      "brand",
+      "wol-official-mark.png",
+    );
+    const buffer = await readFile(filePath);
+    return `data:image/png;base64,${buffer.toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 export default async function OpenGraphImage() {
+  const brandMark = await getBrandMarkDataUri();
+
   return new ImageResponse(
     (
       <div
@@ -77,12 +38,24 @@ export default async function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#F6F9F7",
+          backgroundColor: "#F8F9FB",
           padding: "56px 64px",
           fontFamily: "sans-serif",
           position: "relative",
         }}
       >
+        {/* Top Warm Gold Accent Bar */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "8px",
+            backgroundColor: "#F2B729",
+          }}
+        />
+
         {/* Header: Brand Mark + Name */}
         <div
           style={{
@@ -92,22 +65,53 @@ export default async function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-            <KingdomLinkMark sizePx={68} />
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <span
+            {brandMark ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brandMark}
+                alt=""
+                width={64}
+                height={64}
                 style={{
-                  fontSize: "24px",
-                  fontWeight: 700,
-                  color: "#064E29",
-                  letterSpacing: "-0.01em",
+                  width: "64px",
+                  height: "64px",
+                  objectFit: "contain",
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: "64px",
+                  height: "64px",
+                  borderRadius: "16px",
+                  backgroundColor: "#0B2444",
+                  color: "#F2B729",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "28px",
+                  fontWeight: 800,
                 }}
               >
-                {SITE_NAME}
-              </span>
+                KL
+              </div>
+            )}
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: "28px",
+                  fontWeight: 800,
+                  letterSpacing: "-0.02em",
+                }}
+              >
+                <span style={{ color: "#0B2444" }}>Kingdom</span>
+                <span style={{ color: "#E2A116" }}>Link</span>
+              </div>
               <span
                 style={{
                   fontSize: "16px",
-                  color: "#4B5951",
+                  color: "#526075",
                   marginTop: "2px",
                 }}
               >
@@ -120,15 +124,16 @@ export default async function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              backgroundColor: "#E7F5EC",
-              color: "#064E29",
+              backgroundColor: "#FDF5E2",
+              border: "1px solid #F2E2BE",
+              color: "#855806",
               borderRadius: "999px",
               padding: "10px 22px",
               fontSize: "18px",
               fontWeight: 700,
             }}
           >
-            Business & Talent Directory
+            Church Business & Talent Directory
           </div>
         </div>
 
@@ -138,14 +143,14 @@ export default async function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             gap: "20px",
-            maxWidth: "960px",
+            maxWidth: "980px",
           }}
         >
           <div
             style={{
-              fontSize: "62px",
+              fontSize: "60px",
               fontWeight: 800,
-              color: "#111814",
+              color: "#0B2444",
               lineHeight: 1.08,
               letterSpacing: "-0.03em",
             }}
@@ -154,8 +159,8 @@ export default async function OpenGraphImage() {
           </div>
           <div
             style={{
-              fontSize: "26px",
-              color: "#4B5951",
+              fontSize: "25px",
+              color: "#526075",
               lineHeight: 1.4,
             }}
           >
@@ -170,7 +175,7 @@ export default async function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "2px solid #DCE5DF",
+            borderTop: "2px solid #E2E8F0",
             paddingTop: "24px",
           }}
         >
@@ -181,12 +186,12 @@ export default async function OpenGraphImage() {
                   key={label}
                   style={{
                     backgroundColor: "#FFFFFF",
-                    border: "1px solid #DCE5DF",
+                    border: "1px solid #E2E8F0",
                     borderRadius: "999px",
                     padding: "8px 18px",
                     fontSize: "17px",
                     fontWeight: 600,
-                    color: "#4B5951",
+                    color: "#0B2444",
                   }}
                 >
                   {label}
@@ -199,7 +204,7 @@ export default async function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              backgroundColor: "#15803D",
+              backgroundColor: "#16A34A",
               color: "#FFFFFF",
               borderRadius: "14px",
               padding: "10px 22px",

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getApprovedProfileBySlug } from "@/lib/data/directory";
 import { optimizeImageUrl } from "@/lib/cloudinary";
@@ -19,62 +21,19 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function KingdomLinkMark({ sizePx }: { sizePx: number }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 64 64"
-      width={sizePx}
-      height={sizePx}
-      fill="none"
-    >
-      <rect width="64" height="64" rx="16" fill="#064E29" />
-      <circle cx="32" cy="12.5" r="2.6" fill="#D82020" />
-      <path
-        d="M16.5 22L24 28.5L32 19.5L40 28.5L47.5 22L45 32.5H19L16.5 22Z"
-        stroke="#FFFFFF"
-        strokeWidth="3.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect
-        x="15.5"
-        y="37"
-        width="19.5"
-        height="13"
-        rx="6.5"
-        stroke="#FFFFFF"
-        strokeWidth="3.8"
-      />
-      <path
-        d="M29 43.5A6.5 6.5 0 0 1 35.5 37"
-        stroke="#064E29"
-        strokeWidth="7.2"
-        strokeLinecap="round"
-      />
-      <rect
-        x="29"
-        y="37"
-        width="19.5"
-        height="13"
-        rx="6.5"
-        stroke="#FFFFFF"
-        strokeWidth="3.8"
-      />
-      <path
-        d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
-        stroke="#064E29"
-        strokeWidth="7.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M35 43.5A6.5 6.5 0 0 1 28.5 50"
-        stroke="#FFFFFF"
-        strokeWidth="3.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+async function getBrandMarkDataUri(): Promise<string | null> {
+  try {
+    const filePath = path.join(
+      process.cwd(),
+      "public",
+      "brand",
+      "wol-official-mark.png",
+    );
+    const buffer = await readFile(filePath);
+    return `data:image/png;base64,${buffer.toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 interface MemberOgProps {
@@ -83,7 +42,10 @@ interface MemberOgProps {
 
 export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
   const { slug } = await params;
-  const profile = await getApprovedProfileBySlug(slug);
+  const [profile, brandMark] = await Promise.all([
+    getApprovedProfileBySlug(slug),
+    getBrandMarkDataUri(),
+  ]);
 
   if (!profile) {
     return new ImageResponse(
@@ -96,16 +58,48 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
-            backgroundColor: "#F6F9F7",
+            backgroundColor: "#F8F9FB",
             fontFamily: "sans-serif",
             gap: "16px",
+            position: "relative",
           }}
         >
-          <KingdomLinkMark sizePx={72} />
-          <div style={{ fontSize: "48px", fontWeight: 800, color: "#064E29" }}>
-            {SITE_NAME}
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              height: "8px",
+              backgroundColor: "#F2B729",
+            }}
+          />
+          {brandMark ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={brandMark}
+              alt=""
+              width={72}
+              height={72}
+              style={{
+                width: "72px",
+                height: "72px",
+                objectFit: "contain",
+              }}
+            />
+          ) : null}
+          <div
+            style={{
+              display: "flex",
+              fontSize: "48px",
+              fontWeight: 800,
+              letterSpacing: "-0.02em",
+            }}
+          >
+            <span style={{ color: "#0B2444" }}>Kingdom</span>
+            <span style={{ color: "#E2A116" }}>Link</span>
           </div>
-          <div style={{ fontSize: "24px", color: "#52525B" }}>
+          <div style={{ fontSize: "24px", color: "#526075" }}>
             {SITE_TAGLINE}
           </div>
         </div>
@@ -133,12 +127,24 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#F6F9F7",
+          backgroundColor: "#F8F9FB",
           padding: "52px 64px",
           fontFamily: "sans-serif",
           position: "relative",
         }}
       >
+        {/* Top Warm Gold Accent Bar */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "8px",
+            backgroundColor: "#F2B729",
+          }}
+        />
+
         {/* Top Bar: Directory Brand */}
         <div
           style={{
@@ -148,16 +154,31 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            <KingdomLinkMark sizePx={48} />
-            <span
+            {brandMark ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brandMark}
+                alt=""
+                width={48}
+                height={48}
+                style={{
+                  width: "48px",
+                  height: "48px",
+                  objectFit: "contain",
+                }}
+              />
+            ) : null}
+            <div
               style={{
-                fontSize: "22px",
-                fontWeight: 700,
-                color: "#064E29",
+                display: "flex",
+                fontSize: "24px",
+                fontWeight: 800,
+                letterSpacing: "-0.02em",
               }}
             >
-              {SITE_NAME}
-            </span>
+              <span style={{ color: "#0B2444" }}>Kingdom</span>
+              <span style={{ color: "#E2A116" }}>Link</span>
+            </div>
           </div>
 
           {profile.is_verified ? (
@@ -165,8 +186,9 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               style={{
                 display: "flex",
                 alignItems: "center",
-                backgroundColor: "#E7F5EC",
-                color: "#064E29",
+                backgroundColor: "#ECFDF3",
+                border: "1px solid #BBF7D0",
+                color: "#15803D",
                 borderRadius: "999px",
                 padding: "9px 20px",
                 fontSize: "18px",
@@ -185,7 +207,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
             alignItems: "center",
             gap: "40px",
             backgroundColor: "#FFFFFF",
-            border: "1px solid #DCE5DF",
+            border: "1px solid #E2E8F0",
             borderRadius: "28px",
             padding: "40px 44px",
           }}
@@ -202,7 +224,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
                 height: "168px",
                 borderRadius: "999px",
                 objectFit: "cover",
-                border: "3px solid #DCE5DF",
+                border: "3px solid #E2E8F0",
               }}
             />
           ) : (
@@ -211,8 +233,8 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
                 width: "168px",
                 height: "168px",
                 borderRadius: "999px",
-                backgroundColor: "#E7F5EC",
-                color: "#064E29",
+                backgroundColor: "#0B2444",
+                color: "#F6C445",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -237,7 +259,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               style={{
                 fontSize: "48px",
                 fontWeight: 800,
-                color: "#141418",
+                color: "#0B2444",
                 lineHeight: 1.1,
                 letterSpacing: "-0.025em",
               }}
@@ -249,7 +271,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               style={{
                 fontSize: "26px",
                 fontWeight: 500,
-                color: "#3F3F46",
+                color: "#526075",
                 lineHeight: 1.3,
               }}
             >
@@ -267,8 +289,8 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
             >
               <div
                 style={{
-                  backgroundColor: "#F4F4F5",
-                  color: "#141418",
+                  backgroundColor: "#EEF3F9",
+                  color: "#0B2444",
                   borderRadius: "10px",
                   padding: "8px 16px",
                   fontSize: "19px",
@@ -281,8 +303,8 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               {expText ? (
                 <div
                   style={{
-                    backgroundColor: "#F4F4F5",
-                    color: "#52525B",
+                    backgroundColor: "#FDF5E2",
+                    color: "#855806",
                     borderRadius: "10px",
                     padding: "8px 16px",
                     fontSize: "19px",
@@ -296,8 +318,8 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               {profile.recommendation_count > 0 ? (
                 <div
                   style={{
-                    backgroundColor: "#ECFDF5",
-                    color: "#065F46",
+                    backgroundColor: "#ECFDF3",
+                    color: "#15803D",
                     borderRadius: "10px",
                     padding: "8px 16px",
                     fontSize: "19px",
@@ -322,7 +344,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
           <div
             style={{
               fontSize: "20px",
-              color: "#52525B",
+              color: "#526075",
               fontWeight: 500,
             }}
           >
@@ -333,7 +355,7 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
             style={{
               display: "flex",
               alignItems: "center",
-              backgroundColor: "#15803D",
+              backgroundColor: "#16A34A",
               color: "#FFFFFF",
               borderRadius: "14px",
               padding: "10px 24px",

@@ -843,7 +843,7 @@ export function AdminDashboard({
                           ) : null}
                           {profile.status === "pending" &&
                           profile.claims_church_member ? (
-                            <span className="rounded-full border border-brand-indigo/20 bg-brand-indigo-soft px-2.5 py-0.5 text-xs font-medium text-brand-indigo">
+                            <span className="rounded-full border border-brand-gold/25 bg-brand-gold-soft px-2.5 py-0.5 text-xs font-medium text-brand-gold-text">
                               Requested Verification
                             </span>
                           ) : null}

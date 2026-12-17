@@ -16,9 +16,10 @@ alter table public.service_requests
   add column if not exists reviewed_at timestamptz;
 
 -- ---------------------------------------------------------------------------
--- 2. Allow Admins to Read `public.admin_users` Allowlist via RLS
+-- 2. Allow Admins to Read & Service Role to Manage `public.admin_users`
 -- ---------------------------------------------------------------------------
 grant select on public.admin_users to authenticated;
+grant select, insert, update, delete on public.admin_users to service_role;
 
 drop policy if exists "Admins can view admin allowlist" on public.admin_users;
 create policy "Admins can view admin allowlist"

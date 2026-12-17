@@ -7,15 +7,23 @@ import {
   ArrowRight,
   ArrowUpDown,
   BadgeCheck,
+  Briefcase,
+  Calendar,
   Clock,
+  GraduationCap,
+  Home,
+  Laptop,
+  LayoutGrid,
   MapPin,
   MessageCircle,
+  Scissors,
   Search,
-  ThumbsUp,
+  ShieldCheck,
+  Users,
   X,
 } from "lucide-react";
 import type { ProfileRow, PublicServiceRequestRow } from "@/types/database";
-import { LAGOS_SERVICE_AREAS } from "@/lib/constants";
+import { ALL_CATEGORIES, LAGOS_SERVICE_AREAS } from "@/lib/constants";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { MemberCard } from "@/components/directory/MemberCard";
 import {
@@ -25,6 +33,68 @@ import {
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 
 type SortOption = "default" | "vouched" | "newest";
+
+const CATEGORY_GROUPS = [
+  {
+    id: "professional",
+    label: "Professional Services",
+    icon: Briefcase,
+    categories: [
+      "Accounting & Finance",
+      "Legal & Compliance",
+      "Real Estate & Consulting",
+      "Admin & Operations",
+      "Healthcare & Wellness",
+    ],
+  },
+  {
+    id: "home",
+    label: "Home & Repairs",
+    icon: Home,
+    categories: [
+      "Electrical & Solar",
+      "Plumbing",
+      "Carpentry & Furniture",
+      "AC & Refrigeration",
+      "Painting & Screeding",
+      "Tiling & Masonry",
+      "Auto Mechanic",
+      "Cleaning & Laundry",
+      "Logistics & Dispatch",
+    ],
+  },
+  {
+    id: "fashion",
+    label: "Fashion & Beauty",
+    icon: Scissors,
+    categories: ["Tailoring & Fashion", "Hair & Beauty"],
+  },
+  {
+    id: "events",
+    label: "Events & Media",
+    icon: Calendar,
+    categories: [
+      "Catering & Baking",
+      "Photography & Video",
+      "Design & Branding",
+      "Marketing & Media",
+    ],
+  },
+  {
+    id: "technology",
+    label: "Technology",
+    icon: Laptop,
+    categories: ["Software & Tech"],
+  },
+  {
+    id: "education",
+    label: "Education & Training",
+    icon: GraduationCap,
+    categories: ["Education & Tutoring"],
+  },
+] as const;
+
+type CategoryGroupId = (typeof CATEGORY_GROUPS)[number]["id"];
 
 const POPULAR_EMPTY_CATEGORIES = [
   "Catering & Baking",
@@ -42,6 +112,13 @@ function parseSortOption(value: string | null): SortOption {
     return value;
   }
   return "default";
+}
+
+function parseGroupId(value: string | null): CategoryGroupId | "all" {
+  if (!value) return "all";
+  const normalized = value.trim().toLowerCase();
+  const match = CATEGORY_GROUPS.find((g) => g.id === normalized);
+  return match ? match.id : "all";
 }
 
 function formatRelativeTime(iso: string, now: number | null): string {
@@ -92,6 +169,9 @@ export function DirectoryExplorer({
   const [selectedCategory, setSelectedCategory] = useState(
     () => searchParams.get("cat") || "all",
   );
+  const [selectedGroup, setSelectedGroup] = useState<CategoryGroupId | "all">(
+    () => parseGroupId(searchParams.get("group")),
+  );
   const [selectedArea, setSelectedArea] = useState(
     () => searchParams.get("area") || "all",
   );
@@ -106,6 +186,7 @@ export function DirectoryExplorer({
   const [now, setNow] = useState<number | null>(null);
 
   const lastPushedSearchRef = useRef<string>(searchParams.toString());
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNow(Date.now());
@@ -119,6 +200,7 @@ export function DirectoryExplorer({
     lastPushedSearchRef.current = current;
     setQuery(searchParams.get("q") ?? "");
     setSelectedCategory(searchParams.get("cat") || "all");
+    setSelectedGroup(parseGroupId(searchParams.get("group")));
     setSelectedArea(searchParams.get("area") || "all");
     setVerifiedOnly(searchParams.get("verified") === "1");
     setSortBy(parseSortOption(searchParams.get("sort")));
@@ -127,6 +209,7 @@ export function DirectoryExplorer({
   function syncUrl(next: {
     q?: string;
     cat?: string;
+    group?: CategoryGroupId | "all";
     area?: string;
     verified?: boolean;
     sort?: SortOption;
@@ -134,6 +217,7 @@ export function DirectoryExplorer({
     const params = new URLSearchParams(searchParams.toString());
     const nextQuery = next.q !== undefined ? next.q : query;
     const nextCategory = next.cat !== undefined ? next.cat : selectedCategory;
+    const nextGroup = next.group !== undefined ? next.group : selectedGroup;
     const nextArea = next.area !== undefined ? next.area : selectedArea;
     const nextVerified =
       next.verified !== undefined ? next.verified : verifiedOnly;
@@ -149,6 +233,12 @@ export function DirectoryExplorer({
       params.set("cat", nextCategory);
     } else {
       params.delete("cat");
+    }
+
+    if (nextGroup && nextGroup !== "all") {
+      params.set("group", nextGroup);
+    } else {
+      params.delete("group");
     }
 
     if (nextArea && nextArea !== "all") {
@@ -188,17 +278,26 @@ export function DirectoryExplorer({
     return Array.from(areaSet);
   }, [profiles]);
 
-  const categoryCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const profile of profiles) {
-      const cat = profile.category.trim();
-      if (!cat) continue;
-      counts.set(cat, (counts.get(cat) ?? 0) + 1);
+  const categoryOptions = useMemo(() => {
+    const categorySet = new Set<string>(ALL_CATEGORIES);
+    for (const p of profiles) {
+      if (p.category.trim()) {
+        categorySet.add(p.category.trim());
+      }
     }
-    return Array.from(counts.entries())
-      .map(([category, count]) => ({ category, count }))
-      .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
+    return [
+      { value: "all", label: "All Categories" },
+      ...Array.from(categorySet).map((cat) => ({ value: cat, label: cat })),
+    ];
   }, [profiles]);
+
+  const areaOptions = useMemo(
+    () => [
+      { value: "all", label: "All Locations" },
+      ...availableAreas.map((a) => ({ value: a, label: a })),
+    ],
+    [availableAreas],
+  );
 
   const verifiedCount = useMemo(
     () => profiles.filter((p) => p.is_verified).length,
@@ -218,23 +317,10 @@ export function DirectoryExplorer({
     [profiles],
   );
 
-  const pulseItems = useMemo(() => {
-    const items: string[] = [];
-    if (profiles.length > 0) {
-      items.push(
-        `${profiles.length} ${profiles.length === 1 ? "listing" : "listings"}`,
-      );
-    }
-    if (verifiedCount > 0) {
-      items.push(`${verifiedCount} verified`);
-    }
-    if (openRequests.length > 0) {
-      items.push(
-        `${openRequests.length} open ${openRequests.length === 1 ? "request" : "requests"}`,
-      );
-    }
-    return items;
-  }, [profiles.length, verifiedCount, openRequests.length]);
+  const activeGroupObj = useMemo(
+    () => CATEGORY_GROUPS.find((g) => g.id === selectedGroup) ?? null,
+    [selectedGroup],
+  );
 
   const filteredProfiles = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -244,11 +330,17 @@ export function DirectoryExplorer({
         return false;
       }
 
-      if (
-        selectedCategory !== "all" &&
-        profile.category.toLowerCase() !== selectedCategory.toLowerCase()
-      ) {
-        return false;
+      if (selectedCategory !== "all") {
+        if (profile.category.toLowerCase() !== selectedCategory.toLowerCase()) {
+          return false;
+        }
+      } else if (activeGroupObj) {
+        const matchesGroup = activeGroupObj.categories.some(
+          (cat) => cat.toLowerCase() === profile.category.toLowerCase(),
+        );
+        if (!matchesGroup) {
+          return false;
+        }
       }
 
       if (
@@ -296,11 +388,20 @@ export function DirectoryExplorer({
     }
 
     return filtered;
-  }, [profiles, query, selectedCategory, selectedArea, verifiedOnly, sortBy]);
+  }, [
+    profiles,
+    query,
+    selectedCategory,
+    activeGroupObj,
+    selectedArea,
+    verifiedOnly,
+    sortBy,
+  ]);
 
   const hasActiveFilters =
     query.trim() !== "" ||
     selectedCategory !== "all" ||
+    selectedGroup !== "all" ||
     selectedArea !== "all" ||
     verifiedOnly;
 
@@ -316,7 +417,16 @@ export function DirectoryExplorer({
 
   function handleCategoryChange(category: string) {
     setSelectedCategory(category);
-    syncUrl({ cat: category });
+    setSelectedGroup("all");
+    syncUrl({ cat: category, group: "all" });
+  }
+
+  function handleGroupToggle(groupId: CategoryGroupId) {
+    const nextGroup = selectedGroup === groupId ? "all" : groupId;
+    setSelectedGroup(nextGroup);
+    setSelectedCategory("all");
+    syncUrl({ group: nextGroup, cat: "all" });
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function handleAreaChange(area: string) {
@@ -335,15 +445,22 @@ export function DirectoryExplorer({
     syncUrl({ sort: nextSort });
   }
 
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function clearFilters() {
     setQuery("");
     setSelectedCategory("all");
+    setSelectedGroup("all");
     setSelectedArea("all");
     setVerifiedOnly(false);
     setSortBy("default");
     syncUrl({
       q: "",
       cat: "all",
+      group: "all",
       area: "all",
       verified: false,
       sort: "default",
@@ -351,409 +468,563 @@ export function DirectoryExplorer({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      {/* A. Daylight Frosted Liquid Glass Hero Band */}
-      <section className="liquid-glass-hero rounded-3xl">
-        <div className="relative z-[2] p-5 sm:p-8 lg:p-10">
-          <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-center">
+    <div className="w-full">
+      {/* =====================================================================
+          Section 1: Full-Width Deep Royal Navy Hero
+         ===================================================================== */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0B2444] via-[#0E2C52] to-[#081C36] text-white">
+        {/* Decorative subtle warm-gold curved arc accents */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 480 480"
+          fill="none"
+          className="pointer-events-none absolute -right-24 -bottom-24 h-[380px] w-[380px] text-brand-gold-light opacity-25 sm:-right-12 sm:-bottom-16 sm:h-[460px] sm:w-[460px]"
+        >
+          <circle
+            cx="240"
+            cy="240"
+            r="228"
+            stroke="currentColor"
+            strokeWidth="1.25"
+          />
+          <circle
+            cx="240"
+            cy="240"
+            r="172"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="6 6"
+          />
+          <circle
+            cx="240"
+            cy="240"
+            r="116"
+            stroke="currentColor"
+            strokeWidth="1.25"
+          />
+        </svg>
+
+        <div className="relative z-[1] mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
+          {/* Top 2-column grid */}
+          <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
             {/* Left Column */}
             <div>
-              <h1 className="text-balance text-[26px] font-bold leading-[1.14] tracking-tight text-brand-primary sm:text-4xl">
-                Find trusted businesses &amp; talent in the Kingdom community
-              </h1>
-              <p className="mt-2.5 max-w-xl text-pretty text-sm leading-relaxed text-ink-muted sm:text-base">
-                Connecting the kingdom community. Empowering purpose. Hire vetted
-                trades, creatives, and professionals directly on WhatsApp.
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-gold-light">
+                CONNECTING THE KINGDOM COMMUNITY. EMPOWERING PURPOSE.
               </p>
-
-              {pulseItems.length > 0 ? (
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-ink-muted tabular-nums">
-                  {pulseItems.map((item, idx) => (
-                    <span
-                      key={item}
-                      className="inline-flex items-center gap-x-4"
-                    >
-                      {idx > 0 ? (
-                        <span
-                          className="size-1.5 rounded-full bg-brand-signal"
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                      <span>{item}</span>
-                    </span>
-                  ))}
-                </div>
-              ) : null}
+              <h1 className="mt-3 text-balance text-3xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-[44px]">
+                Find trusted skills and services within your{" "}
+                <span className="text-brand-gold-light">church community.</span>
+              </h1>
+              <p className="mt-3.5 max-w-lg text-pretty text-sm leading-relaxed text-slate-200 sm:text-base">
+                Discover professionals, artisans and businesses from our church
+                family.
+              </p>
             </div>
 
-            {/* Right Column Trust Rail */}
-            <div className="hidden space-y-3 rounded-2xl border border-white/85 bg-white/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_4px_16px_-10px_rgba(6,78,41,0.14)] lg:block">
-              <div className="flex items-start gap-2.5">
-                <BadgeCheck
-                  className="mt-0.5 size-4 shrink-0 text-brand-signal"
-                  aria-hidden="true"
+            {/* Right Column: Dual Portrait Showcase */}
+            <div className="relative hidden pb-2 sm:block">
+              <div className="grid grid-cols-2 gap-3.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/hero-professional.jpg"
+                  alt="Professional member of the church community"
+                  className="aspect-[4/5] w-full rounded-2xl object-cover object-top shadow-lg ring-1 ring-white/15"
                 />
-                <p className="text-pretty text-xs leading-relaxed text-ink-muted">
-                  <span className="font-semibold text-ink-primary">
-                    Community verified
-                  </span>{" "}
-                  — Reviewed before going live
-                </p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/hero-artisan.jpg"
+                  alt="Skilled artisan member of the church community"
+                  className="aspect-[4/5] w-full rounded-2xl object-cover object-top shadow-lg ring-1 ring-white/15"
+                />
               </div>
-              <div className="flex items-start gap-2.5">
-                <ThumbsUp
-                  className="mt-0.5 size-4 shrink-0 text-brand-signal"
+
+              {/* Floating bottom-right badge */}
+              <div className="absolute -bottom-3 right-3 flex items-center gap-2.5 rounded-xl border border-brand-gold-light/30 bg-brand-navy-deep/95 px-3.5 py-2 shadow-lg">
+                <ShieldCheck
+                  className="size-5 shrink-0 text-brand-gold-light"
                   aria-hidden="true"
                 />
-                <p className="text-pretty text-xs leading-relaxed text-ink-muted">
-                  <span className="font-semibold text-ink-primary">
-                    Personally vouched
-                  </span>{" "}
-                  — Real recommendations from members
-                </p>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <MessageCircle
-                  className="mt-0.5 size-4 shrink-0 text-brand-signal"
-                  aria-hidden="true"
-                />
-                <p className="text-pretty text-xs leading-relaxed text-ink-muted">
-                  <span className="font-semibold text-ink-primary">
-                    Direct on WhatsApp
-                  </span>{" "}
-                  — No middlemen or fees
-                </p>
+                <div className="text-xs leading-tight">
+                  <div className="font-semibold text-white">
+                    Community-reviewed
+                  </div>
+                  <div className="font-medium text-brand-gold-light">
+                    profiles
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Anchored Search + Area Filter Dock */}
-          <div className="mt-5 sm:mt-6 rounded-[20px] border border-white/95 bg-white/90 p-1.5 text-ink-primary shadow-[0_0_0_1px_rgba(6,78,41,0.07),inset_0_1px_0_#ffffff,0_14px_30px_-14px_rgba(6,78,41,0.18)]">
-            <div className="grid gap-1.5 md:grid-cols-[1fr_220px]">
+          {/* Unified 3-Part Pill Search Dock */}
+          <form
+            onSubmit={handleSearchSubmit}
+            className="mt-8 rounded-2xl bg-white p-2 text-ink-primary shadow-[0_20px_44px_-16px_rgba(4,14,28,0.55)] lg:rounded-full"
+          >
+            <div className="grid gap-2 lg:grid-cols-[1.35fr_0.85fr_0.85fr_auto] lg:items-center">
+              {/* 1. Keyword Input */}
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted/70"
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted/75"
                   aria-hidden="true"
                 />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => handleQueryChange(e.target.value)}
-                  placeholder="Search skill, trade, role, or name (e.g. baker, engineer, React)..."
-                  aria-label="Search directory"
-                  className="min-h-[48px] w-full rounded-xl border border-transparent bg-transparent pr-11 pl-11 text-base text-ink-primary placeholder:text-ink-muted/70 focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/15 focus-visible:outline-none sm:min-h-[44px] sm:text-sm"
+                  placeholder="What service are you looking for?"
+                  aria-label="What service are you looking for?"
+                  className="min-h-[48px] w-full rounded-xl border border-transparent bg-transparent pr-10 pl-10 text-base text-ink-primary placeholder:text-sm placeholder:text-ink-muted/75 focus-visible:border-brand-navy/30 focus-visible:ring-3 focus-visible:ring-brand-navy/10 focus-visible:outline-none sm:min-h-[46px] sm:pr-11 sm:pl-11 sm:text-sm lg:rounded-full"
                 />
                 {query ? (
                   <button
                     type="button"
                     onClick={() => handleQueryChange("")}
                     aria-label="Clear search"
-                    className="absolute top-1/2 right-1.5 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-primary active:scale-[0.97]"
+                    className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy active:scale-[0.97]"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
 
-              <div className="border-t border-border-hairline/70 pt-1.5 md:border-t-0 md:border-l md:border-border-hairline/80 md:pt-0 md:pl-1.5">
+              {/* 2. Category Dropdown */}
+              <div className="border-t border-border-hairline pt-1.5 lg:border-t-0 lg:border-l lg:border-border-hairline lg:pt-0 lg:pl-2">
+                <SearchableSelect
+                  value={selectedCategory}
+                  onChange={handleCategoryChange}
+                  options={categoryOptions}
+                  leadingIcon={
+                    <LayoutGrid className="size-4" aria-hidden="true" />
+                  }
+                  searchPlaceholder="Search categories..."
+                  title="All Categories"
+                  ariaLabel="Filter by category"
+                  triggerClassName="border-transparent bg-transparent lg:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/70"
+                />
+              </div>
+
+              {/* 3. Location Dropdown */}
+              <div className="border-t border-border-hairline pt-1.5 lg:border-t-0 lg:border-l lg:border-border-hairline lg:pt-0 lg:pl-2">
                 <SearchableSelect
                   value={selectedArea}
                   onChange={handleAreaChange}
-                  options={[
-                    { value: "all", label: "All Areas" },
-                    ...availableAreas.map((a) => ({ value: a, label: a })),
-                  ]}
-                  leadingIcon={
-                    <MapPin className="size-4" aria-hidden="true" />
-                  }
-                  searchPlaceholder="Search Lagos areas..."
-                  title="Filter by Area"
-                  ariaLabel="Filter by area"
-                  triggerClassName="border-transparent bg-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/70"
+                  options={areaOptions}
+                  leadingIcon={<MapPin className="size-4" aria-hidden="true" />}
+                  searchPlaceholder="Search Lagos locations..."
+                  title="All Locations"
+                  ariaLabel="Filter by location"
+                  triggerClassName="border-transparent bg-transparent lg:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/70"
                 />
               </div>
+
+              {/* 4. Solid Warm Gold Submit */}
+              <button
+                type="submit"
+                className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-xl bg-brand-gold px-6 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97] lg:rounded-full"
+              >
+                Search directory
+              </button>
+            </div>
+          </form>
+
+          {/* Request Link Directly Below Search Dock */}
+          <Link
+            href="/request?new=1"
+            className="mt-3.5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-200 underline underline-offset-4 transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-gold-light"
+          >
+            I need help finding someone →
+          </Link>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          Section 2: "What do you need help with?" (6 Category Group Cards)
+         ===================================================================== */}
+      <section id="categories" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+        <h2 className="text-center text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl">
+          What do you need help with?
+        </h2>
+
+        <div className="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+          {CATEGORY_GROUPS.map((group) => {
+            const Icon = group.icon;
+            const isActive =
+              selectedGroup === group.id && selectedCategory === "all";
+            return (
+              <button
+                key={group.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => handleGroupToggle(group.id)}
+                className={`flex flex-col items-center justify-center gap-3 rounded-2xl border p-5 text-center shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                  isActive
+                    ? "border-brand-gold bg-brand-gold-soft/50 ring-2 ring-brand-gold/40"
+                    : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
+                }`}
+              >
+                <Icon
+                  className="size-8 shrink-0 text-brand-navy"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span className="text-sm font-bold leading-snug text-brand-navy">
+                  {group.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          Section 3: Warm Cream Trust Strip
+         ===================================================================== */}
+      <section
+        id="how-it-works"
+        className="mx-auto mt-8 max-w-6xl scroll-mt-24 px-4 sm:px-6"
+      >
+        <div className="rounded-2xl border border-brand-gold-border bg-brand-gold-soft px-6 py-4">
+          <div className="grid gap-4 md:grid-cols-3 md:divide-x md:divide-brand-gold-border">
+            <div className="flex items-center gap-3 md:justify-center md:pr-4">
+              <ShieldCheck
+                className="size-5 shrink-0 text-brand-navy"
+                aria-hidden="true"
+              />
+              <span className="text-sm font-semibold text-brand-navy">
+                Reviewed before publishing
+              </span>
+            </div>
+            <div className="flex items-center gap-3 md:justify-center md:px-4">
+              <MessageCircle
+                className="size-5 shrink-0 text-whatsapp"
+                aria-hidden="true"
+              />
+              <span className="text-sm font-semibold text-brand-navy">
+                Connect directly on WhatsApp
+              </span>
+            </div>
+            <div className="flex items-center gap-3 md:justify-center md:pl-4">
+              <Users
+                className="size-5 shrink-0 text-brand-navy"
+                aria-hidden="true"
+              />
+              <span className="text-sm font-semibold text-brand-navy">
+                Built to empower community talent
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* B. Single Category Discovery Layer & C. Member Grid */}
-      {profiles.length > 0 ? (
-        <>
-          {categoryCounts.length > 0 || hasVerifiedProfiles ? (
-            <div className="-mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-              {hasVerifiedProfiles ? (
-                <button
-                  type="button"
-                  aria-pressed={verifiedOnly}
-                  onClick={handleVerifiedToggle}
-                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
-                    verifiedOnly
-                      ? "border-brand-primary bg-brand-primary text-white liquid-cta-sheen"
-                      : "liquid-glass-pill text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/90"
-                  }`}
-                >
-                  <BadgeCheck
-                    aria-hidden="true"
-                    className={`size-4 shrink-0 ${
-                      verifiedOnly ? "text-white" : "text-brand-signal"
-                    }`}
-                  />
-                  <span>Verified Only</span>
-                </button>
-              ) : null}
+      {/* =====================================================================
+          Section 4: "Discover talent in our community"
+         ===================================================================== */}
+      <section
+        ref={resultsRef}
+        id="directory-results"
+        className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-12 sm:px-6"
+      >
+        <h2 className="text-center text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl">
+          Discover talent in our community
+        </h2>
 
-              <button
-                type="button"
-                aria-pressed={selectedCategory === "all"}
-                onClick={() => handleCategoryChange("all")}
-                className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-3.5 text-sm font-medium tabular-nums transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
-                  selectedCategory === "all"
-                    ? "border-brand-primary bg-brand-primary text-white liquid-cta-sheen"
-                    : "liquid-glass-pill text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/90"
-                }`}
-              >
-                All · {profiles.length}
-              </button>
+        {profiles.length > 0 ? (
+          <>
+            {/* Utility Row */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <p className="text-sm font-medium text-ink-muted tabular-nums">
+                  {hasActiveFilters
+                    ? `Showing ${filteredProfiles.length} of ${profiles.length}`
+                    : `${profiles.length} ${profiles.length === 1 ? "listing" : "listings"}${
+                        verifiedCount > 0 ? ` · ${verifiedCount} verified` : ""
+                      }`}
+                </p>
 
-              {categoryCounts.map(({ category, count }) => {
-                const active =
-                  selectedCategory.toLowerCase() === category.toLowerCase();
-                return (
+                {selectedCategory !== "all" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span>{selectedCategory}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCategoryChange("all")}
+                      aria-label={`Clear ${selectedCategory} filter`}
+                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ) : activeGroupObj ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span>{activeGroupObj.label}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleGroupToggle(activeGroupObj.id)}
+                      aria-label={`Clear ${activeGroupObj.label} filter`}
+                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ) : null}
+
+                {hasActiveFilters ? (
                   <button
-                    key={category}
                     type="button"
-                    aria-pressed={active}
-                    onClick={() => handleCategoryChange(category)}
-                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium tabular-nums transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
-                      active
-                        ? "border-brand-primary bg-brand-primary text-white liquid-cta-sheen"
-                        : "liquid-glass-pill text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/90"
+                    onClick={clearFilters}
+                    className="inline-flex min-h-[36px] items-center rounded-lg px-2 text-xs font-semibold text-brand-navy underline underline-offset-4 transition-[transform,color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover active:scale-[0.97]"
+                  >
+                    Reset filters
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {hasVerifiedProfiles ? (
+                  <button
+                    type="button"
+                    aria-pressed={verifiedOnly}
+                    onClick={handleVerifiedToggle}
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                      verifiedOnly
+                        ? "border-brand-navy bg-brand-navy text-white"
+                        : "border-border-hairline bg-bg-surface text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35"
                     }`}
                   >
-                    <CategoryIcon
-                      category={category}
+                    <BadgeCheck
+                      aria-hidden="true"
                       className={`size-3.5 shrink-0 ${
-                        active ? "text-white" : "text-brand-signal"
+                        verifiedOnly
+                          ? "text-brand-gold-light"
+                          : "text-brand-signal"
                       }`}
                     />
-                    <span>
-                      {category} · {count}
-                    </span>
+                    <span>Verified Only</span>
                   </button>
-                );
-              })}
-            </div>
-          ) : null}
+                ) : null}
 
-          {/* Results Count + Sort Row */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-medium text-ink-muted tabular-nums">
-              {hasActiveFilters
-                ? `Showing ${filteredProfiles.length} of ${profiles.length}`
-                : `${profiles.length} ${profiles.length === 1 ? "listing" : "listings"}${
-                    verifiedCount > 0 ? ` · ${verifiedCount} verified` : ""
-                  }`}
-            </p>
-            <div className="flex items-center gap-2">
-              {hasActiveFilters ? (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-sm font-semibold text-brand-primary transition-[transform,color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:underline active:scale-[0.97]"
-                >
-                  Reset filters
-                </button>
-              ) : null}
-              <div className="min-w-[172px]">
-                <SearchableSelect
-                  value={sortBy}
-                  onChange={(val) => handleSortChange(parseSortOption(val))}
-                  searchable={false}
-                  align="right"
-                  title="Sort listings"
-                  ariaLabel="Sort listings"
-                  leadingIcon={
-                    <ArrowUpDown className="size-4" aria-hidden="true" />
-                  }
-                  triggerClassName="min-h-[44px] shadow-[0_1px_2px_rgba(6,78,41,0.06)]"
-                  options={[
-                    { value: "default", label: "Sort: Featured" },
-                    { value: "vouched", label: "Most vouched" },
-                    { value: "newest", label: "Newest" },
-                  ]}
-                />
+                <div className="min-w-[172px]">
+                  <SearchableSelect
+                    value={sortBy}
+                    onChange={(val) => handleSortChange(parseSortOption(val))}
+                    searchable={false}
+                    align="right"
+                    title="Sort listings"
+                    ariaLabel="Sort listings"
+                    leadingIcon={
+                      <ArrowUpDown className="size-4" aria-hidden="true" />
+                    }
+                    triggerClassName="min-h-[40px] bg-bg-surface shadow-[0_1px_2px_rgba(11,36,68,0.05)]"
+                    options={[
+                      { value: "default", label: "Sort: Featured" },
+                      { value: "vouched", label: "Most vouched" },
+                      { value: "newest", label: "Newest" },
+                    ]}
+                  />
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Grid or No-Match State */}
-          {filteredProfiles.length === 0 ? (
-            <div className="mt-4 liquid-glass-card rounded-2xl p-8 text-center">
-              <h2 className="text-balance text-lg font-semibold text-ink-primary">
-                No matching listings found
-              </h2>
-              <p className="mx-auto mt-2 max-w-md text-pretty text-sm leading-relaxed text-ink-muted">
-                Try clearing your filters or post what you need in the open
-                service requests section below.
-              </p>
-              <div className="mt-6 flex justify-center">
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-hairline bg-white/80 px-5 text-sm font-semibold text-ink-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white active:scale-[0.97]"
-                >
-                  Reset filters
-                </button>
+            {/* Grid or No-Match State */}
+            {filteredProfiles.length === 0 ? (
+              <div className="mt-5 rounded-2xl border border-border-hairline bg-bg-surface p-8 text-center shadow-[var(--surface-shadow)]">
+                <h3 className="text-balance text-lg font-bold text-brand-navy">
+                  No matching listings found
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-pretty text-sm leading-relaxed text-ink-muted">
+                  Try clearing your filters or post what you need in the
+                  community request board below.
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-navy px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+                  >
+                    Reset filters
+                  </button>
+                  <Link
+                    href="/request?new=1"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-gold px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
+                  >
+                    Post a Need
+                  </Link>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredProfiles.map((profile) => (
-                <MemberCard key={profile.id} profile={profile} />
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        /* Cold-start Empty State */
-        <div className="mt-6 space-y-6">
-          <div className="flex flex-col gap-4 liquid-glass-card rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <div className="max-w-lg space-y-1">
-              <h2 className="text-balance text-lg font-semibold text-ink-primary">
-                Be one of the first businesses listed
-              </h2>
-              <p className="text-pretty text-sm leading-relaxed text-ink-muted">
-                Submit your business or skill to get featured when the directory
-                opens.
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-4">
-              <Link
-                href="/join"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white liquid-cta-sheen transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
-              >
-                Get Listed
-              </Link>
-              <Link
-                href="/request?new=1"
-                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-primary transition-colors duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
-              >
-                Post a service request
-              </Link>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h3 className="text-balance text-sm font-semibold text-ink-primary">
-              Explore categories ready for founding listings
-            </h3>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {POPULAR_EMPTY_CATEGORIES.map((cat) => (
+            ) : (
+              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredProfiles.map((profile) => (
+                  <MemberCard key={profile.id} profile={profile} />
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          /* Cold-start Empty State */
+          <div className="mt-6 space-y-6">
+            <div className="flex flex-col gap-4 rounded-2xl border border-border-hairline bg-bg-surface p-6 shadow-[var(--surface-shadow)] sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div className="max-w-lg space-y-1">
+                <h3 className="text-balance text-lg font-bold text-brand-navy">
+                  Be one of the first businesses listed
+                </h3>
+                <p className="text-pretty text-sm leading-relaxed text-ink-muted">
+                  Submit your business or skill to get featured in the
+                  KingdomLink directory.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
                 <Link
-                  key={cat}
-                  href={`/join?category=${encodeURIComponent(cat)}`}
-                  className="group flex items-start gap-3 liquid-glass-card rounded-2xl p-4 transition-[transform,box-shadow] duration-150 ease-[var(--ease-out)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_0_0_1px_rgba(6,78,41,0.14),inset_0_1px_0_rgba(255,255,255,0.98),0_12px_28px_-12px_rgba(6,78,41,0.14)]"
+                  href="/join"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-gold px-6 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
                 >
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary-soft text-brand-primary">
-                    <CategoryIcon category={cat} className="size-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold leading-snug text-ink-primary">
-                      {cat}
-                    </p>
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                      Claim first spot
-                    </p>
-                  </div>
+                  Get Listed
                 </Link>
-              ))}
+                <Link
+                  href="/request?new=1"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-navy px-5 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+                >
+                  Post a Need
+                </Link>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-balance text-sm font-semibold text-brand-navy">
+                Explore categories ready for founding listings
+              </h3>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {POPULAR_EMPTY_CATEGORIES.map((cat) => (
+                  <Link
+                    key={cat}
+                    href={`/join?category=${encodeURIComponent(cat)}`}
+                    className="group flex items-start gap-3 rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow] duration-150 ease-[var(--ease-out)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
+                  >
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary-soft text-brand-navy">
+                      <CategoryIcon category={cat} className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold leading-snug text-brand-navy">
+                        {cat}
+                      </p>
+                      <p className="mt-0.5 text-xs text-ink-muted">
+                        Claim first spot
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </section>
 
-      {/* D. Live Open Service Requests Section */}
-      <section className="mt-12 border-t border-border-hairline/80 pt-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-balance text-xl font-bold text-ink-primary">
-              Open service requests
-            </h2>
-            <p className="mt-1 text-pretty text-sm text-ink-muted">
-              Need something specific? Post a request or pitch an open job
-              directly on WhatsApp.
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2.5">
+      {/* =====================================================================
+          Section 5: Dark Royal Navy CTA Banner + Live Open Service Requests
+         ===================================================================== */}
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B2444] via-[#103059] to-[#0A2240] px-6 py-7 text-white shadow-md sm:px-10 sm:py-8">
+          <div className="relative z-[1] flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-start gap-4 md:items-center md:gap-5">
+              <Users
+                className="size-10 shrink-0 text-brand-gold-light"
+                aria-hidden="true"
+              />
+              <div
+                className="hidden h-12 w-0.5 shrink-0 bg-brand-gold-light/60 md:block"
+                aria-hidden="true"
+              />
+              <div>
+                <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                  Have a need? Let the community help.
+                </h2>
+                <p className="mt-1 text-sm text-slate-200">
+                  Post a request and our youth executives will connect you with
+                  the right person.
+                </p>
+              </div>
+            </div>
+
             <Link
               href="/request?new=1"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white liquid-cta-sheen transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-hover active:scale-[0.97]"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-brand-gold px-7 text-sm font-bold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-gold-hover active:scale-[0.97]"
             >
-              Post a Request
+              <span>Post a Need →</span>
             </Link>
-            {openRequests.length > 0 ? (
+          </div>
+        </div>
+
+        {/* Live Open Service Requests */}
+        {displayedRequests.length > 0 ? (
+          <div className="mt-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-extrabold tracking-tight text-brand-navy sm:text-xl">
+                  Open service requests
+                </h3>
+                <p className="mt-0.5 text-sm text-ink-muted">
+                  Pitch an open community request directly on WhatsApp.
+                </p>
+              </div>
               <Link
                 href="/request"
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-white/80 px-4 text-sm font-semibold text-ink-primary tabular-nums transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white active:scale-[0.97]"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-brand-navy/30 bg-bg-surface px-4 text-sm font-semibold text-brand-navy tabular-nums transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
               >
                 <span>View all ({openRequests.length})</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
-            ) : null}
-          </div>
-        </div>
+            </div>
 
-        {displayedRequests.length > 0 ? (
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {displayedRequests.map((req) => (
-              <article
-                key={req.id}
-                className="flex flex-col justify-between liquid-glass-card rounded-2xl p-5"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                    <span className="font-semibold text-ink-primary">
-                      Posted by {getFirstName(req.requester_name)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Clock className="size-3.5" aria-hidden="true" />
-                      <span>{formatRelativeTime(req.created_at, now)}</span>
-                    </span>
-                  </div>
-
-                  <p className="mt-2.5 line-clamp-3 text-pretty text-sm leading-relaxed font-medium text-ink-primary">
-                    {req.need_description}
-                  </p>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-ink-primary">
-                      <MapPin
-                        className="size-3.5 text-ink-muted"
-                        aria-hidden="true"
-                      />
-                      <span>{req.location}</span>
-                    </span>
-                    {req.budget_or_urgency ? (
-                      <span className="rounded-lg border border-brand-accent/15 bg-brand-accent-soft px-2.5 py-1 font-medium text-brand-accent-text">
-                        {req.budget_or_urgency}
+            <div className="mt-5 grid gap-4 md:grid-cols-3">
+              {displayedRequests.map((req) => (
+                <article
+                  key={req.id}
+                  className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-5 shadow-[var(--surface-shadow)]"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                      <span className="font-semibold text-brand-navy">
+                        Posted by {getFirstName(req.requester_name)}
                       </span>
-                    ) : null}
-                  </div>
-                </div>
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Clock className="size-3.5" aria-hidden="true" />
+                        <span>{formatRelativeTime(req.created_at, now)}</span>
+                      </span>
+                    </div>
 
-                <div className="mt-4 border-t border-border-hairline/80 pt-3.5">
-                  <button
-                    type="button"
-                    onClick={() => setPitchTarget(req)}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-primary bg-white/80 px-4 text-sm font-semibold text-brand-primary transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white active:scale-[0.97]"
-                  >
-                    <MessageCircle className="size-4" aria-hidden="true" />
-                    <span>Pitch for this job</span>
-                  </button>
-                </div>
-              </article>
-            ))}
+                    <p className="mt-2.5 line-clamp-3 text-pretty text-sm font-medium leading-relaxed text-ink-primary">
+                      {req.need_description}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-brand-navy">
+                        <MapPin
+                          className="size-3.5 text-brand-navy/70"
+                          aria-hidden="true"
+                        />
+                        <span>{req.location}</span>
+                      </span>
+                      {req.budget_or_urgency ? (
+                        <span className="rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-medium text-brand-gold-text">
+                          {req.budget_or_urgency}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 border-t border-border-hairline pt-3.5">
+                    <button
+                      type="button"
+                      onClick={() => setPitchTarget(req)}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-navy/35 bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+                    >
+                      <MessageCircle className="size-4" aria-hidden="true" />
+                      <span>Pitch for this job</span>
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         ) : null}
       </section>

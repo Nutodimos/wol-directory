@@ -1,15 +1,29 @@
 import Image from "next/image";
 
-export function OrvilynCredit() {
+interface OrvilynCreditProps {
+  inverted?: boolean;
+}
+
+export function OrvilynCredit({ inverted = false }: OrvilynCreditProps) {
   return (
     <a
       href="https://orvilyn.com"
       target="_blank"
       rel="noopener noreferrer"
-      className="group inline-flex items-center gap-1.5 text-xs text-slate-500 transition-colors duration-150 hover:text-slate-700"
+      className={
+        inverted
+          ? "group inline-flex items-center gap-1.5 text-xs text-slate-300 transition-colors duration-150 ease-[var(--ease-out)] hover:text-white"
+          : "group inline-flex items-center gap-1.5 text-xs text-slate-500 transition-colors duration-150 ease-[var(--ease-out)] hover:text-slate-700"
+      }
     >
       <span>Built by</span>
-      <span className="inline-flex items-center gap-1 font-semibold text-[#E85A06] group-hover:text-[#FF6A13] group-hover:underline">
+      <span
+        className={
+          inverted
+            ? "inline-flex items-center gap-1 font-semibold text-[#FF7A26] transition-colors duration-150 ease-[var(--ease-out)] group-hover:text-[#FF914D] group-hover:underline"
+            : "inline-flex items-center gap-1 font-semibold text-[#E85A06] transition-colors duration-150 ease-[var(--ease-out)] group-hover:text-[#FF6A13] group-hover:underline"
+        }
+      >
         <Image
           src="/brand/orvilyn-mark.png"
           alt="Orvilyn logo"
