@@ -112,14 +112,6 @@ const POPULAR_EMPTY_CATEGORIES = [
   "Hair & Beauty",
 ] as const;
 
-const QUICK_FIND_FALLBACK_CATEGORIES = [
-  "Catering & Baking",
-  "Electrical & Solar",
-  "Tailoring & Fashion",
-  "Software & Tech",
-  "Plumbing",
-] as const;
-
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "M";
@@ -398,24 +390,6 @@ export function DirectoryExplorer({
     return map;
   }, [profiles]);
 
-  const quickFindCategories = useMemo(() => {
-    const topFromProfiles = Array.from(categoryCounts.values())
-      .sort((a, b) => b.count - a.count)
-      .map((entry) => entry.label)
-      .slice(0, 5);
-
-    const seen = new Set(topFromProfiles.map((c) => c.toLowerCase()));
-    const combined = [...topFromProfiles];
-    for (const fallback of QUICK_FIND_FALLBACK_CATEGORIES) {
-      if (combined.length >= 5) break;
-      if (!seen.has(fallback.toLowerCase())) {
-        seen.add(fallback.toLowerCase());
-        combined.push(fallback);
-      }
-    }
-    return combined;
-  }, [categoryCounts]);
-
   const savedProfiles = useMemo(() => {
     const byId = new Map(profiles.map((p) => [p.id, p]));
     return savedIds
@@ -533,17 +507,6 @@ export function DirectoryExplorer({
     setSelectedCategory(category);
     setSelectedGroup("all");
     syncUrl({ cat: category, group: "all" });
-  }
-
-  function handleQuickFindCategory(category: string) {
-    const isSame = selectedCategory.toLowerCase() === category.toLowerCase();
-    const nextCategory = isSame ? "all" : category;
-    setSelectedCategory(nextCategory);
-    setSelectedGroup("all");
-    syncUrl({ cat: nextCategory, group: "all" });
-    if (!isSame) {
-      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
   }
 
   function handleGroupToggle(groupId: CategoryGroupId) {
@@ -846,42 +809,15 @@ export function DirectoryExplorer({
         </div>
       </section>
 
-      {/* Instant Quick-Find Pills & Need Request Link below Hero Search Dock */}
-      <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:pt-14">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {quickFindCategories.map((cat) => {
-              const isSelected =
-                selectedCategory.toLowerCase() === cat.toLowerCase();
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => handleQuickFindCategory(cat)}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
-                    isSelected
-                      ? "border-brand-navy bg-brand-navy text-white"
-                      : "border-border-hairline bg-bg-surface text-brand-navy shadow-[0_1px_2px_rgba(11,36,68,0.04)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft"
-                  }`}
-                >
-                  <CategoryIcon
-                    category={cat}
-                    className={`size-3.5 shrink-0 ${
-                      isSelected ? "text-brand-gold-light" : "text-brand-navy/75"
-                    }`}
-                  />
-                  <span>{cat}</span>
-                </button>
-              );
-            })}
-          </div>
-
+      {/* Need Request Link below Hero Search Dock */}
+      <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 lg:pt-14">
+        <div className="flex justify-start lg:justify-end">
           <Link
             href="/request?new=1"
-            className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-brand-navy underline underline-offset-4 transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover"
+            className="inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-brand-navy underline underline-offset-4 transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-primary-hover"
           >
-            <span>I need help finding someone →</span>
+            <span>I need help finding someone</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -889,7 +825,7 @@ export function DirectoryExplorer({
       {/* =====================================================================
           Section 2: "What do you need help with?" (6 Category Group Cards + Sub-Category Strip)
          ===================================================================== */}
-      <section id="categories" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+      <section id="categories" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <h2 className="text-center text-2xl font-bold tracking-tight text-brand-navy sm:text-3xl">
           What do you need help with?
         </h2>
