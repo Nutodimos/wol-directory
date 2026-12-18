@@ -6,7 +6,7 @@ import {
   Image as ImageIcon,
   MapPin,
   MessageCircle,
-  ThumbsUp,
+  Star,
 } from "lucide-react";
 import type { ProfileRow } from "@/types/database";
 import { buildWhatsAppUrl } from "@/lib/phone";
@@ -41,6 +41,7 @@ export function MemberCard({
   const avatarPhoto = optimizeImageUrl(profile.avatar_url, "avatar");
   const thumbnailPhoto = avatarPhoto || coverPhoto;
   const workPhotoCount = profile.work_photos.length;
+  const formattedRating = Number(profile.average_rating || 5).toFixed(1);
   const firstName = profile.full_name.trim().split(/\s+/)[0] || "there";
   const whatsappMessage =
     profile.track === "corporate"
@@ -49,8 +50,8 @@ export function MemberCard({
   const whatsappUrl = buildWhatsAppUrl(profile.phone_whatsapp, whatsappMessage);
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] sm:p-5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]">
-      <div>
+    <article className="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] sm:p-5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]">
+      <div className="min-w-0">
         <div className="flex items-start justify-between gap-2">
           <Link
             href={`/member/${profile.slug}`}
@@ -109,7 +110,7 @@ export function MemberCard({
                 ) : null}
               </div>
 
-              <p className="mt-0.5 line-clamp-1 text-sm font-medium text-ink-muted">
+              <p className="mt-0.5 line-clamp-1 break-words [overflow-wrap:anywhere] text-sm font-medium text-ink-muted">
                 {profile.headline || profile.category}
               </p>
 
@@ -127,16 +128,17 @@ export function MemberCard({
               ) : null}
 
               {profile.recommendation_count > 0 ? (
-                <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-brand-navy tabular-nums">
-                  <ThumbsUp
-                    className="size-3.5 shrink-0 text-brand-navy/80"
+                <div
+                  aria-label={`Rated ${formattedRating} out of 5 from ${profile.recommendation_count} ${profile.recommendation_count === 1 ? "rating" : "ratings"}`}
+                  className="mt-1 flex min-w-0 items-center gap-1 text-xs font-semibold text-brand-navy tabular-nums"
+                >
+                  <Star
+                    className="size-3.5 shrink-0 fill-brand-gold text-brand-gold"
                     aria-hidden="true"
                   />
-                  <span>
-                    {profile.recommendation_count}{" "}
-                    {profile.recommendation_count === 1
-                      ? "Recommendation"
-                      : "Recommendations"}
+                  <span>{formattedRating}</span>
+                  <span className="font-medium text-ink-muted">
+                    ({profile.recommendation_count})
                   </span>
                 </div>
               ) : (
@@ -204,28 +206,28 @@ export function MemberCard({
 
       {/* Bottom Action Row */}
       <div
-        className={`mt-4 border-t border-border-hairline/70 pt-3 ${
+        className={`mt-4 min-w-0 border-t border-border-hairline/70 pt-3 ${
           onQuickView ? "flex items-center gap-2" : "grid grid-cols-2 gap-2.5"
         }`}
       >
         <Link
           href={`/member/${profile.slug}`}
-          className={`inline-flex min-h-[42px] items-center justify-center rounded-xl border border-brand-navy/35 bg-white px-3 text-xs font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97] ${
+          className={`inline-flex min-h-[42px] min-w-0 items-center justify-center rounded-xl border border-brand-navy/35 bg-white px-2 text-xs font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy sm:px-3 sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97] ${
             onQuickView ? "flex-1" : ""
           }`}
         >
-          View profile
+          <span className="truncate">View profile</span>
         </Link>
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] ${
+          className={`inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-2 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy sm:px-3 sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] ${
             onQuickView ? "flex-1" : ""
           }`}
         >
           <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
-          <span>Message</span>
+          <span className="truncate">Message</span>
         </a>
         {onQuickView ? (
           <button

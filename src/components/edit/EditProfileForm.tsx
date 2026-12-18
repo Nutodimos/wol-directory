@@ -790,14 +790,14 @@ export function EditProfileForm({ token, profile }: EditProfileFormProps) {
               {skills.map((skill) => (
                 <span
                   key={skill}
-                  className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 pr-1 pl-3 text-sm font-medium text-slate-800"
+                  className="inline-flex min-h-[44px] max-w-full items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 pr-1 pl-3 text-sm font-medium text-slate-800"
                 >
-                  <span>{skill}</span>
+                  <span className="min-w-0 break-words">{skill}</span>
                   <button
                     type="button"
                     onClick={() => removeSkill(skill)}
                     aria-label={`Remove ${skill}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition-transform duration-150 ease-out hover:bg-slate-200 hover:text-slate-900 active:scale-[0.97]"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-transform duration-150 ease-out hover:bg-slate-200 hover:text-slate-900 active:scale-[0.97]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -819,13 +819,13 @@ export function EditProfileForm({ token, profile }: EditProfileFormProps) {
                 }
               }}
               placeholder="Type a skill and press Enter or comma (e.g. Solar Panels, Inverter Repair)"
-              className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+              className="min-h-[44px] w-full min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
             />
             <button
               type="button"
               onClick={() => addSkillsFromRaw(skillInput)}
               disabled={!skillInput.trim() || skills.length >= 15}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-out hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-transform duration-150 ease-out hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
               <span>Add</span>

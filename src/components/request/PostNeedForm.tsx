@@ -312,7 +312,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <label
             htmlFor="need-name"
             className="block text-sm font-semibold text-brand-navy"
@@ -339,7 +339,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
           ) : null}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <label
             htmlFor="need-whatsapp"
             className="block text-sm font-semibold text-brand-navy"
@@ -384,7 +384,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
           className="grid gap-2.5 sm:grid-cols-2"
         >
           <label
-            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy ${
+            className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border p-4 transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy ${
               !keepPrivate
                 ? "border-brand-navy bg-brand-primary-soft/65"
                 : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/50"
@@ -398,7 +398,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
               onChange={() => setKeepPrivate(false)}
               className="mt-0.5 h-4 w-4 shrink-0 accent-brand-navy focus:outline-none"
             />
-            <span className="space-y-1 text-sm">
+            <span className="min-w-0 space-y-1 text-sm">
               <span className="flex items-center gap-1.5 font-semibold text-brand-navy">
                 <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Public on Open Requests</span>
@@ -411,7 +411,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
           </label>
 
           <label
-            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy ${
+            className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border p-4 transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-navy ${
               keepPrivate
                 ? "border-brand-navy bg-brand-primary-soft/65"
                 : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle/50"
@@ -425,7 +425,7 @@ export function PostNeedForm({ onSuccess, onViewBoard }: PostNeedFormProps) {
               onChange={() => setKeepPrivate(true)}
               className="mt-0.5 h-4 w-4 shrink-0 accent-brand-navy focus:outline-none"
             />
-            <span className="space-y-1 text-sm">
+            <span className="min-w-0 space-y-1 text-sm">
               <span className="flex items-center gap-1.5 font-semibold text-brand-navy">
                 <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Private — Match via Team</span>

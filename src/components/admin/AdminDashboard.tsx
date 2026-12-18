@@ -22,6 +22,7 @@ import {
   RotateCw,
   Search,
   ShieldCheck,
+  Star,
   X,
 } from "lucide-react";
 import type {
@@ -356,7 +357,8 @@ export function AdminDashboard({
       "Email",
       "Service Areas",
       "Skills",
-      "Vouches",
+      "Ratings",
+      "Avg Rating",
       "Submitted",
       "Reviewed By",
       "Reviewed At",
@@ -375,6 +377,9 @@ export function AdminDashboard({
       p.service_areas.join("; "),
       (p.skills ?? []).join("; "),
       p.recommendation_count,
+      p.recommendation_count > 0
+        ? Number(p.average_rating || 5).toFixed(1)
+        : "",
       p.created_at,
       p.reviewed_by_email ?? "",
       p.reviewed_at ?? "",
@@ -493,7 +498,7 @@ export function AdminDashboard({
 
     setFeedback({
       type: "success",
-      message: `Vouch marked as ${status}.`,
+      message: `Rating marked as ${status}.`,
     });
     router.refresh();
   }
@@ -607,7 +612,7 @@ export function AdminDashboard({
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-ink-muted">Vouches</p>
+            <p className="text-xs font-semibold text-ink-muted">Ratings</p>
             <span className="text-xs font-medium text-ink-muted">Pending</span>
           </div>
           <p className="mt-2 text-3xl font-bold text-brand-navy tabular-nums">
@@ -697,7 +702,7 @@ export function AdminDashboard({
             },
             {
               id: "recommendations",
-              label: "Vouches",
+              label: "Ratings",
               badge: counts.pendingRecs,
             },
             {
@@ -1015,10 +1020,12 @@ export function AdminDashboard({
                                   handleProfileStatus(profile, "approved", false)
                                 }
                                 disabled={isBusy}
-                                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
+                                className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
                               >
                                 <Check className="h-4 w-4 shrink-0" />
-                                <span>Approve (Community)</span>
+                                <span className="truncate">
+                                  Approve (Community)
+                                </span>
                               </button>
 
                               <a
@@ -1029,10 +1036,10 @@ export function AdminDashboard({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() => setConfirmAction(null)}
-                                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-lime/30 bg-brand-lime-soft px-3 text-sm font-semibold text-brand-lime-text transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-lime-soft/75 active:scale-[0.97]"
+                                className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-brand-lime/30 bg-brand-lime-soft px-3 text-sm font-semibold text-brand-lime-text transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-lime-soft/75 active:scale-[0.97]"
                               >
                                 <MessageCircle className="h-4 w-4 shrink-0" />
-                                <span>WhatsApp</span>
+                                <span className="truncate">WhatsApp</span>
                               </a>
                             </div>
                           </>
@@ -1050,7 +1057,7 @@ export function AdminDashboard({
                                 void handleToggleVerified(profile);
                               }}
                               disabled={isBusy}
-                              className={`inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                              className={`inline-flex min-h-[48px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
                                 isConfirmingUnverify
                                   ? "bg-brand-accent text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-text"
                                   : profile.is_verified
@@ -1059,7 +1066,7 @@ export function AdminDashboard({
                               }`}
                             >
                               <BadgeCheck className="h-4 w-4 shrink-0" />
-                              <span>
+                              <span className="truncate">
                                 {isConfirmingUnverify
                                   ? "Confirm?"
                                   : profile.is_verified
@@ -1073,13 +1080,13 @@ export function AdminDashboard({
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setConfirmAction(null)}
-                              className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
+                              className="inline-flex min-h-[48px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] sm:text-sm"
                             >
                               <MessageCircle
                                 aria-hidden="true"
                                 className="h-4 w-4 shrink-0"
                               />
-                              <span>
+                              <span className="truncate">
                                 {editToken
                                   ? "Send Live + Edit Link"
                                   : "Send Live Link"}
@@ -1096,9 +1103,9 @@ export function AdminDashboard({
                               setEditingProfile(profile);
                             }}
                             disabled={isBusy}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                            className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-2 text-xs font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:px-3 sm:text-sm"
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil className="h-4 w-4 shrink-0" />
                             <span>Edit</span>
                           </button>
 
@@ -1108,9 +1115,9 @@ export function AdminDashboard({
                               handleProfileStatus(profile, "paused")
                             }
                             disabled={isBusy || profile.status === "paused"}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                            className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-2 text-xs font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:px-3 sm:text-sm"
                           >
-                            <Pause className="h-4 w-4" />
+                            <Pause className="h-4 w-4 shrink-0" />
                             <span>Pause</span>
                           </button>
 
@@ -1126,13 +1133,13 @@ export function AdminDashboard({
                               void handleProfileStatus(profile, "rejected");
                             }}
                             disabled={isBusy || profile.status === "rejected"}
-                            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                            className={`inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:px-3 sm:text-sm ${
                               isConfirmingReject
                                 ? "bg-brand-accent text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-text"
                                 : "border border-brand-accent/25 bg-brand-accent-soft text-brand-accent-text [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-soft/75"
                             }`}
                           >
-                            <X className="h-4 w-4" />
+                            <X className="h-4 w-4 shrink-0" />
                             <span>{isConfirmingReject ? "Confirm?" : "Reject"}</span>
                           </button>
                         </div>
@@ -1220,7 +1227,7 @@ export function AdminDashboard({
         </div>
       ) : null}
 
-      {/* TAB 2: VOUCHES */}
+      {/* TAB 2: RATINGS */}
       {activeTab === "recommendations" ? (
         <div className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1260,8 +1267,8 @@ export function AdminDashboard({
                 type="search"
                 value={recSearch}
                 onChange={(e) => setRecSearch(e.target.value)}
-                placeholder="Search voucher, member, note..."
-                aria-label="Search vouches"
+                placeholder="Search reviewer, member, note..."
+                aria-label="Search ratings"
                 className="min-h-[44px] w-full rounded-xl border border-border-hairline bg-bg-surface pr-11 pl-10 text-base text-ink-primary placeholder:text-ink-muted/65 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
               />
               {recSearch ? (
@@ -1279,7 +1286,7 @@ export function AdminDashboard({
 
           {filteredRecommendations.length === 0 ? (
             <div className="liquid-glass-card rounded-2xl p-8 text-center text-sm text-ink-muted">
-              No vouches in this view.
+              No ratings in this view.
             </div>
           ) : (
             <div className="space-y-4">
@@ -1298,16 +1305,35 @@ export function AdminDashboard({
                     key={rec.id}
                     className="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 lg:flex-row lg:items-center"
                   >
-                    <div className="space-y-2">
+                    <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-bold text-brand-navy">
                           {rec.recommender_name}
                         </span>
-                        <span className="text-xs text-ink-muted">
-                          vouched for
-                        </span>
+                        <span className="text-xs text-ink-muted">rated</span>
                         <span className="text-sm font-bold text-brand-navy">
                           {target?.full_name ?? "Member"}
+                        </span>
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2 py-0.5 text-xs font-semibold text-brand-gold-text tabular-nums"
+                          aria-label={`Rated ${rec.rating ?? 5} out of 5`}
+                        >
+                          <span
+                            className="inline-flex items-center gap-0.5"
+                            aria-hidden="true"
+                          >
+                            {[1, 2, 3, 4, 5].map((starValue) => (
+                              <Star
+                                key={starValue}
+                                className={`h-3 w-3 ${
+                                  starValue <= (rec.rating ?? 5)
+                                    ? "fill-brand-gold text-brand-gold"
+                                    : "text-brand-gold-text/30"
+                                }`}
+                              />
+                            ))}
+                          </span>
+                          <span>{rec.rating ?? 5}/5</span>
                         </span>
                         <span
                           className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${statusBadgeStyle(rec.status)}`}
@@ -1342,9 +1368,9 @@ export function AdminDashboard({
                           type="button"
                           onClick={() => handleRecStatus(rec, "approved")}
                           disabled={isBusy || rec.status === "approved"}
-                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3.5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
+                          className="inline-flex min-h-[48px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-3.5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-whatsapp-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
                         >
-                          <Check className="h-4 w-4" />
+                          <Check className="h-4 w-4 shrink-0" />
                           <span>Approve</span>
                         </button>
 
@@ -1353,9 +1379,9 @@ export function AdminDashboard({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => setConfirmAction(null)}
-                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-lime/30 bg-brand-lime-soft px-3.5 text-sm font-semibold text-brand-lime-text transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-lime-soft/75 active:scale-[0.97]"
+                          className="inline-flex min-h-[48px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-brand-lime/30 bg-brand-lime-soft px-3.5 text-sm font-semibold text-brand-lime-text transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-lime-soft/75 active:scale-[0.97]"
                         >
-                          <MessageCircle className="h-4 w-4" />
+                          <MessageCircle className="h-4 w-4 shrink-0" />
                           <span>WhatsApp</span>
                         </a>
                       </div>
@@ -1364,9 +1390,9 @@ export function AdminDashboard({
                         <a
                           href={buildTelUrl(rec.recommender_phone)}
                           onClick={() => setConfirmAction(null)}
-                          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
+                          className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
                         >
-                          <Phone className="h-4 w-4" />
+                          <Phone className="h-4 w-4 shrink-0" />
                           <span>Call</span>
                         </a>
 
@@ -1380,13 +1406,13 @@ export function AdminDashboard({
                             void handleRecStatus(rec, "rejected");
                           }}
                           disabled={isBusy || rec.status === "rejected"}
-                          className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+                          className={`inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
                             isConfirmingReject
                               ? "bg-brand-accent text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-text"
                               : "border border-brand-accent/25 bg-brand-accent-soft text-brand-accent-text [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-accent-soft/75"
                           }`}
                         >
-                          <X className="h-4 w-4" />
+                          <X className="h-4 w-4 shrink-0" />
                           <span>{isConfirmingReject ? "Confirm?" : "Reject"}</span>
                         </button>
                       </div>
@@ -1560,10 +1586,10 @@ export function AdminDashboard({
                             type="button"
                             onClick={() => handleRequestStatus(req, "matched")}
                             disabled={isBusy}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50"
+                            className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50"
                           >
-                            <Check className="h-4 w-4 text-brand-signal" />
-                            <span>Mark Matched</span>
+                            <Check className="h-4 w-4 shrink-0 text-brand-signal" />
+                            <span className="truncate">Mark Matched</span>
                           </button>
                         ) : null}
 
@@ -1572,11 +1598,11 @@ export function AdminDashboard({
                             type="button"
                             onClick={() => handleRequestStatus(req, "closed")}
                             disabled={isBusy}
-                            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50 ${
+                            className={`inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50 ${
                               req.status === "matched" ? "col-span-2" : ""
                             }`}
                           >
-                            <X className="h-4 w-4" />
+                            <X className="h-4 w-4 shrink-0" />
                             <span>Close</span>
                           </button>
                         ) : (
@@ -1584,7 +1610,7 @@ export function AdminDashboard({
                             type="button"
                             onClick={() => handleRequestStatus(req, "open")}
                             disabled={isBusy}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50"
+                            className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-3 text-sm font-semibold text-brand-navy transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97] disabled:opacity-50"
                           >
                             <span>Reopen</span>
                           </button>

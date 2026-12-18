@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   const rate = checkRateLimit(request, "recommendations:create", 10, 15 * 60 * 1000);
   if (!rate.allowed) {
     return NextResponse.json(
-      { error: "Too many recommendations submitted. Please try again shortly." },
+      { error: "Too many ratings submitted. Please try again shortly." },
       { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
     );
   }
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Recommendations are temporarily unavailable. Please try again shortly.",
+          "Ratings are temporarily unavailable. Please try again shortly.",
       },
       { status: 503 },
     );
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
     if (profileError) {
       console.error("Error verifying target profile:", profileError);
       return NextResponse.json(
-        { error: "Could not submit your recommendation. Please try again." },
+        { error: "Could not submit your rating. Please try again." },
         { status: 500 },
       );
     }
@@ -92,30 +92,32 @@ export async function POST(request: NextRequest) {
       recommender_name: data.recommender_name,
       recommender_phone: normalizedPhone,
       note: data.note ? data.note : null,
+      rating: data.rating,
       status: "pending",
     });
 
     if (error) {
-      console.error("Failed to insert recommendation:", error);
+      console.error("Failed to insert rating:", error);
       return NextResponse.json(
-        { error: "Could not submit your recommendation. Please try again." },
+        { error: "Could not submit your rating. Please try again." },
         { status: 500 },
       );
     }
 
     const details: Array<{ label: string; value: string }> = [
-      { label: "Recommender", value: data.recommender_name },
-      { label: "For Member", value: targetProfile.full_name },
+      { label: "Member", value: targetProfile.full_name },
+      { label: "Rating", value: `${data.rating} / 5` },
+      { label: "Reviewer", value: data.recommender_name },
       { label: "Phone", value: normalizedPhone },
     ];
     if (data.note) {
-      details.push({ label: "Note", value: data.note });
+      details.push({ label: "Review", value: data.note });
     }
 
     after(() =>
       notifyAdmins({
         kind: "recommendation",
-        title: `New vouch for ${targetProfile.full_name}`,
+        title: `New ${data.rating}-star rating for ${targetProfile.full_name}`,
         summary: `Submitted by ${data.recommender_name}`,
         details,
       }),
@@ -123,9 +125,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (err) {
-    console.error("Unexpected error submitting recommendation:", err);
+    console.error("Unexpected error submitting rating:", err);
     return NextResponse.json(
-      { error: "Could not submit your recommendation. Please try again." },
+      { error: "Could not submit your rating. Please try again." },
       { status: 500 },
     );
   }

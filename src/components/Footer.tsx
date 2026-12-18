@@ -19,11 +19,11 @@ const CATEGORY_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="relative z-10 bg-[#081C36] text-white">
+    <footer className="relative z-10 overflow-x-clip bg-[#081C36] text-white">
       <div className="mx-auto hidden max-w-6xl px-6 py-12 md:block">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Column 1: Brand & Motto */}
-          <div className="space-y-4 md:col-span-4">
+          <div className="min-w-0 space-y-4 md:col-span-4">
             <Link
               href="/"
               className="inline-flex rounded-xl transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-light"
@@ -36,7 +36,7 @@ export function Footer() {
           </div>
 
           {/* Column 2: Quick Links */}
-          <div className="space-y-3 md:col-span-2">
+          <div className="min-w-0 space-y-3 md:col-span-2">
             <h2 className="text-sm font-semibold text-white">Quick Links</h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               {QUICK_LINKS.map((item) => (
@@ -53,7 +53,7 @@ export function Footer() {
           </div>
 
           {/* Column 3: Categories */}
-          <div className="space-y-3 md:col-span-3">
+          <div className="min-w-0 space-y-3 md:col-span-3">
             <h2 className="text-sm font-semibold text-white">Categories</h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               {CATEGORY_LINKS.map((item) => (
@@ -78,7 +78,7 @@ export function Footer() {
           </div>
 
           {/* Column 4: Stay Connected */}
-          <div className="space-y-4 md:col-span-3">
+          <div className="min-w-0 space-y-4 md:col-span-3">
             <h2 className="text-sm font-semibold text-white">Stay Connected</h2>
             <div className="flex items-center gap-2.5">
               {/* Facebook (dormant) */}
@@ -180,7 +180,7 @@ export function Footer() {
       <div className="border-t border-white/10 px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-slate-300">
           <span>© 2026 KingdomLink</span>
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Link
               href="/admin"
               className="rounded-sm font-medium text-slate-200 transition-colors duration-150 ease-[var(--ease-out)] hover:text-brand-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-light"

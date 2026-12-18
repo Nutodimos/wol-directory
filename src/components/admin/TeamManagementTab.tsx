@@ -237,7 +237,7 @@ export function TeamManagementTab({
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="exec@example.com"
                 disabled={inviting}
-                className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
+                className="min-h-[44px] w-full min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
@@ -257,7 +257,7 @@ export function TeamManagementTab({
             </form>
             <p className="mt-2.5 text-xs text-slate-600">
               New teammates are added as Admins and can review listings,
-              vouches, and requests.
+              ratings, and requests.
             </p>
           </>
         ) : (

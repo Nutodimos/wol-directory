@@ -14,6 +14,7 @@ export async function getApprovedProfiles(): Promise<ProfileRow[]> {
     .select("*")
     .eq("status", "approved")
     .order("is_verified", { ascending: false })
+    .order("average_rating", { ascending: false })
     .order("recommendation_count", { ascending: false })
     .order("created_at", { ascending: false });
 
@@ -22,7 +23,10 @@ export async function getApprovedProfiles(): Promise<ProfileRow[]> {
     return [];
   }
 
-  return data ?? [];
+  return (data ?? []).map((p) => ({
+    ...p,
+    average_rating: Number(p.average_rating ?? 0),
+  }));
 }
 
 export async function getApprovedProfileBySlug(
@@ -43,7 +47,12 @@ export async function getApprovedProfileBySlug(
     return null;
   }
 
-  return data;
+  return data
+    ? {
+        ...data,
+        average_rating: Number(data.average_rating ?? 0),
+      }
+    : null;
 }
 
 export async function getPublicRecommendationsForProfile(
@@ -54,7 +63,7 @@ export async function getPublicRecommendationsForProfile(
 
   const { data, error } = await supabase
     .from("public_recommendations")
-    .select("id, profile_id, created_at, recommender_name, note")
+    .select("id, profile_id, created_at, recommender_name, note, rating")
     .eq("profile_id", profileId)
     .order("created_at", { ascending: false });
 
@@ -63,7 +72,10 @@ export async function getPublicRecommendationsForProfile(
     return [];
   }
 
-  return data ?? [];
+  return (data ?? []).map((r) => ({
+    ...r,
+    rating: Number(r.rating ?? 5),
+  }));
 }
 
 export async function getPublicServiceRequests(): Promise<

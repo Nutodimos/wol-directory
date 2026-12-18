@@ -14,7 +14,7 @@ import {
   MessageCircle,
   Phone,
   ShieldCheck,
-  ThumbsUp,
+  Star,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import {
@@ -119,6 +119,15 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
   }
 
   const recommendations = await getPublicRecommendationsForProfile(profile.id);
+  const rawAverage = Number(profile.average_rating ?? 0);
+  const averageRating =
+    rawAverage > 0
+      ? rawAverage
+      : recommendations.length > 0
+        ? recommendations.reduce((sum, r) => sum + Number(r.rating ?? 5), 0) /
+          recommendations.length
+        : 0;
+  const avgFormatted = averageRating.toFixed(1);
   const firstName = profile.full_name.trim().split(/\s+/)[0] || "there";
   const whatsappMessage =
     profile.track === "corporate"
@@ -190,11 +199,11 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         {/* Left Column */}
         <div className="min-w-0 space-y-5 sm:space-y-6">
           {/* Main Profile Header Card */}
-          <section className="liquid-glass-card overflow-hidden rounded-2xl">
+          <section className="liquid-glass-card min-w-0 overflow-hidden rounded-2xl">
             {/* Signature Royal Navy Editorial Cover Band */}
             <div className="relative h-20 overflow-hidden border-b border-brand-gold/25 bg-gradient-to-r from-[#0B2444] via-[#103059] to-[#081C36] sm:h-24">
               <svg
@@ -229,7 +238,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
             </div>
 
             <div className="px-4 pb-5 sm:px-8 sm:pb-8">
-              <div className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 sm:gap-x-5">
+              <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:gap-x-5">
                 <div className="relative z-[1] -mt-9 sm:row-span-2 sm:-mt-12">
                   {profile.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -255,25 +264,25 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 </div>
 
                 <div className="min-w-0 pt-2.5 sm:pt-3.5">
-                  <h1 className="text-balance text-xl font-bold tracking-tight text-brand-navy sm:text-3xl">
+                  <h1 className="break-words [overflow-wrap:anywhere] text-balance text-xl font-bold tracking-tight text-brand-navy sm:text-3xl">
                     {profile.full_name}
                   </h1>
-                  <p className="mt-0.5 text-pretty text-sm font-medium text-ink-primary/85 sm:mt-1 sm:text-lg">
+                  <p className="mt-0.5 break-words [overflow-wrap:anywhere] text-pretty text-sm font-medium text-ink-primary/85 sm:mt-1 sm:text-lg">
                     {profile.headline}
                   </p>
                 </div>
 
                 <div className="col-span-2 min-w-0 space-y-2.5 sm:col-span-1 sm:col-start-2">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-bg-subtle px-2.5 py-1 text-brand-navy">
+                  <span className="inline-flex max-w-full items-center gap-1.5 break-words rounded-lg bg-bg-subtle px-2.5 py-1 text-brand-navy">
                     <CategoryIcon
                       category={profile.category}
-                      className="h-3.5 w-3.5 text-brand-navy"
+                      className="h-3.5 w-3.5 shrink-0 text-brand-navy"
                     />
-                    <span>{profile.category}</span>
+                    <span className="min-w-0 break-words">{profile.category}</span>
                   </span>
 
-                  <span className="rounded-lg bg-bg-subtle px-2.5 py-1 text-ink-muted tabular-nums">
+                  <span className="max-w-full break-words rounded-lg bg-bg-subtle px-2.5 py-1 text-ink-muted tabular-nums">
                     {profile.years_experience <= 0
                       ? "Under 1 yr experience"
                       : `${profile.years_experience} ${
@@ -282,7 +291,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                   </span>
 
                   {profile.is_verified ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-lime-soft px-2.5 py-1 font-semibold text-brand-lime-text">
+                    <span className="inline-flex max-w-full items-center gap-1.5 break-words rounded-lg bg-brand-lime-soft px-2.5 py-1 font-semibold text-brand-lime-text">
                       <BadgeCheck
                         className="h-3.5 w-3.5 shrink-0 text-brand-signal"
                         aria-hidden="true"
@@ -292,13 +301,17 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                   ) : null}
 
                   {profile.recommendation_count > 0 ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-semibold text-brand-gold-text tabular-nums">
-                      <ThumbsUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="inline-flex max-w-full items-center gap-1.5 break-words rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-semibold text-brand-gold-text tabular-nums">
+                      <Star
+                        className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
+                        aria-hidden="true"
+                      />
                       <span>
-                        Vouched by {profile.recommendation_count}{" "}
+                        {avgFormatted} ({profile.recommendation_count}{" "}
                         {profile.recommendation_count === 1
-                          ? "member"
-                          : "members"}
+                          ? "rating"
+                          : "ratings"}
+                        )
                       </span>
                     </span>
                   ) : null}
@@ -306,7 +319,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                   {(profile.availability ?? []).map((item) => (
                     <span
                       key={item}
-                      className="rounded-lg border border-brand-navy/15 bg-brand-primary-soft px-2.5 py-1 text-brand-navy"
+                      className="max-w-full break-words rounded-lg border border-brand-navy/15 bg-brand-primary-soft px-2.5 py-1 text-brand-navy"
                     >
                       {item}
                     </span>
@@ -322,7 +335,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                     {profile.service_areas.map((area) => (
                       <span
                         key={area}
-                        className="rounded-md border border-border-hairline bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink-primary"
+                        className="max-w-full break-words rounded-md border border-border-hairline bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink-primary"
                       >
                         {area}
                       </span>
@@ -400,7 +413,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* About / Summary Section */}
           {profile.bio.trim() ? (
-            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
+            <section className="liquid-glass-card min-w-0 overflow-hidden rounded-2xl p-6 sm:p-8">
               <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
                 <Building2
                   className="h-5 w-5 shrink-0 text-brand-navy/80"
@@ -412,7 +425,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                     : "About this business"}
                 </span>
               </h2>
-              <p className="mt-3 whitespace-pre-line text-pretty text-sm leading-relaxed text-ink-primary sm:text-base">
+              <p className="mt-3 break-words [overflow-wrap:anywhere] whitespace-pre-line text-pretty text-sm leading-relaxed text-ink-primary sm:text-base">
                 {profile.bio}
               </p>
             </section>
@@ -420,7 +433,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Skills & Tools */}
           {(profile.skills ?? []).length > 0 ? (
-            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
+            <section className="liquid-glass-card min-w-0 overflow-hidden rounded-2xl p-6 sm:p-8">
               <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
                 <Layers
                   className="h-5 w-5 shrink-0 text-brand-navy/80"
@@ -432,7 +445,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 {profile.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-lg border border-border-hairline bg-bg-subtle/80 px-3 py-1.5 text-sm font-medium text-brand-navy"
+                    className="max-w-full break-words rounded-lg border border-border-hairline bg-bg-subtle/80 px-3 py-1.5 text-sm font-medium text-brand-navy"
                   >
                     {skill}
                   </span>
@@ -443,7 +456,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Recent Jobs / Projects & Experience */}
           {profile.past_jobs.length > 0 ? (
-            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
+            <section className="liquid-glass-card min-w-0 overflow-hidden rounded-2xl p-6 sm:p-8">
               <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
                 <Briefcase
                   className="h-5 w-5 shrink-0 text-brand-navy/80"
@@ -459,12 +472,12 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 {profile.past_jobs.map((job, idx) => (
                   <div
                     key={`${job.title}-${idx}`}
-                    className="border-l-2 border-brand-gold pl-4"
+                    className="min-w-0 border-l-2 border-brand-gold pl-4"
                   >
-                    <h3 className="text-balance text-base font-semibold text-brand-navy">
+                    <h3 className="break-words [overflow-wrap:anywhere] text-balance text-base font-semibold text-brand-navy">
                       {job.title}
                     </h3>
-                    <p className="mt-1 text-pretty text-sm leading-relaxed text-ink-muted">
+                    <p className="mt-1 break-words [overflow-wrap:anywhere] text-pretty text-sm leading-relaxed text-ink-muted">
                       {job.description}
                     </p>
                   </div>
@@ -475,7 +488,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Education & Certifications */}
           {profile.education?.trim() ? (
-            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
+            <section className="liquid-glass-card min-w-0 overflow-hidden rounded-2xl p-6 sm:p-8">
               <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
                 <GraduationCap
                   className="h-5 w-5 shrink-0 text-brand-navy/80"
@@ -483,7 +496,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                 />
                 <span>Education &amp; Certifications</span>
               </h2>
-              <p className="mt-3 whitespace-pre-line text-pretty text-sm leading-relaxed text-ink-primary sm:text-base">
+              <p className="mt-3 break-words [overflow-wrap:anywhere] whitespace-pre-line text-pretty text-sm leading-relaxed text-ink-primary sm:text-base">
                 {profile.education.trim()}
               </p>
             </section>
@@ -491,7 +504,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Work Photo Gallery */}
           {profile.work_photos.length > 0 ? (
-            <section className="liquid-glass-card rounded-2xl p-6 sm:p-8">
+            <section className="liquid-glass-card min-w-0 overflow-hidden rounded-2xl p-6 sm:p-8">
               <h2 className="mb-4 flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
                 <Images
                   className="h-5 w-5 shrink-0 text-brand-navy/80"
@@ -508,29 +521,32 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
           {/* Mobile PDF Profile Action Card (< md) — trade track */}
           {profile.track !== "corporate" ? (
-            <section className="liquid-glass-card rounded-2xl p-4 md:hidden">
+            <section className="liquid-glass-card min-w-0 overflow-hidden rounded-2xl p-4 md:hidden">
               {renderCvAction(true)}
             </section>
           ) : null}
 
-          {/* Vouched by Members */}
+          {/* Ratings */}
           <section
             id="vouch-section"
-            className="liquid-glass-card scroll-mt-24 rounded-2xl p-6 sm:p-8"
+            className="liquid-glass-card min-w-0 scroll-mt-24 overflow-hidden rounded-2xl p-6 sm:p-8"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
-                <ThumbsUp
-                  className="h-5 w-5 shrink-0 text-brand-navy/80"
-                  aria-hidden="true"
-                />
-                <span>
-                  Vouched by members{" "}
-                  <span className="text-sm font-medium text-ink-muted tabular-nums">
-                    ({recommendations.length})
+              <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                <h2 className="flex items-center gap-2 text-balance text-lg font-semibold text-brand-navy">
+                  <Star
+                    className="h-5 w-5 shrink-0 fill-amber-400 text-amber-400"
+                    aria-hidden="true"
+                  />
+                  <span>Ratings</span>
+                </h2>
+                {recommendations.length > 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-gold-text tabular-nums">
+                    {avgFormatted} · {recommendations.length}{" "}
+                    {recommendations.length === 1 ? "rating" : "ratings"}
                   </span>
-                </span>
-              </h2>
+                ) : null}
+              </div>
               <RecommendModal
                 profileId={profile.id}
                 memberName={profile.full_name}
@@ -539,43 +555,72 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
 
             {recommendations.length === 0 ? (
               <p className="mt-3 text-pretty text-sm text-ink-muted">
-                Worked with {firstName}? Be the first member to vouch for their
-                work.
+                Worked with {firstName}? Be the first to leave a rating.
               </p>
             ) : (
               <div className="mt-4 space-y-3">
-                {recommendations.map((rec) => (
-                  <div
-                    key={rec.id}
-                    className="rounded-xl border border-border-hairline bg-bg-subtle/60 p-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-brand-navy">
-                        {rec.recommender_name}
-                      </p>
-                      <span className="text-xs text-ink-muted tabular-nums">
-                        {new Date(rec.created_at).toLocaleDateString("en-NG", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </span>
+                {recommendations.map((rec) => {
+                  const recRating = Math.min(
+                    5,
+                    Math.max(1, Number(rec.rating ?? 5)),
+                  );
+                  return (
+                    <div
+                      key={rec.id}
+                      className="min-w-0 rounded-xl border border-border-hairline bg-bg-subtle/60 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <div
+                            className="inline-flex shrink-0 items-center gap-0.5"
+                            aria-label={`${recRating} out of 5 stars`}
+                          >
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Star
+                                key={star}
+                                className={`h-3.5 w-3.5 ${
+                                  star <= recRating
+                                    ? "fill-amber-400 text-amber-400"
+                                    : "text-ink-muted/30"
+                                }`}
+                                aria-hidden="true"
+                              />
+                            ))}
+                            <span className="ml-1 text-xs font-semibold text-brand-navy tabular-nums">
+                              {recRating}.0
+                            </span>
+                          </div>
+                          <p className="min-w-0 break-words [overflow-wrap:anywhere] text-sm font-semibold text-brand-navy">
+                            {rec.recommender_name}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-xs text-ink-muted tabular-nums">
+                          {new Date(rec.created_at).toLocaleDateString(
+                            "en-NG",
+                            {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            },
+                          )}
+                        </span>
+                      </div>
+                      {rec.note ? (
+                        <p className="mt-1.5 break-words [overflow-wrap:anywhere] text-pretty text-sm leading-relaxed text-ink-primary">
+                          {rec.note}
+                        </p>
+                      ) : null}
                     </div>
-                    {rec.note ? (
-                      <p className="mt-1.5 text-pretty text-sm leading-relaxed text-ink-primary">
-                        {rec.note}
-                      </p>
-                    ) : null}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
         </div>
 
         {/* Right Sticky Contact & Actions Column (Desktop lg+) */}
-        <aside className="hidden lg:sticky lg:top-24 lg:block">
-          <div className="liquid-glass-card rounded-2xl p-6">
+        <aside className="hidden min-w-0 lg:sticky lg:top-24 lg:block">
+          <div className="liquid-glass-card min-w-0 overflow-hidden rounded-2xl p-6">
             <h2 className="text-balance text-base font-semibold text-brand-navy">
               Connect with {firstName}
             </h2>
@@ -617,11 +662,11 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
               href="#vouch-section"
               className="mt-2.5 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-border-hairline bg-bg-subtle/60 px-3 text-xs font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle active:scale-[0.97]"
             >
-              <ThumbsUp
+              <Star
                 className="h-3.5 w-3.5 text-brand-navy/80"
                 aria-hidden="true"
               />
-              <span>Vouch for {firstName}</span>
+              <span>Rate {firstName}</span>
             </a>
 
             {profile.service_areas.length > 0 ? (
@@ -637,7 +682,7 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
                   {profile.service_areas.map((area) => (
                     <span
                       key={area}
-                      className="rounded-md border border-border-hairline bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink-primary"
+                      className="max-w-full break-words rounded-md border border-border-hairline bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink-primary"
                     >
                       {area}
                     </span>

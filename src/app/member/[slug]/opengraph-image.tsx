@@ -318,15 +318,18 @@ export default async function MemberOpenGraphImage({ params }: MemberOgProps) {
               {profile.recommendation_count > 0 ? (
                 <div
                   style={{
-                    backgroundColor: "#ECFDF3",
-                    color: "#15803D",
+                    backgroundColor: "#FDF5E2",
+                    border: "1px solid #F2E2BE",
+                    color: "#855806",
                     borderRadius: "10px",
                     padding: "8px 16px",
                     fontSize: "19px",
                     fontWeight: 700,
                   }}
                 >
-                  Vouched by {profile.recommendation_count}
+                  ★ {Number(profile.average_rating || 5).toFixed(1)} (
+                  {profile.recommendation_count}{" "}
+                  {profile.recommendation_count === 1 ? "rating" : "ratings"})
                 </div>
               ) : null}
             </div>

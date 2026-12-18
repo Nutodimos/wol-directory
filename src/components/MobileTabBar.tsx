@@ -46,7 +46,7 @@ export function MobileTabBar({ openRequestsCount = 0 }: MobileTabBarProps) {
                   ? `${tab.label} (${openRequestsCount} open)`
                   : undefined
               }
-              className={`relative flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] leading-none transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-navy ${
+              className={`relative flex min-h-[50px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] leading-none transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-navy ${
                 isActive
                   ? "bg-brand-primary-soft font-semibold text-brand-navy"
                   : "bg-transparent font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
@@ -64,7 +64,7 @@ export function MobileTabBar({ openRequestsCount = 0 }: MobileTabBarProps) {
                   </span>
                 ) : null}
               </span>
-              <span>{tab.label}</span>
+              <span className="max-w-full truncate">{tab.label}</span>
               {isActive ? (
                 <span
                   aria-hidden="true"

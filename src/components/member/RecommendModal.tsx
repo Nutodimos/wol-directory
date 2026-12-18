@@ -1,8 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Loader2, ShieldCheck, ThumbsUp, X } from "lucide-react";
+import { CheckCircle2, Loader2, ShieldCheck, Star, X } from "lucide-react";
 import { recommendationSchema } from "@/lib/validation/recommendation";
+
+const RATING_LABELS: Record<number, string> = {
+  1: "1 — Poor",
+  2: "2 — Fair",
+  3: "3 — Good",
+  4: "4 — Very good",
+  5: "5 — Excellent",
+};
 
 interface RecommendModalProps {
   profileId: string;
@@ -12,6 +20,8 @@ interface RecommendModalProps {
 export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
   const firstName = memberName.trim().split(/\s+/)[0] || memberName;
   const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [hoveredRating, setHoveredRating] = useState(0);
   const [recommenderName, setRecommenderName] = useState("");
   const [recommenderPhone, setRecommenderPhone] = useState("");
   const [note, setNote] = useState("");
@@ -27,7 +37,8 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
   const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("vouch") === "1") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("rate") === "1" || params.get("vouch") === "1") {
       setOpen(true);
     }
   }, []);
@@ -102,6 +113,8 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
   }, [open, submitting]);
 
   function resetForm() {
+    setRating(0);
+    setHoveredRating(0);
     setRecommenderName("");
     setRecommenderPhone("");
     setNote("");
@@ -124,11 +137,17 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
 
     const payload = {
       profile_id: profileId,
+      rating,
       recommender_name: recommenderName,
       recommender_phone: recommenderPhone,
       note,
       website,
     };
+
+    if (rating < 1 || rating > 5) {
+      setFieldErrors({ rating: "Please select a star rating from 1 to 5." });
+      return;
+    }
 
     const validation = recommendationSchema.safeParse(payload);
     if (!validation.success) {
@@ -163,7 +182,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
           setFieldErrors(nextErrors);
         }
         setFormError(
-          result.error || "Could not submit your vouch. Please try again.",
+          result.error || "Could not submit your rating. Please try again.",
         );
         return;
       }
@@ -182,10 +201,10 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
         ref={triggerButtonRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-brand-navy/35 bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
+        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-brand-navy/35 bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-primary-soft active:scale-[0.97]"
       >
-        <ThumbsUp className="h-4 w-4" aria-hidden="true" />
-        <span>Vouch for {firstName}</span>
+        <Star className="h-4 w-4" aria-hidden="true" />
+        <span>Rate {firstName}</span>
       </button>
 
       {open ? (
@@ -200,21 +219,21 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
             ref={modalPanelRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="sheet-enter sm:modal-enter liquid-glass-sheet max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] border-b-0 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none sm:rounded-2xl sm:border sm:pb-6"
+            className="sheet-enter sm:modal-enter liquid-glass-sheet max-h-[90dvh] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-t-[28px] border-b-0 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none sm:rounded-2xl sm:border sm:pb-6"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-primary/15 sm:hidden" />
 
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <h2
                   id="recommend-modal-title"
-                  className="text-balance text-lg font-bold text-brand-navy"
+                  className="break-words [overflow-wrap:anywhere] text-balance text-lg font-bold text-brand-navy"
                 >
-                  Vouch for {memberName}
+                  Rate {memberName}
                 </h2>
                 {!submitted ? (
                   <p className="mt-1 text-pretty text-sm text-ink-muted">
-                    Vouch for a member whose service you have personally used.
+                    Rate a member whose service you have used.
                   </p>
                 ) : null}
               </div>
@@ -236,11 +255,11 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                 </div>
                 <div className="space-y-1.5">
                   <h3 className="text-balance text-base font-bold text-brand-navy">
-                    Vouch submitted
+                    Rating submitted
                   </h3>
                   <p className="text-pretty text-sm leading-relaxed text-ink-muted">
-                    Thanks for vouching. Our review team will confirm and
-                    publish it on {memberName}&apos;s profile shortly.
+                    Thanks for rating {memberName}. Our review team will confirm
+                    and publish it shortly.
                   </p>
                 </div>
                 <button
@@ -264,6 +283,92 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                   aria-hidden="true"
                   className="hidden"
                 />
+
+                <div className="space-y-1.5">
+                  <span
+                    id="rec-rating-label"
+                    className="block text-sm font-semibold text-brand-navy"
+                  >
+                    Your Rating *
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="rec-rating-label"
+                      aria-invalid={Boolean(fieldErrors.rating)}
+                      aria-describedby={
+                        fieldErrors.rating ? "rec-rating-error" : undefined
+                      }
+                      onMouseLeave={() => setHoveredRating(0)}
+                      className="inline-flex items-center gap-1"
+                    >
+                      {[1, 2, 3, 4, 5].map((star) => {
+                        const active = star <= (hoveredRating || rating);
+                        const isChecked = rating === star;
+                        return (
+                          <button
+                            key={star}
+                            type="button"
+                            role="radio"
+                            aria-checked={isChecked}
+                            aria-label={RATING_LABELS[star]}
+                            onClick={() => {
+                              setRating(star);
+                              if (fieldErrors.rating) {
+                                setFieldErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.rating;
+                                  return next;
+                                });
+                              }
+                            }}
+                            onMouseEnter={() => setHoveredRating(star)}
+                            onKeyDown={(e) => {
+                              if (
+                                e.key === "ArrowRight" ||
+                                e.key === "ArrowUp"
+                              ) {
+                                e.preventDefault();
+                                const nextStar = Math.min(5, (rating || 0) + 1);
+                                setRating(nextStar);
+                              } else if (
+                                e.key === "ArrowLeft" ||
+                                e.key === "ArrowDown"
+                              ) {
+                                e.preventDefault();
+                                const prevStar = Math.max(1, (rating || 2) - 1);
+                                setRating(prevStar);
+                              }
+                            }}
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg transition-[transform,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-95"
+                          >
+                            <Star
+                              className={`h-7 w-7 transition-[transform,color] duration-150 ease-[var(--ease-out)] ${
+                                active
+                                  ? "fill-amber-400 text-amber-400"
+                                  : "text-ink-muted/35"
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <span className="text-sm font-medium text-ink-muted tabular-nums">
+                      {hoveredRating || rating
+                        ? RATING_LABELS[hoveredRating || rating]
+                        : "Select a rating"}
+                    </span>
+                  </div>
+                  {fieldErrors.rating ? (
+                    <p
+                      id="rec-rating-error"
+                      className="text-sm text-brand-accent-text"
+                    >
+                      {fieldErrors.rating}
+                    </p>
+                  ) : null}
+                </div>
 
                 <div className="space-y-1.5">
                   <label
@@ -328,7 +433,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                       aria-hidden="true"
                     />
                     <span>
-                      Used only to confirm your vouch. Never shown publicly.
+                      Used only to confirm your rating. Never shown publicly.
                     </span>
                   </p>
                   {fieldErrors.recommender_phone ? (
@@ -347,7 +452,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                       htmlFor="rec-note"
                       className="block text-sm font-semibold text-brand-navy"
                     >
-                      Short Testimonial (optional)
+                      Short Review (optional)
                     </label>
                     <span className="text-xs text-ink-muted tabular-nums">
                       {note.length} / 500
@@ -358,7 +463,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                     rows={3}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="Share how they helped you or why you vouch for their work..."
+                    placeholder="Share how they helped you..."
                     aria-invalid={Boolean(fieldErrors.note)}
                     aria-describedby={
                       fieldErrors.note ? "rec-note-error" : undefined
@@ -405,7 +510,7 @@ export function RecommendModal({ profileId, memberName }: RecommendModalProps) {
                       />
                     ) : null}
                     <span>
-                      {submitting ? "Submitting..." : "Submit Vouch"}
+                      {submitting ? "Submitting..." : "Submit Rating"}
                     </span>
                   </button>
                 </div>

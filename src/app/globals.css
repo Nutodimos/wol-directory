@@ -92,6 +92,7 @@
 html {
   background-color: var(--bg-page);
   color: var(--ink-primary);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -111,6 +112,8 @@ body {
   background-color: var(--bg-page);
   color: var(--ink-primary);
   font-family: var(--font-sans);
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 @keyframes backdrop-enter {

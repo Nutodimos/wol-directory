@@ -15,22 +15,14 @@ import {
   MessageCircle,
   PlusCircle,
   Scissors,
-  Search,
   ShieldCheck,
   Users,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { AboutSheetButton } from "@/components/AboutSheetButton";
-import {
-  QuickSearchPalette,
-  type PaletteProfileItem,
-  type PaletteRequestItem,
-} from "@/components/QuickSearchPalette";
 
 interface NavbarProps {
   openRequestsCount?: number;
-  paletteProfiles?: PaletteProfileItem[];
-  paletteRequests?: PaletteRequestItem[];
 }
 
 type OpenMenu = "explore" | "members" | null;
@@ -90,20 +82,15 @@ const MEMBER_ACTIONS = [
   {
     href: "/#how-it-works",
     label: "How verification works",
-    description: "Reviewed before publishing & vouched",
+    description: "Reviewed before publishing & rated",
     icon: ShieldCheck,
   },
 ] as const;
 
-export function Navbar({
-  openRequestsCount = 0,
-  paletteProfiles = [],
-  paletteRequests = [],
-}: NavbarProps) {
+export function Navbar({ openRequestsCount = 0 }: NavbarProps) {
   const pathname = usePathname();
 
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
-  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
 
@@ -112,25 +99,10 @@ export function Navbar({
     pathname === "/request" || pathname?.startsWith("/request/");
   const isJoinPage = pathname === "/join" || pathname?.startsWith("/join/");
 
-  // Close menus and palette on route change
+  // Close menus on route change
   useEffect(() => {
     setOpenMenu(null);
-    setPaletteOpen(false);
   }, [pathname]);
-
-  // Global Cmd/Ctrl + K shortcut to toggle QuickSearchPalette
-  useEffect(() => {
-    function handleGlobalKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setOpenMenu(null);
-        setPaletteOpen((prev) => !prev);
-      }
-    }
-
-    window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, []);
 
   // Close dropdown menus on outside click or Escape
   useEffect(() => {
@@ -185,19 +157,6 @@ export function Navbar({
 
           {/* Mobile right controls */}
           <div className="flex items-center gap-2 md:hidden">
-            <button
-              type="button"
-              onClick={() => {
-                setOpenMenu(null);
-                setPaletteOpen(true);
-              }}
-              aria-haspopup="dialog"
-              aria-expanded={paletteOpen}
-              aria-label="Open quick search"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-hairline bg-bg-surface text-ink-muted transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35 [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-            </button>
             <AboutSheetButton />
           </div>
 
@@ -237,7 +196,7 @@ export function Navbar({
                   role="menu"
                   aria-label="Browse categories"
                   style={{ transformOrigin: "top left" }}
-                  className="popover-enter absolute left-0 top-full mt-2 w-[460px] overflow-hidden rounded-2xl border border-border-hairline bg-bg-surface shadow-[var(--surface-shadow-hover)]"
+                  className="popover-enter absolute left-0 top-full mt-2 w-[460px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border-hairline bg-bg-surface shadow-[var(--surface-shadow-hover)]"
                 >
                   <div className="grid grid-cols-2 gap-1 p-2.5">
                     {EXPLORE_GROUPS.map((group) => {
@@ -341,7 +300,7 @@ export function Navbar({
                   role="menu"
                   aria-label="Member actions"
                   style={{ transformOrigin: "top left" }}
-                  className="popover-enter absolute left-0 top-full mt-2 w-[300px] overflow-hidden rounded-2xl border border-border-hairline bg-bg-surface p-2 shadow-[var(--surface-shadow-hover)]"
+                  className="popover-enter absolute left-0 top-full mt-2 w-[300px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border-hairline bg-bg-surface p-2 shadow-[var(--surface-shadow-hover)]"
                 >
                   {MEMBER_ACTIONS.map((item) => {
                     const Icon = item.icon;
@@ -372,28 +331,8 @@ export function Navbar({
             </div>
           </nav>
 
-          {/* Desktop right CTAs + Global Command Palette Trigger */}
+          {/* Desktop right CTAs */}
           <div className="hidden items-center gap-1.5 md:flex lg:gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setOpenMenu(null);
-                setPaletteOpen(true);
-              }}
-              aria-haspopup="dialog"
-              aria-expanded={paletteOpen}
-              aria-label="Open quick search"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-border-hairline bg-bg-surface text-ink-muted transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy lg:w-auto lg:gap-2 lg:px-3.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/35 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-page [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
-            >
-              <Search className="size-4 shrink-0" aria-hidden="true" />
-              <span className="hidden text-xs font-medium text-ink-muted lg:inline">
-                Search...
-              </span>
-              <kbd className="hidden items-center rounded border border-border-hairline bg-bg-page px-1.5 py-0.5 font-sans text-[10px] font-semibold leading-none text-ink-muted lg:inline-flex">
-                ⌘K
-              </kbd>
-            </button>
-
             <Link
               href="/request?new=1"
               onClick={() => setOpenMenu(null)}
@@ -411,13 +350,6 @@ export function Navbar({
           </div>
         </div>
       </header>
-
-      <QuickSearchPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        profiles={paletteProfiles}
-        openRequests={paletteRequests}
-      />
     </>
   );
 }

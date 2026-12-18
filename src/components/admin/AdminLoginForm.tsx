@@ -207,8 +207,7 @@ export function AdminLoginForm({
         KingdomLink Admin Sign In
       </h1>
       <p className="mt-1 text-sm text-slate-600">
-        Sign in to review profiles, verify recommendations, and manage service
-        requests.
+        Sign in to review profiles, verify ratings, and manage service requests.
       </p>
 
       <form

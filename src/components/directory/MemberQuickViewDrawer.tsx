@@ -13,7 +13,7 @@ import {
   MapPin,
   MessageCircle,
   Phone,
-  ThumbsUp,
+  Star,
   X,
 } from "lucide-react";
 import type { ProfileRow } from "@/types/database";
@@ -289,8 +289,8 @@ export function MemberQuickViewDrawer({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-          {/* Category + Years Experience + Vouched Count */}
+        <div className="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-5 py-5 sm:px-6">
+          {/* Category + Years Experience + Rating */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-bg-subtle px-3 py-1 text-xs font-semibold text-brand-navy">
               <CategoryIcon
@@ -315,13 +315,24 @@ export function MemberQuickViewDrawer({
               </span>
             ) : null}
 
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-gold-border bg-brand-gold-soft px-3 py-1 text-xs font-semibold text-brand-gold-text tabular-nums">
-              <ThumbsUp className="size-3.5" aria-hidden="true" />
-              <span>
-                {profile.recommendation_count}{" "}
-                {profile.recommendation_count === 1 ? "vouch" : "vouches"}
+            {profile.recommendation_count > 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-gold-border bg-brand-gold-soft px-3 py-1 text-xs font-semibold text-brand-gold-text tabular-nums">
+                <Star
+                  className="size-3.5 shrink-0 fill-brand-gold text-brand-gold"
+                  aria-hidden="true"
+                />
+                <span>
+                  {Number(profile.average_rating || 5).toFixed(1)} (
+                  {profile.recommendation_count}{" "}
+                  {profile.recommendation_count === 1 ? "rating" : "ratings"})
+                </span>
               </span>
-            </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border-hairline bg-bg-subtle px-3 py-1 text-xs font-semibold text-ink-muted">
+                <Star className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>No ratings yet</span>
+              </span>
+            )}
           </div>
 
           {/* Service Areas */}
@@ -351,7 +362,7 @@ export function MemberQuickViewDrawer({
           {profile.bio.trim() ? (
             <div>
               <h3 className="text-xs font-semibold text-ink-muted">About</h3>
-              <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink-primary">
+              <p className="mt-1.5 whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-ink-primary">
                 {profile.bio.trim()}
               </p>
             </div>
@@ -464,7 +475,7 @@ export function MemberQuickViewDrawer({
                 {profile.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-lg border border-border-hairline bg-bg-page px-2.5 py-1 text-xs font-medium text-brand-navy"
+                    className="max-w-full break-words [overflow-wrap:anywhere] rounded-lg border border-border-hairline bg-bg-page px-2.5 py-1 text-xs font-medium text-brand-navy"
                   >
                     {skill}
                   </span>
@@ -485,11 +496,11 @@ export function MemberQuickViewDrawer({
                     key={`${job.title}-${idx}`}
                     className="rounded-xl border border-border-hairline bg-bg-page/70 p-3.5"
                   >
-                    <p className="text-sm font-semibold text-brand-navy">
+                    <p className="break-words [overflow-wrap:anywhere] text-sm font-semibold text-brand-navy">
                       {job.title}
                     </p>
                     {job.description ? (
-                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                      <p className="mt-1 break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-ink-muted">
                         {job.description}
                       </p>
                     ) : null}

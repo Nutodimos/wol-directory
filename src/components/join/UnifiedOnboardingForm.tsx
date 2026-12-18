@@ -1114,7 +1114,7 @@ export function UnifiedOnboardingForm({
           : "mx-auto max-w-3xl"
       }
     >
-      <div className="liquid-glass-card rounded-2xl p-5 sm:p-8">
+      <div className="liquid-glass-card min-w-0 rounded-2xl p-5 sm:p-8">
       {/* 3-Step Progress Header */}
       <div className="space-y-3 border-b border-border-hairline pb-5">
         <div className="flex items-center justify-between gap-3 text-xs font-semibold text-ink-muted sm:text-sm">
@@ -1176,7 +1176,7 @@ export function UnifiedOnboardingForm({
                   type="button"
                   onClick={() => setIntent("business")}
                   aria-pressed={intent === "business"}
-                  className={`min-h-[44px] rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                  className={`min-h-[44px] min-w-0 truncate rounded-lg px-2 text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] sm:px-2.5 sm:text-sm ${
                     intent === "business"
                       ? "bg-bg-surface text-brand-navy shadow-xs"
                       : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
@@ -1191,7 +1191,7 @@ export function UnifiedOnboardingForm({
                     setCareerDetailsExpanded(true);
                   }}
                   aria-pressed={intent === "jobs"}
-                  className={`min-h-[44px] rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                  className={`min-h-[44px] min-w-0 truncate rounded-lg px-2 text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] sm:px-2.5 sm:text-sm ${
                     intent === "jobs"
                       ? "bg-bg-surface text-brand-navy shadow-xs"
                       : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
@@ -1205,7 +1205,7 @@ export function UnifiedOnboardingForm({
             {/* Optional CV Auto-Fill Card */}
             <div className="rounded-xl border border-border-hairline bg-bg-subtle/60 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-3">
+                <div className="flex min-w-0 items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border-hairline bg-bg-surface text-brand-navy">
                     {isReadingCv ? (
                       <Loader2 className="h-5 w-5 animate-spin" />
@@ -1213,7 +1213,7 @@ export function UnifiedOnboardingForm({
                       <FileText className="h-5 w-5" />
                     )}
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="min-w-0 space-y-0.5">
                     <p className="text-sm font-semibold text-brand-navy">
                       Have a CV? Upload PDF to auto-fill
                     </p>
@@ -1628,13 +1628,13 @@ export function UnifiedOnboardingForm({
                         }}
                         disabled={skills.length >= 15}
                         placeholder="e.g. React, Python, AutoCAD, Solar Wiring"
-                        className="min-h-[44px] flex-1 rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none disabled:bg-bg-subtle sm:text-sm"
+                        className="min-h-[44px] w-full min-w-0 flex-1 rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none disabled:bg-bg-subtle sm:text-sm"
                       />
                       <button
                         type="button"
                         onClick={() => addSkillsFromRaw(skillInput)}
                         disabled={!skillInput.trim() || skills.length >= 15}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
+                        className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                       >
                         <Plus className="h-4 w-4" />
                         <span>Add</span>
@@ -1646,14 +1646,14 @@ export function UnifiedOnboardingForm({
                         {skills.map((skill) => (
                           <span
                             key={skill}
-                            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border-hairline bg-bg-surface pl-3 pr-1 text-sm font-medium text-brand-navy"
+                            className="inline-flex min-h-[44px] max-w-full items-center gap-1 rounded-xl border border-border-hairline bg-bg-surface pl-3 pr-1 text-sm font-medium text-brand-navy"
                           >
-                            <span>{skill}</span>
+                            <span className="min-w-0 break-words">{skill}</span>
                             <button
                               type="button"
                               onClick={() => removeSkill(skill)}
                               aria-label={`Remove ${skill}`}
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -1968,7 +1968,7 @@ export function UnifiedOnboardingForm({
             {/* Extra Details Summary + Quick Edit Shortcuts */}
             <div className="divide-y divide-border-hairline rounded-xl border border-border-hairline bg-bg-subtle/60">
               <div className="flex items-start justify-between gap-4 p-4">
-                <div className="min-w-0 space-y-1 text-sm">
+                <div className="min-w-0 space-y-1 text-sm break-words [overflow-wrap:anywhere]">
                   <p className="font-semibold text-brand-navy">
                     About You &amp; Contact
                   </p>
@@ -2001,7 +2001,7 @@ export function UnifiedOnboardingForm({
               </div>
 
               <div className="flex items-start justify-between gap-4 p-4">
-                <div className="min-w-0 space-y-1 text-sm">
+                <div className="min-w-0 space-y-1 text-sm break-words [overflow-wrap:anywhere]">
                   <p className="font-semibold text-brand-navy">
                     Skills &amp; Experience
                   </p>

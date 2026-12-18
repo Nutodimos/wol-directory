@@ -107,13 +107,13 @@ export function RequestsHub({
           role="tab"
           aria-selected={activeTab === "open"}
           onClick={() => setActiveTab("open")}
-          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+          className={`inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-[transform,background-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] sm:px-3 sm:text-sm ${
             activeTab === "open"
               ? "bg-bg-surface text-brand-navy shadow-[var(--surface-shadow)]"
               : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
           }`}
         >
-          <span>Open Requests</span>
+          <span className="truncate">Open Requests</span>
           <span
             className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
               activeTab === "open"
@@ -130,14 +130,14 @@ export function RequestsHub({
           role="tab"
           aria-selected={activeTab === "post"}
           onClick={() => setActiveTab("post")}
-          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-[transform,background-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+          className={`inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-[transform,background-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] sm:px-3 sm:text-sm ${
             activeTab === "post"
               ? "bg-bg-surface text-brand-navy shadow-[var(--surface-shadow)]"
               : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
           }`}
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Post a Request</span>
+          <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">Post a Request</span>
         </button>
       </div>
 
@@ -154,7 +154,7 @@ export function RequestsHub({
                 type="button"
                 aria-pressed={effectiveLocation === "all"}
                 onClick={() => setSelectedLocation("all")}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                className={`inline-flex min-h-[38px] max-w-full truncate items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                   effectiveLocation === "all"
                     ? "border-brand-navy bg-brand-navy text-white"
                     : "border-border-hairline bg-bg-surface text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
@@ -180,13 +180,13 @@ export function RequestsHub({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelectedLocation(loc.key)}
-                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                    className={`inline-flex min-h-[38px] max-w-full truncate items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                       active
                         ? "border-brand-navy bg-brand-navy text-white"
                         : "border-border-hairline bg-bg-surface text-ink-primary [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
                     }`}
                   >
-                    <span>{loc.label}</span>
+                    <span className="min-w-0 truncate">{loc.label}</span>
                     <span
                       className={`tabular-nums ${
                         active ? "text-white/80" : "text-ink-muted"
@@ -220,15 +220,15 @@ export function RequestsHub({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 sm:grid-cols-2 sm:gap-4">
               {filteredRequests.map((req) => {
                 const displayName = getFirstName(req.requester_name);
                 return (
                   <article
                     key={req.id}
-                    className="liquid-glass-card flex flex-col justify-between rounded-2xl p-5 transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
+                    className="liquid-glass-card flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-5 transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/25 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span
@@ -248,20 +248,20 @@ export function RequestsHub({
                         </span>
                       </div>
 
-                      <p className="mt-3.5 text-pretty text-[15px] leading-relaxed font-medium text-ink-primary">
+                      <p className="mt-3.5 text-pretty text-[15px] leading-relaxed font-medium text-ink-primary break-words [overflow-wrap:anywhere]">
                         {req.need_description}
                       </p>
 
                       <div className="mt-3.5 flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-brand-navy">
+                        <span className="inline-flex max-w-full items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-brand-navy break-words">
                           <MapPin
-                            className="h-3.5 w-3.5 text-brand-navy/70"
+                            className="h-3.5 w-3.5 shrink-0 text-brand-navy/70"
                             aria-hidden="true"
                           />
-                          <span>{req.location}</span>
+                          <span className="min-w-0 break-words">{req.location}</span>
                         </span>
                         {req.budget_or_urgency ? (
-                          <span className="rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-semibold text-brand-gold-text">
+                          <span className="max-w-full rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-semibold text-brand-gold-text break-words">
                             {req.budget_or_urgency}
                           </span>
                         ) : null}

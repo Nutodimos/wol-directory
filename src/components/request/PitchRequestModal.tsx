@@ -199,12 +199,12 @@ export function PitchRequestModal({
         ref={modalRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="sheet-enter sm:modal-enter liquid-glass-sheet max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] border-b-0 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] focus:outline-none sm:rounded-2xl sm:border sm:pb-6"
+        className="sheet-enter sm:modal-enter liquid-glass-sheet max-h-[90dvh] w-full max-w-md overflow-x-hidden overflow-y-auto rounded-t-[28px] border-b-0 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] focus:outline-none sm:rounded-2xl sm:border sm:pb-6"
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-primary/15 sm:hidden" />
 
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h2
               id="pitch-modal-title"
               className="text-lg font-bold text-brand-navy"
@@ -230,7 +230,7 @@ export function PitchRequestModal({
 
         {/* Request summary */}
         <div className="mt-4 rounded-xl border border-border-hairline bg-bg-subtle/70 p-3.5 text-sm text-ink-primary">
-          <p className="line-clamp-3">{request.need_description}</p>
+          <p className="line-clamp-3 break-words [overflow-wrap:anywhere]">{request.need_description}</p>
           {request.budget_or_urgency ? (
             <p className="mt-1.5 text-xs font-medium text-brand-gold-text">
               {request.budget_or_urgency}

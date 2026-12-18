@@ -101,7 +101,7 @@ export function SubmissionSuccess({
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border-hairline/70 bg-bg-surface text-brand-navy shadow-xs">
                 <KeyRound className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <h3 className="text-base font-semibold text-brand-navy">
                   Save your private edit link
                 </h3>
@@ -175,7 +175,7 @@ export function SubmissionSuccess({
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border-hairline/70 bg-bg-surface text-brand-navy shadow-xs">
                 <FileText className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <h3 className="text-base font-semibold text-brand-navy">
                   Your 1-page PDF profile is ready
                 </h3>

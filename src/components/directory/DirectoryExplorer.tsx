@@ -37,7 +37,7 @@ import {
 } from "@/components/request/PitchRequestModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 
-type SortOption = "default" | "vouched" | "newest";
+type SortOption = "default" | "rated" | "newest";
 
 const CATEGORY_GROUPS = [
   {
@@ -120,8 +120,11 @@ function getInitials(name: string): string {
 }
 
 function parseSortOption(value: string | null): SortOption {
-  if (value === "vouched" || value === "newest") {
-    return value;
+  if (value === "rated" || value === "vouched") {
+    return "rated";
+  }
+  if (value === "newest") {
+    return "newest";
   }
   return "default";
 }
@@ -453,10 +456,19 @@ export function DirectoryExplorer({
       return true;
     });
 
-    if (sortBy === "vouched") {
-      return [...filtered].sort(
-        (a, b) => b.recommendation_count - a.recommendation_count,
-      );
+    if (sortBy === "rated") {
+      return [...filtered].sort((a, b) => {
+        const ratingDiff =
+          Number(b.average_rating ?? 0) - Number(a.average_rating ?? 0);
+        if (ratingDiff !== 0) return ratingDiff;
+        const countDiff = b.recommendation_count - a.recommendation_count;
+        if (countDiff !== 0) return countDiff;
+        const verifiedDiff = Number(b.is_verified) - Number(a.is_verified);
+        if (verifiedDiff !== 0) return verifiedDiff;
+        return (
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+      });
     }
     if (sortBy === "newest") {
       return [...filtered].sort(
@@ -573,7 +585,7 @@ export function DirectoryExplorer({
       {/* =====================================================================
           Section 1: Full-Width Deep Royal Navy Editorial Hero
          ===================================================================== */}
-      <section className="relative bg-gradient-to-br from-[#0B2444] via-[#0E2C52] to-[#07172E] text-white">
+      <section className="relative overflow-x-clip bg-gradient-to-br from-[#0B2444] via-[#0E2C52] to-[#07172E] text-white">
         {/* Decorative architectural gold rings & subtle hairline grid geometry */}
         <div
           aria-hidden="true"
@@ -637,7 +649,7 @@ export function DirectoryExplorer({
           {/* Top 2-column grid */}
           <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
             {/* Left Column */}
-            <div>
+            <div className="min-w-0">
               <p className="inline-flex items-center gap-2 text-xs font-semibold text-brand-gold-light sm:text-sm">
                 <span
                   aria-hidden="true"
@@ -656,7 +668,7 @@ export function DirectoryExplorer({
             </div>
 
             {/* Right Column: Staggered Dual Portrait Showcase + Live Community Proof Card */}
-            <div className="relative hidden pb-4 sm:block">
+            <div className="relative hidden min-w-0 pb-4 sm:block">
               <div className="grid grid-cols-2 items-start gap-3.5">
                 <div className="sm:-mt-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -739,7 +751,7 @@ export function DirectoryExplorer({
           >
             <div className="grid gap-2 lg:grid-cols-[1.35fr_0.85fr_0.85fr_auto] lg:items-center">
               {/* 1. Keyword Input */}
-              <div className="relative">
+              <div className="relative min-w-0">
                 <Search
                   className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted/75"
                   aria-hidden="true"
@@ -841,7 +853,7 @@ export function DirectoryExplorer({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => handleGroupToggle(group.id)}
-                className={`flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-5 text-center shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+                className={`flex min-w-0 flex-col items-center justify-center gap-2.5 rounded-2xl border p-4 text-center shadow-[var(--surface-shadow)] transition-[transform,border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] sm:p-5 ${
                   isActive
                     ? "border-brand-gold bg-brand-gold-soft/60 ring-2 ring-brand-gold/40"
                     : "border-border-hairline bg-bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:border-brand-navy/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[var(--surface-shadow-hover)]"
@@ -852,7 +864,7 @@ export function DirectoryExplorer({
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <div className="space-y-0.5">
+                <div className="w-full min-w-0 space-y-0.5 break-words">
                   <span className="block text-sm font-bold leading-snug text-brand-navy">
                     {group.label}
                   </span>
@@ -958,7 +970,7 @@ export function DirectoryExplorer({
                 02
               </span>
               <span className="text-sm font-semibold text-brand-navy">
-                Check vouches &amp; work
+                Check ratings &amp; work
               </span>
             </div>
             <div className="flex items-center gap-3 md:justify-center md:pl-4">
@@ -989,7 +1001,7 @@ export function DirectoryExplorer({
           <>
             {/* Utility Row */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <p className="text-sm font-medium text-ink-muted tabular-nums">
                   {hasActiveFilters
                     ? `Showing ${filteredProfiles.length} of ${profiles.length}`
@@ -999,15 +1011,15 @@ export function DirectoryExplorer({
                 </p>
 
                 {query.trim() !== "" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
-                    <span className="max-w-[180px] truncate">
+                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span className="min-w-0 max-w-[180px] truncate">
                       Search: &ldquo;{query.trim()}&rdquo;
                     </span>
                     <button
                       type="button"
                       onClick={handleClearQuery}
                       aria-label="Clear search filter"
-                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                      className="shrink-0 rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -1015,8 +1027,8 @@ export function DirectoryExplorer({
                 ) : null}
 
                 {selectedCategory !== "all" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
-                    <span>{selectedCategory}</span>
+                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span className="min-w-0 truncate">{selectedCategory}</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -1025,19 +1037,19 @@ export function DirectoryExplorer({
                           : handleCategoryChange("all")
                       }
                       aria-label={`Clear ${selectedCategory} filter`}
-                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                      className="shrink-0 rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
                   </span>
                 ) : activeGroupObj ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
-                    <span>{activeGroupObj.label}</span>
+                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span className="min-w-0 truncate">{activeGroupObj.label}</span>
                     <button
                       type="button"
                       onClick={() => handleGroupToggle(activeGroupObj.id)}
                       aria-label={`Clear ${activeGroupObj.label} filter`}
-                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                      className="shrink-0 rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -1045,13 +1057,13 @@ export function DirectoryExplorer({
                 ) : null}
 
                 {selectedArea !== "all" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
-                    <span>{selectedArea}</span>
+                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-gold-border bg-brand-gold-soft px-2.5 py-0.5 text-xs font-semibold text-brand-navy">
+                    <span className="min-w-0 truncate">{selectedArea}</span>
                     <button
                       type="button"
                       onClick={() => handleAreaChange("all")}
                       aria-label={`Clear ${selectedArea} location filter`}
-                      className="rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
+                      className="shrink-0 rounded-full p-0.5 text-brand-navy/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-navy"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -1107,7 +1119,7 @@ export function DirectoryExplorer({
                   </button>
                 ) : null}
 
-                <div className="min-w-[172px]">
+                <div className="min-w-0 flex-1 sm:flex-none sm:min-w-[172px]">
                   <SearchableSelect
                     value={sortBy}
                     onChange={(val) => handleSortChange(parseSortOption(val))}
@@ -1121,7 +1133,7 @@ export function DirectoryExplorer({
                     triggerClassName="min-h-[40px] bg-bg-surface shadow-[0_1px_2px_rgba(11,36,68,0.05)]"
                     options={[
                       { value: "default", label: "Sort: Featured" },
-                      { value: "vouched", label: "Most vouched" },
+                      { value: "rated", label: "Highest rated" },
                       { value: "newest", label: "Newest" },
                     ]}
                   />
@@ -1156,7 +1168,7 @@ export function DirectoryExplorer({
                 </div>
               </div>
             ) : (
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredProfiles.map((profile) => (
                   <MemberCard
                     key={profile.id}
@@ -1234,7 +1246,7 @@ export function DirectoryExplorer({
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B2444] via-[#103059] to-[#0A2240] px-6 py-7 text-white shadow-md sm:px-10 sm:py-8">
           <div className="relative z-[1] flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-start gap-4 md:items-center md:gap-5">
+            <div className="flex min-w-0 items-start gap-4 md:items-center md:gap-5">
               <Users
                 className="size-10 shrink-0 text-brand-gold-light"
                 aria-hidden="true"
@@ -1243,7 +1255,7 @@ export function DirectoryExplorer({
                 className="hidden h-12 w-0.5 shrink-0 bg-brand-gold-light/60 md:block"
                 aria-hidden="true"
               />
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
                   Have a need? Let the community help.
                 </h2>
@@ -1285,13 +1297,13 @@ export function DirectoryExplorer({
               </Link>
             </div>
 
-            <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
               {displayedRequests.map((req) => (
                 <article
                   key={req.id}
-                  className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-5 shadow-[var(--surface-shadow)]"
+                  className="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-border-hairline bg-bg-surface p-5 shadow-[var(--surface-shadow)]"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                       <span className="font-semibold text-brand-navy">
                         Posted by {getFirstName(req.requester_name)}
@@ -1302,20 +1314,20 @@ export function DirectoryExplorer({
                       </span>
                     </div>
 
-                    <p className="mt-2.5 line-clamp-3 text-pretty text-sm font-medium leading-relaxed text-ink-primary">
+                    <p className="mt-2.5 line-clamp-3 break-words [overflow-wrap:anywhere] text-pretty text-sm font-medium leading-relaxed text-ink-primary">
                       {req.need_description}
                     </p>
 
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-brand-navy">
+                      <span className="inline-flex max-w-full items-center gap-1 break-words rounded-lg bg-bg-subtle px-2.5 py-1 font-medium text-brand-navy">
                         <MapPin
-                          className="size-3.5 text-brand-navy/70"
+                          className="size-3.5 shrink-0 text-brand-navy/70"
                           aria-hidden="true"
                         />
-                        <span>{req.location}</span>
+                        <span className="break-words">{req.location}</span>
                       </span>
                       {req.budget_or_urgency ? (
-                        <span className="rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-medium text-brand-gold-text">
+                        <span className="max-w-full break-words rounded-lg border border-brand-gold-border bg-brand-gold-soft px-2.5 py-1 font-medium text-brand-gold-text">
                           {req.budget_or_urgency}
                         </span>
                       ) : null}

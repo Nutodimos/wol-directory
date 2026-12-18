@@ -18,10 +18,15 @@ export const recommendationSchema = z.object({
       },
       { message: "Enter a valid Nigerian phone number (e.g. 0803 123 4567)." },
     ),
+  rating: z.coerce
+    .number()
+    .int("Please select a star rating from 1 to 5.")
+    .min(1, "Please select a star rating from 1 to 5.")
+    .max(5, "Rating must be between 1 and 5."),
   note: z
     .string()
     .trim()
-    .max(500, "Note must be under 500 characters.")
+    .max(500, "Review must be under 500 characters.")
     .optional()
     .default(""),
   website: z.string().optional().default(""),

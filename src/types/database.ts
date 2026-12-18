@@ -34,6 +34,7 @@ export type ProfileRow = {
   claims_church_member: boolean;
   status: ProfileStatus;
   recommendation_count: number;
+  average_rating: number;
   reviewed_by_email?: string | null;
   reviewed_at?: string | null;
 };
@@ -45,6 +46,7 @@ export type RecommendationRow = {
   recommender_name: string;
   recommender_phone: string;
   note: string | null;
+  rating: number;
   status: RecommendationStatus;
   reviewed_by_email?: string | null;
   reviewed_at?: string | null;
@@ -56,6 +58,7 @@ export type PublicRecommendationRow = {
   created_at: string;
   recommender_name: string;
   note: string | null;
+  rating: number;
 };
 
 export type ServiceRequestRow = {
@@ -135,6 +138,7 @@ export type Database = {
           claims_church_member?: boolean;
           status?: ProfileStatus;
           recommendation_count?: number;
+          average_rating?: number;
           reviewed_by_email?: string | null;
           reviewed_at?: string | null;
         };
@@ -163,6 +167,7 @@ export type Database = {
           claims_church_member?: boolean;
           status?: ProfileStatus;
           recommendation_count?: number;
+          average_rating?: number;
           reviewed_by_email?: string | null;
           reviewed_at?: string | null;
         };
@@ -177,6 +182,7 @@ export type Database = {
           recommender_name: string;
           recommender_phone: string;
           note?: string | null;
+          rating?: number;
           status?: RecommendationStatus;
           reviewed_by_email?: string | null;
           reviewed_at?: string | null;
@@ -188,6 +194,7 @@ export type Database = {
           recommender_name?: string;
           recommender_phone?: string;
           note?: string | null;
+          rating?: number;
           status?: RecommendationStatus;
           reviewed_by_email?: string | null;
           reviewed_at?: string | null;

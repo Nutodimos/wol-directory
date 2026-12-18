@@ -67,14 +67,14 @@ export function ServiceAreasPicker({
               type="button"
               onClick={() => toggleArea(area)}
               aria-pressed={isSelected}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
+              className={`inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-left text-sm font-medium break-words transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] ${
                 isSelected
                   ? "border-brand-navy bg-brand-navy text-white"
                   : "border-border-hairline bg-bg-surface text-brand-navy [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
               }`}
             >
               {isSelected ? <Check className="h-4 w-4 shrink-0" /> : null}
-              <span>{area}</span>
+              <span className="min-w-0 break-words">{area}</span>
             </button>
           );
         })}
@@ -115,13 +115,13 @@ export function ServiceAreasPicker({
           }}
           aria-label="Add another service area"
           placeholder="Add another area (e.g. Festac)"
-          className="min-h-[44px] flex-1 rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
+          className="min-h-[44px] w-full min-w-0 flex-1 rounded-xl border border-border-hairline bg-bg-surface px-3.5 text-base text-brand-navy placeholder:text-ink-muted/70 focus-visible:border-brand-navy focus-visible:ring-3 focus-visible:ring-brand-navy/15 focus-visible:outline-none sm:text-sm"
         />
         <button
           type="button"
           onClick={addCustomArea}
           disabled={customArea.trim().length < 2 || selected.length >= 12}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-border-hairline bg-bg-surface px-4 text-sm font-semibold text-brand-navy transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-bg-subtle"
         >
           <Plus className="h-4 w-4" />
           <span>Add</span>

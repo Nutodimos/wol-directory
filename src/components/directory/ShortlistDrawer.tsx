@@ -9,7 +9,7 @@ import {
   Bookmark,
   MapPin,
   MessageCircle,
-  ThumbsUp,
+  Star,
   Trash2,
   X,
 } from "lucide-react";
@@ -146,14 +146,14 @@ export function ShortlistDrawer({
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
 
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-gold/30 bg-brand-gold/15 text-brand-gold-light">
                 <Bookmark
                   className="size-5 fill-brand-gold text-brand-gold-light"
                   aria-hidden="true"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h2
                     id="shortlist-drawer-title"
@@ -183,7 +183,7 @@ export function ShortlistDrawer({
         </div>
 
         {/* Saved Stack */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5">
           {profiles.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-border-hairline bg-bg-surface px-6 py-12 text-center shadow-[var(--surface-shadow)]">
               <div className="flex size-12 items-center justify-center rounded-full bg-brand-gold-soft text-brand-gold-text">
@@ -225,7 +225,7 @@ export function ShortlistDrawer({
                 return (
                   <article
                     key={profile.id}
-                    className="rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)]"
+                    className="min-w-0 overflow-hidden rounded-2xl border border-border-hairline bg-bg-surface p-4 shadow-[var(--surface-shadow)]"
                   >
                     <div className="flex items-start gap-3">
                       <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border-hairline/70 bg-brand-primary-soft text-brand-navy">
@@ -287,18 +287,28 @@ export function ShortlistDrawer({
                             </span>
                           ) : null}
 
-                          <span className="inline-flex items-center gap-1 font-semibold text-brand-gold-text tabular-nums">
-                            <ThumbsUp
-                              className="size-3.5 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              {profile.recommendation_count}{" "}
-                              {profile.recommendation_count === 1
-                                ? "vouch"
-                                : "vouches"}
+                          {profile.recommendation_count > 0 ? (
+                            <span className="inline-flex items-center gap-1 font-semibold text-brand-navy tabular-nums">
+                              <Star
+                                className="size-3.5 shrink-0 fill-brand-gold text-brand-gold"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {Number(profile.average_rating || 5).toFixed(1)}{" "}
+                                <span className="font-medium text-ink-muted">
+                                  ({profile.recommendation_count})
+                                </span>
+                              </span>
                             </span>
-                          </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 font-medium text-ink-muted">
+                              <Star
+                                className="size-3.5 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>No ratings yet</span>
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
